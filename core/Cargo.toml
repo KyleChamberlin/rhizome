@@ -1,0 +1,15 @@
+[package]
+name = "rhizome-core"
+version = "0.2.0-alpha.1"
+edition = "2021"
+license = "MIT"
+[lib]
+crate-type = ["cdylib", "rlib"]
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+wasm-bindgen = "0.2"
+[profile.release]
+lto = true
+opt-level = "s"
+codegen-units = 1

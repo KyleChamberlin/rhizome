@@ -1,0 +1,1698 @@
+[
+  {
+    "input": {
+      "pot_bottom_d": 180,
+      "pot_path_min_d": 0,
+      "anchor_d_override": 0,
+      "soil_height": 120,
+      "pole_d": 65,
+      "section_length": 180,
+      "section_count": 2,
+      "reservoir_height": 105,
+      "reinforcement": true,
+      "rod_d": 25.4,
+      "closed_back_deg": 0,
+      "organic_seed": 17,
+      "thread_radial_gap": 0.35,
+      "thread_axial_gap": 0.25,
+      "bark_relief": 1.15,
+      "bed_x": 220,
+      "bed_y": 220,
+      "bed_z": 250
+    },
+    "expected": {
+      "config": {
+        "pot_bottom_d": 180,
+        "pot_path_min_d": 0,
+        "anchor_d_override": 0,
+        "soil_height": 120,
+        "pole_d": 65,
+        "section_length": 180,
+        "section_count": 2,
+        "reservoir_height": 105,
+        "reinforcement": true,
+        "rod_d": 25.4,
+        "closed_back_deg": 0,
+        "organic_seed": 17,
+        "thread_radial_gap": 0.35,
+        "thread_axial_gap": 0.25,
+        "bark_relief": 1.15,
+        "bed_x": 220,
+        "bed_y": 220,
+        "bed_z": 250
+      },
+      "errors": [],
+      "warnings": [
+        "Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."
+      ],
+      "dimensions": {
+        "anchor_d": 177,
+        "anchor_x": 52.5,
+        "base_h": 98,
+        "thread_engagement": 18,
+        "total_h": 587.4,
+        "capacity_ml": 192.94554994187354,
+        "min_soil_h": 65.25,
+        "min_section_h": 51.3,
+        "min_reservoir_h": 60.75
+      },
+      "parts": [
+        {
+          "id": "anchor",
+          "qty": 1,
+          "size": [
+            177,
+            177,
+            40
+          ],
+          "fits": true
+        },
+        {
+          "id": "base",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            116
+          ],
+          "fits": true
+        },
+        {
+          "id": "section",
+          "qty": 2,
+          "size": [
+            65,
+            65,
+            198
+          ],
+          "fits": true
+        },
+        {
+          "id": "reservoir",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            105
+          ],
+          "fits": true
+        },
+        {
+          "id": "lid",
+          "qty": 1,
+          "size": [
+            67.5,
+            65,
+            6.8
+          ],
+          "fits": true
+        },
+        {
+          "id": "rod_guide",
+          "qty": 2,
+          "size": [
+            46.9,
+            46.9,
+            3.4
+          ],
+          "fits": true
+        },
+        {
+          "id": "test_male",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            21
+          ],
+          "fits": true
+        },
+        {
+          "id": "test_female",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            21
+          ],
+          "fits": true
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "pot_bottom_d": 140,
+      "pot_path_min_d": 0,
+      "anchor_d_override": 0,
+      "soil_height": 90,
+      "pole_d": 50,
+      "section_length": 85,
+      "section_count": 2,
+      "reservoir_height": 90,
+      "reinforcement": false,
+      "rod_d": 25.4,
+      "closed_back_deg": 0,
+      "organic_seed": 17,
+      "thread_radial_gap": 0.35,
+      "thread_axial_gap": 0.25,
+      "bark_relief": 1.15,
+      "bed_x": 220,
+      "bed_y": 220,
+      "bed_z": 250
+    },
+    "expected": {
+      "config": {
+        "pot_bottom_d": 140,
+        "pot_path_min_d": 0,
+        "anchor_d_override": 0,
+        "soil_height": 90,
+        "pole_d": 50,
+        "section_length": 85,
+        "section_count": 2,
+        "reservoir_height": 90,
+        "reinforcement": false,
+        "rod_d": 25.4,
+        "closed_back_deg": 0,
+        "organic_seed": 17,
+        "thread_radial_gap": 0.35,
+        "thread_axial_gap": 0.25,
+        "bark_relief": 1.15,
+        "bed_x": 220,
+        "bed_y": 220,
+        "bed_z": 250
+      },
+      "errors": [],
+      "warnings": [
+        "Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."
+      ],
+      "dimensions": {
+        "anchor_d": 137,
+        "anchor_x": 40,
+        "base_h": 68,
+        "thread_engagement": 18,
+        "total_h": 352.4,
+        "capacity_ml": 88.09944104703168,
+        "min_soil_h": 55.75,
+        "min_section_h": 51.3,
+        "min_reservoir_h": 52.59782608695652
+      },
+      "parts": [
+        {
+          "id": "anchor",
+          "qty": 1,
+          "size": [
+            137,
+            137,
+            40
+          ],
+          "fits": true
+        },
+        {
+          "id": "base",
+          "qty": 1,
+          "size": [
+            50,
+            50,
+            86
+          ],
+          "fits": true
+        },
+        {
+          "id": "section",
+          "qty": 2,
+          "size": [
+            50,
+            50,
+            103
+          ],
+          "fits": true
+        },
+        {
+          "id": "reservoir",
+          "qty": 1,
+          "size": [
+            50,
+            50,
+            90
+          ],
+          "fits": true
+        },
+        {
+          "id": "lid",
+          "qty": 1,
+          "size": [
+            52.5,
+            50,
+            6.8
+          ],
+          "fits": true
+        },
+        {
+          "id": "test_male",
+          "qty": 1,
+          "size": [
+            50,
+            50,
+            21
+          ],
+          "fits": true
+        },
+        {
+          "id": "test_female",
+          "qty": 1,
+          "size": [
+            50,
+            50,
+            21
+          ],
+          "fits": true
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "pot_bottom_d": 220,
+      "pot_path_min_d": 0,
+      "anchor_d_override": 0,
+      "soil_height": 150,
+      "pole_d": 80,
+      "section_length": 100,
+      "section_count": 2,
+      "reservoir_height": 130,
+      "reinforcement": true,
+      "rod_d": 25.4,
+      "closed_back_deg": 135,
+      "organic_seed": 17,
+      "thread_radial_gap": 0.35,
+      "thread_axial_gap": 0.25,
+      "bark_relief": 1.15,
+      "bed_x": 220,
+      "bed_y": 220,
+      "bed_z": 250
+    },
+    "expected": {
+      "config": {
+        "pot_bottom_d": 220,
+        "pot_path_min_d": 0,
+        "anchor_d_override": 0,
+        "soil_height": 150,
+        "pole_d": 80,
+        "section_length": 100,
+        "section_count": 2,
+        "reservoir_height": 130,
+        "reinforcement": true,
+        "rod_d": 25.4,
+        "closed_back_deg": 135,
+        "organic_seed": 17,
+        "thread_radial_gap": 0.35,
+        "thread_axial_gap": 0.25,
+        "bark_relief": 1.15,
+        "bed_x": 220,
+        "bed_y": 220,
+        "bed_z": 250
+      },
+      "errors": [],
+      "warnings": [
+        "Little XY margin for brim or skirt on at least one part.",
+        "Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."
+      ],
+      "dimensions": {
+        "anchor_d": 217,
+        "anchor_x": 65,
+        "base_h": 128,
+        "thread_engagement": 18,
+        "total_h": 482.4,
+        "capacity_ml": 399.10998541039476,
+        "min_soil_h": 72.75,
+        "min_section_h": 51.3,
+        "min_reservoir_h": 68.90217391304347
+      },
+      "parts": [
+        {
+          "id": "anchor",
+          "qty": 1,
+          "size": [
+            217,
+            217,
+            40
+          ],
+          "fits": true
+        },
+        {
+          "id": "base",
+          "qty": 1,
+          "size": [
+            80,
+            80,
+            146
+          ],
+          "fits": true
+        },
+        {
+          "id": "section",
+          "qty": 2,
+          "size": [
+            80,
+            80,
+            118
+          ],
+          "fits": true
+        },
+        {
+          "id": "reservoir",
+          "qty": 1,
+          "size": [
+            80,
+            80,
+            130
+          ],
+          "fits": true
+        },
+        {
+          "id": "lid",
+          "qty": 1,
+          "size": [
+            82.5,
+            80,
+            6.8
+          ],
+          "fits": true
+        },
+        {
+          "id": "rod_guide",
+          "qty": 2,
+          "size": [
+            61.9,
+            61.9,
+            3.4
+          ],
+          "fits": true
+        },
+        {
+          "id": "test_male",
+          "qty": 1,
+          "size": [
+            80,
+            80,
+            21
+          ],
+          "fits": true
+        },
+        {
+          "id": "test_female",
+          "qty": 1,
+          "size": [
+            80,
+            80,
+            21
+          ],
+          "fits": true
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "pot_bottom_d": 180,
+      "pot_path_min_d": 0,
+      "anchor_d_override": 0,
+      "soil_height": 120,
+      "pole_d": 65,
+      "section_length": 180,
+      "section_count": 2,
+      "reservoir_height": 105,
+      "reinforcement": true,
+      "rod_d": 25.4,
+      "closed_back_deg": 0,
+      "organic_seed": 17,
+      "thread_radial_gap": 0.35,
+      "thread_axial_gap": 0.25,
+      "bark_relief": 1.15,
+      "bed_x": 220,
+      "bed_y": 220,
+      "bed_z": 180
+    },
+    "expected": {
+      "config": {
+        "pot_bottom_d": 180,
+        "pot_path_min_d": 0,
+        "anchor_d_override": 0,
+        "soil_height": 120,
+        "pole_d": 65,
+        "section_length": 180,
+        "section_count": 2,
+        "reservoir_height": 105,
+        "reinforcement": true,
+        "rod_d": 25.4,
+        "closed_back_deg": 0,
+        "organic_seed": 17,
+        "thread_radial_gap": 0.35,
+        "thread_axial_gap": 0.25,
+        "bark_relief": 1.15,
+        "bed_x": 220,
+        "bed_y": 220,
+        "bed_z": 180
+      },
+      "errors": [
+        "Rooting section exceeds the printer envelope."
+      ],
+      "warnings": [
+        "Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."
+      ],
+      "dimensions": {
+        "anchor_d": 177,
+        "anchor_x": 52.5,
+        "base_h": 98,
+        "thread_engagement": 18,
+        "total_h": 587.4,
+        "capacity_ml": 192.94554994187354,
+        "min_soil_h": 65.25,
+        "min_section_h": 51.3,
+        "min_reservoir_h": 60.75
+      },
+      "parts": [
+        {
+          "id": "anchor",
+          "qty": 1,
+          "size": [
+            177,
+            177,
+            40
+          ],
+          "fits": true
+        },
+        {
+          "id": "base",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            116
+          ],
+          "fits": true
+        },
+        {
+          "id": "section",
+          "qty": 2,
+          "size": [
+            65,
+            65,
+            198
+          ],
+          "fits": false
+        },
+        {
+          "id": "reservoir",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            105
+          ],
+          "fits": true
+        },
+        {
+          "id": "lid",
+          "qty": 1,
+          "size": [
+            67.5,
+            65,
+            6.8
+          ],
+          "fits": true
+        },
+        {
+          "id": "rod_guide",
+          "qty": 2,
+          "size": [
+            46.9,
+            46.9,
+            3.4
+          ],
+          "fits": true
+        },
+        {
+          "id": "test_male",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            21
+          ],
+          "fits": true
+        },
+        {
+          "id": "test_female",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            21
+          ],
+          "fits": true
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "pot_bottom_d": 180,
+      "pot_path_min_d": 0,
+      "anchor_d_override": 0,
+      "soil_height": 120,
+      "pole_d": 50,
+      "section_length": 180,
+      "section_count": 2,
+      "reservoir_height": 105,
+      "reinforcement": true,
+      "rod_d": 25.4,
+      "closed_back_deg": 0,
+      "organic_seed": 17,
+      "thread_radial_gap": 0.35,
+      "thread_axial_gap": 0.25,
+      "bark_relief": 1.15,
+      "bed_x": 220,
+      "bed_y": 220,
+      "bed_z": 250
+    },
+    "expected": {
+      "config": {
+        "pot_bottom_d": 180,
+        "pot_path_min_d": 0,
+        "anchor_d_override": 0,
+        "soil_height": 120,
+        "pole_d": 50,
+        "section_length": 180,
+        "section_count": 2,
+        "reservoir_height": 105,
+        "reinforcement": true,
+        "rod_d": 25.4,
+        "closed_back_deg": 0,
+        "organic_seed": 17,
+        "thread_radial_gap": 0.35,
+        "thread_axial_gap": 0.25,
+        "bark_relief": 1.15,
+        "bed_x": 220,
+        "bed_y": 220,
+        "bed_z": 250
+      },
+      "errors": [
+        "Rod is too large for this connector; reduce shaft diameter or disable reinforcement."
+      ],
+      "warnings": [
+        "Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."
+      ],
+      "dimensions": {
+        "anchor_d": 177,
+        "anchor_x": 60,
+        "base_h": 98,
+        "thread_engagement": 18,
+        "total_h": 587.4,
+        "capacity_ml": 109.88245910885989,
+        "min_soil_h": 57.75,
+        "min_section_h": 51.3,
+        "min_reservoir_h": 52.59782608695652
+      },
+      "parts": [
+        {
+          "id": "anchor",
+          "qty": 1,
+          "size": [
+            177,
+            177,
+            40
+          ],
+          "fits": true
+        },
+        {
+          "id": "base",
+          "qty": 1,
+          "size": [
+            50,
+            50,
+            116
+          ],
+          "fits": true
+        },
+        {
+          "id": "section",
+          "qty": 2,
+          "size": [
+            50,
+            50,
+            198
+          ],
+          "fits": true
+        },
+        {
+          "id": "reservoir",
+          "qty": 1,
+          "size": [
+            50,
+            50,
+            105
+          ],
+          "fits": true
+        },
+        {
+          "id": "lid",
+          "qty": 1,
+          "size": [
+            52.5,
+            50,
+            6.8
+          ],
+          "fits": true
+        },
+        {
+          "id": "rod_guide",
+          "qty": 2,
+          "size": [
+            31.900000000000002,
+            31.900000000000002,
+            3.4
+          ],
+          "fits": true
+        },
+        {
+          "id": "test_male",
+          "qty": 1,
+          "size": [
+            50,
+            50,
+            21
+          ],
+          "fits": true
+        },
+        {
+          "id": "test_female",
+          "qty": 1,
+          "size": [
+            50,
+            50,
+            21
+          ],
+          "fits": true
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "pot_bottom_d": 70,
+      "pot_path_min_d": 0,
+      "anchor_d_override": 0,
+      "soil_height": 120,
+      "pole_d": 65,
+      "section_length": 180,
+      "section_count": 2,
+      "reservoir_height": 105,
+      "reinforcement": true,
+      "rod_d": 25.4,
+      "closed_back_deg": 0,
+      "organic_seed": 17,
+      "thread_radial_gap": 0.35,
+      "thread_axial_gap": 0.25,
+      "bark_relief": 1.15,
+      "bed_x": 220,
+      "bed_y": 220,
+      "bed_z": 250
+    },
+    "expected": {
+      "config": {
+        "pot_bottom_d": 70,
+        "pot_path_min_d": 0,
+        "anchor_d_override": 0,
+        "soil_height": 120,
+        "pole_d": 65,
+        "section_length": 180,
+        "section_count": 2,
+        "reservoir_height": 105,
+        "reinforcement": true,
+        "rod_d": 25.4,
+        "closed_back_deg": 0,
+        "organic_seed": 17,
+        "thread_radial_gap": 0.35,
+        "thread_axial_gap": 0.25,
+        "bark_relief": 1.15,
+        "bed_x": 220,
+        "bed_y": 220,
+        "bed_z": 250
+      },
+      "errors": [
+        "Anchor/pole does not fit the measured pot and buried path."
+      ],
+      "warnings": [
+        "Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."
+      ],
+      "dimensions": {
+        "anchor_d": 67,
+        "anchor_x": 0,
+        "base_h": 98,
+        "thread_engagement": 18,
+        "total_h": 587.4,
+        "capacity_ml": 192.94554994187354,
+        "min_soil_h": 65.25,
+        "min_section_h": 51.3,
+        "min_reservoir_h": 60.75
+      },
+      "parts": [
+        {
+          "id": "anchor",
+          "qty": 1,
+          "size": [
+            67,
+            67,
+            40
+          ],
+          "fits": true
+        },
+        {
+          "id": "base",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            116
+          ],
+          "fits": true
+        },
+        {
+          "id": "section",
+          "qty": 2,
+          "size": [
+            65,
+            65,
+            198
+          ],
+          "fits": true
+        },
+        {
+          "id": "reservoir",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            105
+          ],
+          "fits": true
+        },
+        {
+          "id": "lid",
+          "qty": 1,
+          "size": [
+            67.5,
+            65,
+            6.8
+          ],
+          "fits": true
+        },
+        {
+          "id": "rod_guide",
+          "qty": 2,
+          "size": [
+            46.9,
+            46.9,
+            3.4
+          ],
+          "fits": true
+        },
+        {
+          "id": "test_male",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            21
+          ],
+          "fits": true
+        },
+        {
+          "id": "test_female",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            21
+          ],
+          "fits": true
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "pot_bottom_d": 180,
+      "pot_path_min_d": 0,
+      "anchor_d_override": 0,
+      "soil_height": 55,
+      "pole_d": 65,
+      "section_length": 180,
+      "section_count": 2,
+      "reservoir_height": 105,
+      "reinforcement": true,
+      "rod_d": 25.4,
+      "closed_back_deg": 0,
+      "organic_seed": 17,
+      "thread_radial_gap": 0.35,
+      "thread_axial_gap": 0.25,
+      "bark_relief": 1.15,
+      "bed_x": 220,
+      "bed_y": 220,
+      "bed_z": 250
+    },
+    "expected": {
+      "config": {
+        "pot_bottom_d": 180,
+        "pot_path_min_d": 0,
+        "anchor_d_override": 0,
+        "soil_height": 55,
+        "pole_d": 65,
+        "section_length": 180,
+        "section_count": 2,
+        "reservoir_height": 105,
+        "reinforcement": true,
+        "rod_d": 25.4,
+        "closed_back_deg": 0,
+        "organic_seed": 17,
+        "thread_radial_gap": 0.35,
+        "thread_axial_gap": 0.25,
+        "bark_relief": 1.15,
+        "bed_x": 220,
+        "bed_y": 220,
+        "bed_z": 250
+      },
+      "errors": [
+        "Soil depth must be at least 65.3 mm."
+      ],
+      "warnings": [
+        "Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."
+      ],
+      "dimensions": {
+        "anchor_d": 177,
+        "anchor_x": 52.5,
+        "base_h": 33,
+        "thread_engagement": 18,
+        "total_h": 522.4,
+        "capacity_ml": 192.94554994187354,
+        "min_soil_h": 65.25,
+        "min_section_h": 51.3,
+        "min_reservoir_h": 60.75
+      },
+      "parts": [
+        {
+          "id": "anchor",
+          "qty": 1,
+          "size": [
+            177,
+            177,
+            40
+          ],
+          "fits": true
+        },
+        {
+          "id": "base",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            51
+          ],
+          "fits": true
+        },
+        {
+          "id": "section",
+          "qty": 2,
+          "size": [
+            65,
+            65,
+            198
+          ],
+          "fits": true
+        },
+        {
+          "id": "reservoir",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            105
+          ],
+          "fits": true
+        },
+        {
+          "id": "lid",
+          "qty": 1,
+          "size": [
+            67.5,
+            65,
+            6.8
+          ],
+          "fits": true
+        },
+        {
+          "id": "rod_guide",
+          "qty": 2,
+          "size": [
+            46.9,
+            46.9,
+            3.4
+          ],
+          "fits": true
+        },
+        {
+          "id": "test_male",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            21
+          ],
+          "fits": true
+        },
+        {
+          "id": "test_female",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            21
+          ],
+          "fits": true
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "pot_bottom_d": 180,
+      "pot_path_min_d": 0,
+      "anchor_d_override": 0,
+      "soil_height": 120,
+      "pole_d": 65,
+      "section_length": 180,
+      "section_count": 2,
+      "reservoir_height": 50,
+      "reinforcement": true,
+      "rod_d": 25.4,
+      "closed_back_deg": 0,
+      "organic_seed": 17,
+      "thread_radial_gap": 0.35,
+      "thread_axial_gap": 0.25,
+      "bark_relief": 1.15,
+      "bed_x": 220,
+      "bed_y": 220,
+      "bed_z": 250
+    },
+    "expected": {
+      "config": {
+        "pot_bottom_d": 180,
+        "pot_path_min_d": 0,
+        "anchor_d_override": 0,
+        "soil_height": 120,
+        "pole_d": 65,
+        "section_length": 180,
+        "section_count": 2,
+        "reservoir_height": 50,
+        "reinforcement": true,
+        "rod_d": 25.4,
+        "closed_back_deg": 0,
+        "organic_seed": 17,
+        "thread_radial_gap": 0.35,
+        "thread_axial_gap": 0.25,
+        "bark_relief": 1.15,
+        "bed_x": 220,
+        "bed_y": 220,
+        "bed_z": 250
+      },
+      "errors": [
+        "Reservoir height must be at least 60.8 mm."
+      ],
+      "warnings": [
+        "Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."
+      ],
+      "dimensions": {
+        "anchor_d": 177,
+        "anchor_x": 52.5,
+        "base_h": 98,
+        "thread_engagement": 18,
+        "total_h": 532.4,
+        "capacity_ml": 47.631181750077644,
+        "min_soil_h": 65.25,
+        "min_section_h": 51.3,
+        "min_reservoir_h": 60.75
+      },
+      "parts": [
+        {
+          "id": "anchor",
+          "qty": 1,
+          "size": [
+            177,
+            177,
+            40
+          ],
+          "fits": true
+        },
+        {
+          "id": "base",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            116
+          ],
+          "fits": true
+        },
+        {
+          "id": "section",
+          "qty": 2,
+          "size": [
+            65,
+            65,
+            198
+          ],
+          "fits": true
+        },
+        {
+          "id": "reservoir",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            50
+          ],
+          "fits": true
+        },
+        {
+          "id": "lid",
+          "qty": 1,
+          "size": [
+            67.5,
+            65,
+            6.8
+          ],
+          "fits": true
+        },
+        {
+          "id": "rod_guide",
+          "qty": 2,
+          "size": [
+            46.9,
+            46.9,
+            3.4
+          ],
+          "fits": true
+        },
+        {
+          "id": "test_male",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            21
+          ],
+          "fits": true
+        },
+        {
+          "id": "test_female",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            21
+          ],
+          "fits": true
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "pot_bottom_d": 180,
+      "pot_path_min_d": 0,
+      "anchor_d_override": 0,
+      "soil_height": 120,
+      "pole_d": 65,
+      "section_length": 180,
+      "section_count": 2,
+      "reservoir_height": 105,
+      "reinforcement": true,
+      "rod_d": 25.4,
+      "closed_back_deg": 0,
+      "organic_seed": 17,
+      "thread_radial_gap": 0.35,
+      "thread_axial_gap": 0.65,
+      "bark_relief": 1.15,
+      "bed_x": 220,
+      "bed_y": 220,
+      "bed_z": 250
+    },
+    "expected": {
+      "config": {
+        "pot_bottom_d": 180,
+        "pot_path_min_d": 0,
+        "anchor_d_override": 0,
+        "soil_height": 120,
+        "pole_d": 65,
+        "section_length": 180,
+        "section_count": 2,
+        "reservoir_height": 105,
+        "reinforcement": true,
+        "rod_d": 25.4,
+        "closed_back_deg": 0,
+        "organic_seed": 17,
+        "thread_radial_gap": 0.35,
+        "thread_axial_gap": 0.65,
+        "bark_relief": 1.15,
+        "bed_x": 220,
+        "bed_y": 220,
+        "bed_z": 250
+      },
+      "errors": [
+        "Thread axial clearance overlaps adjacent grooves."
+      ],
+      "warnings": [
+        "Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."
+      ],
+      "dimensions": {
+        "anchor_d": 177,
+        "anchor_x": 52.5,
+        "base_h": 98,
+        "thread_engagement": 18,
+        "total_h": 587.4,
+        "capacity_ml": 192.94554994187354,
+        "min_soil_h": 65.25,
+        "min_section_h": 51.3,
+        "min_reservoir_h": 60.75
+      },
+      "parts": [
+        {
+          "id": "anchor",
+          "qty": 1,
+          "size": [
+            177,
+            177,
+            40
+          ],
+          "fits": true
+        },
+        {
+          "id": "base",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            116
+          ],
+          "fits": true
+        },
+        {
+          "id": "section",
+          "qty": 2,
+          "size": [
+            65,
+            65,
+            198
+          ],
+          "fits": true
+        },
+        {
+          "id": "reservoir",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            105
+          ],
+          "fits": true
+        },
+        {
+          "id": "lid",
+          "qty": 1,
+          "size": [
+            67.5,
+            65,
+            6.8
+          ],
+          "fits": true
+        },
+        {
+          "id": "rod_guide",
+          "qty": 2,
+          "size": [
+            46.9,
+            46.9,
+            3.4
+          ],
+          "fits": true
+        },
+        {
+          "id": "test_male",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            21
+          ],
+          "fits": true
+        },
+        {
+          "id": "test_female",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            21
+          ],
+          "fits": true
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "pot_bottom_d": 180,
+      "pot_path_min_d": 0,
+      "anchor_d_override": 0,
+      "soil_height": 120,
+      "pole_d": 65,
+      "section_length": 180,
+      "section_count": 5,
+      "reservoir_height": 105,
+      "reinforcement": true,
+      "rod_d": 25.4,
+      "closed_back_deg": 0,
+      "organic_seed": 17,
+      "thread_radial_gap": 0.35,
+      "thread_axial_gap": 0.25,
+      "bark_relief": 1.15,
+      "bed_x": 220,
+      "bed_y": 220,
+      "bed_z": 250
+    },
+    "expected": {
+      "config": {
+        "pot_bottom_d": 180,
+        "pot_path_min_d": 0,
+        "anchor_d_override": 0,
+        "soil_height": 120,
+        "pole_d": 65,
+        "section_length": 180,
+        "section_count": 5,
+        "reservoir_height": 105,
+        "reinforcement": true,
+        "rod_d": 25.4,
+        "closed_back_deg": 0,
+        "organic_seed": 17,
+        "thread_radial_gap": 0.35,
+        "thread_axial_gap": 0.25,
+        "bark_relief": 1.15,
+        "bed_x": 220,
+        "bed_y": 220,
+        "bed_z": 250
+      },
+      "errors": [],
+      "warnings": [
+        "Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion.",
+        "Tall wet assemblies need a physical stability/load test; no safe maximum is established."
+      ],
+      "dimensions": {
+        "anchor_d": 177,
+        "anchor_x": 52.5,
+        "base_h": 98,
+        "thread_engagement": 18,
+        "total_h": 1127.4,
+        "capacity_ml": 192.94554994187354,
+        "min_soil_h": 65.25,
+        "min_section_h": 51.3,
+        "min_reservoir_h": 60.75
+      },
+      "parts": [
+        {
+          "id": "anchor",
+          "qty": 1,
+          "size": [
+            177,
+            177,
+            40
+          ],
+          "fits": true
+        },
+        {
+          "id": "base",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            116
+          ],
+          "fits": true
+        },
+        {
+          "id": "section",
+          "qty": 5,
+          "size": [
+            65,
+            65,
+            198
+          ],
+          "fits": true
+        },
+        {
+          "id": "reservoir",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            105
+          ],
+          "fits": true
+        },
+        {
+          "id": "lid",
+          "qty": 1,
+          "size": [
+            67.5,
+            65,
+            6.8
+          ],
+          "fits": true
+        },
+        {
+          "id": "rod_guide",
+          "qty": 5,
+          "size": [
+            46.9,
+            46.9,
+            3.4
+          ],
+          "fits": true
+        },
+        {
+          "id": "test_male",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            21
+          ],
+          "fits": true
+        },
+        {
+          "id": "test_female",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            21
+          ],
+          "fits": true
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "pot_bottom_d": 180,
+      "pot_path_min_d": 155,
+      "anchor_d_override": 160,
+      "soil_height": 120,
+      "pole_d": 65,
+      "section_length": 180,
+      "section_count": 2,
+      "reservoir_height": 105,
+      "reinforcement": true,
+      "rod_d": 25.4,
+      "closed_back_deg": 0,
+      "organic_seed": 17,
+      "thread_radial_gap": 0.35,
+      "thread_axial_gap": 0.25,
+      "bark_relief": 1.15,
+      "bed_x": 220,
+      "bed_y": 220,
+      "bed_z": 250
+    },
+    "expected": {
+      "config": {
+        "pot_bottom_d": 180,
+        "pot_path_min_d": 155,
+        "anchor_d_override": 160,
+        "soil_height": 120,
+        "pole_d": 65,
+        "section_length": 180,
+        "section_count": 2,
+        "reservoir_height": 105,
+        "reinforcement": true,
+        "rod_d": 25.4,
+        "closed_back_deg": 0,
+        "organic_seed": 17,
+        "thread_radial_gap": 0.35,
+        "thread_axial_gap": 0.25,
+        "bark_relief": 1.15,
+        "bed_x": 220,
+        "bed_y": 220,
+        "bed_z": 250
+      },
+      "errors": [],
+      "warnings": [],
+      "dimensions": {
+        "anchor_d": 160,
+        "anchor_x": 40,
+        "base_h": 98,
+        "thread_engagement": 18,
+        "total_h": 587.4,
+        "capacity_ml": 192.94554994187354,
+        "min_soil_h": 65.25,
+        "min_section_h": 51.3,
+        "min_reservoir_h": 60.75
+      },
+      "parts": [
+        {
+          "id": "anchor",
+          "qty": 1,
+          "size": [
+            160,
+            160,
+            40
+          ],
+          "fits": true
+        },
+        {
+          "id": "base",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            116
+          ],
+          "fits": true
+        },
+        {
+          "id": "section",
+          "qty": 2,
+          "size": [
+            65,
+            65,
+            198
+          ],
+          "fits": true
+        },
+        {
+          "id": "reservoir",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            105
+          ],
+          "fits": true
+        },
+        {
+          "id": "lid",
+          "qty": 1,
+          "size": [
+            67.5,
+            65,
+            6.8
+          ],
+          "fits": true
+        },
+        {
+          "id": "rod_guide",
+          "qty": 2,
+          "size": [
+            46.9,
+            46.9,
+            3.4
+          ],
+          "fits": true
+        },
+        {
+          "id": "test_male",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            21
+          ],
+          "fits": true
+        },
+        {
+          "id": "test_female",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            21
+          ],
+          "fits": true
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "pot_bottom_d": 180,
+      "pot_path_min_d": 0,
+      "anchor_d_override": 0,
+      "soil_height": 120,
+      "pole_d": 65,
+      "section_length": 180,
+      "section_count": 2.5,
+      "reservoir_height": 105,
+      "reinforcement": true,
+      "rod_d": 25.4,
+      "closed_back_deg": 0,
+      "organic_seed": 17,
+      "thread_radial_gap": 0.35,
+      "thread_axial_gap": 0.25,
+      "bark_relief": 1.15,
+      "bed_x": 220,
+      "bed_y": 220,
+      "bed_z": 250
+    },
+    "expected": {
+      "config": {
+        "pot_bottom_d": 180,
+        "pot_path_min_d": 0,
+        "anchor_d_override": 0,
+        "soil_height": 120,
+        "pole_d": 65,
+        "section_length": 180,
+        "section_count": 2.5,
+        "reservoir_height": 105,
+        "reinforcement": true,
+        "rod_d": 25.4,
+        "closed_back_deg": 0,
+        "organic_seed": 17,
+        "thread_radial_gap": 0.35,
+        "thread_axial_gap": 0.25,
+        "bark_relief": 1.15,
+        "bed_x": 220,
+        "bed_y": 220,
+        "bed_z": 250
+      },
+      "errors": [
+        "Section count and organic seed must be integers."
+      ],
+      "warnings": [
+        "Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."
+      ],
+      "dimensions": {
+        "anchor_d": 177,
+        "anchor_x": 52.5,
+        "base_h": 98,
+        "thread_engagement": 18,
+        "total_h": 677.4,
+        "capacity_ml": 192.94554994187354,
+        "min_soil_h": 65.25,
+        "min_section_h": 51.3,
+        "min_reservoir_h": 60.75
+      },
+      "parts": [
+        {
+          "id": "anchor",
+          "qty": 1,
+          "size": [
+            177,
+            177,
+            40
+          ],
+          "fits": true
+        },
+        {
+          "id": "base",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            116
+          ],
+          "fits": true
+        },
+        {
+          "id": "section",
+          "qty": 3,
+          "size": [
+            65,
+            65,
+            198
+          ],
+          "fits": true
+        },
+        {
+          "id": "reservoir",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            105
+          ],
+          "fits": true
+        },
+        {
+          "id": "lid",
+          "qty": 1,
+          "size": [
+            67.5,
+            65,
+            6.8
+          ],
+          "fits": true
+        },
+        {
+          "id": "rod_guide",
+          "qty": 3,
+          "size": [
+            46.9,
+            46.9,
+            3.4
+          ],
+          "fits": true
+        },
+        {
+          "id": "test_male",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            21
+          ],
+          "fits": true
+        },
+        {
+          "id": "test_female",
+          "qty": 1,
+          "size": [
+            65,
+            65,
+            21
+          ],
+          "fits": true
+        }
+      ]
+    }
+  }
+]

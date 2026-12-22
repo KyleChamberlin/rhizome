@@ -1,0 +1,8 @@
+RHIZOME modular moss pole, version 0.1.0 (2026-12-20).
+Original parametric hardware design, source CAD, generated meshes and accompanying
+project documentation are offered under CERN-OHL-P-2.0, unless otherwise noted.
+See LICENSE. Canonical licence: https://spdx.org/licenses/CERN-OHL-P-2.0.html
+No affiliation with or endorsement by BravePot or CERN is implied.
+Conceptual reference: https://www.etsy.com/listing/4634719514/modular-moss-pole-twist-lock-stackable
+The design is an independent implementation; no reference CAD or mesh was used.
+Prototype: no physical load, print-fit, leak, flow or horticultural testing yet.

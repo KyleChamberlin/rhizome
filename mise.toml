@@ -1,0 +1,7 @@
+[tools]
+hk = "latest"
+node = "latest"
+oh-my-pi = "latest"
+pkl = "latest"
+pnpm = "latest"
+rust = "latest"

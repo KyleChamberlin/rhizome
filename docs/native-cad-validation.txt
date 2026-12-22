@@ -1,0 +1,9 @@
+PASS anchor        10758 triangles, extent [161.0, 161.0, 40.0] mm, volume 182.18 cm^3
+PASS base          12490 triangles, extent [65.0, 65.0, 108.0] mm, volume 126.13 cm^3
+PASS section       16826 triangles, extent [65.0, 65.0, 144.0] mm, volume 78.04 cm^3
+PASS reservoir     11952 triangles, extent [65.0, 65.0, 92.0] mm, volume 70.31 cm^3
+PASS lid            1358 triangles, extent [67.5, 65.0, 6.8] mm, volume 9.57 cm^3
+PASS rod_guide      1164 triangles, extent [46.9, 46.9, 3.4] mm, volume 1.78 cm^3
+PASS test_male      6176 triangles, extent [65.0, 65.0, 21.0] mm, volume 16.56 cm^3
+PASS test_female    6458 triangles, extent [65.0, 65.0, 21.0] mm, volume 20.13 cm^3
+All custom family native renders passed. This does not verify the browser WASM runtime.

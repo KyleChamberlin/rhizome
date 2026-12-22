@@ -1,0 +1,176 @@
+
+> rhizome-designer@0.2.0-alpha.1 test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: planner fixture 1
+ok 1 - planner fixture 1
+  ---
+  duration_ms: 2.020674
+  type: 'test'
+  ...
+# Subtest: planner fixture 2
+ok 2 - planner fixture 2
+  ---
+  duration_ms: 1.119203
+  type: 'test'
+  ...
+# Subtest: planner fixture 3
+ok 3 - planner fixture 3
+  ---
+  duration_ms: 0.18248
+  type: 'test'
+  ...
+# Subtest: planner fixture 4
+ok 4 - planner fixture 4
+  ---
+  duration_ms: 0.113673
+  type: 'test'
+  ...
+# Subtest: planner fixture 5
+ok 5 - planner fixture 5
+  ---
+  duration_ms: 0.266404
+  type: 'test'
+  ...
+# Subtest: planner fixture 6
+ok 6 - planner fixture 6
+  ---
+  duration_ms: 0.112017
+  type: 'test'
+  ...
+# Subtest: planner fixture 7
+ok 7 - planner fixture 7
+  ---
+  duration_ms: 0.151366
+  type: 'test'
+  ...
+# Subtest: planner fixture 8
+ok 8 - planner fixture 8
+  ---
+  duration_ms: 0.092058
+  type: 'test'
+  ...
+# Subtest: planner fixture 9
+ok 9 - planner fixture 9
+  ---
+  duration_ms: 0.289236
+  type: 'test'
+  ...
+# Subtest: planner fixture 10
+ok 10 - planner fixture 10
+  ---
+  duration_ms: 0.288022
+  type: 'test'
+  ...
+# Subtest: planner fixture 11
+ok 11 - planner fixture 11
+  ---
+  duration_ms: 0.132538
+  type: 'test'
+  ...
+# Subtest: planner fixture 12
+ok 12 - planner fixture 12
+  ---
+  duration_ms: 0.075689
+  type: 'test'
+  ...
+# Subtest: stock meshes only for a matching CAD key
+ok 13 - stock meshes only for a matching CAD key
+  ---
+  duration_ms: 0.273294
+  type: 'test'
+  ...
+# Subtest: reject malformed and untrusted CAD arguments
+ok 14 - reject malformed and untrusted CAD arguments
+  ---
+  duration_ms: 0.500695
+  type: 'test'
+  ...
+# Subtest: design and native customizer roundtrip
+ok 15 - design and native customizer roundtrip
+  ---
+  duration_ms: 0.33825
+  type: 'test'
+  ...
+# Subtest: stock anchor binary STL dimensions
+ok 16 - stock anchor binary STL dimensions
+  ---
+  duration_ms: 12.592579
+  type: 'test'
+  ...
+# Subtest: stock base binary STL dimensions
+ok 17 - stock base binary STL dimensions
+  ---
+  duration_ms: 2.74148
+  type: 'test'
+  ...
+# Subtest: stock section binary STL dimensions
+ok 18 - stock section binary STL dimensions
+  ---
+  duration_ms: 5.814287
+  type: 'test'
+  ...
+# Subtest: stock reservoir binary STL dimensions
+ok 19 - stock reservoir binary STL dimensions
+  ---
+  duration_ms: 2.392101
+  type: 'test'
+  ...
+# Subtest: stock lid binary STL dimensions
+ok 20 - stock lid binary STL dimensions
+  ---
+  duration_ms: 1.168917
+  type: 'test'
+  ...
+# Subtest: stock rod_guide binary STL dimensions
+ok 21 - stock rod_guide binary STL dimensions
+  ---
+  duration_ms: 1.050955
+  type: 'test'
+  ...
+# Subtest: stock test_male binary STL dimensions
+ok 22 - stock test_male binary STL dimensions
+  ---
+  duration_ms: 1.504947
+  type: 'test'
+  ...
+# Subtest: stock test_female binary STL dimensions
+ok 23 - stock test_female binary STL dimensions
+  ---
+  duration_ms: 1.453936
+  type: 'test'
+  ...
+# Subtest: invalid STL rejected
+ok 24 - invalid STL rejected
+  ---
+  duration_ms: 5.367872
+  type: 'test'
+  ...
+# Subtest: CAD adapter uses current parameters, exact binary bytes and documented CLI
+ok 25 - CAD adapter uses current parameters, exact binary bytes and documented CLI
+  ---
+  duration_ms: 3.342587
+  type: 'test'
+  ...
+# Subtest: CAD adapter rejects reported error even with zero return code
+ok 26 - CAD adapter rejects reported error even with zero return code
+  ---
+  duration_ms: 0.701597
+  type: 'test'
+  ...
+# Subtest: CAD asset has not diverged from original source
+ok 27 - CAD asset has not diverged from original source
+  ---
+  duration_ms: 1.714732
+  type: 'test'
+  ...
+1..27
+# tests 27
+# suites 0
+# pass 27
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 110.493076
