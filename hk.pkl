@@ -36,6 +36,10 @@ steps {
     check = "typos --force-exclude {{files}}"
   }
   ["pkl"] = Builtins.pkl
+  ["scad"] {
+    glob = "cad/**/*.scad"
+    check = "mise run lint:scad"
+  }
   ["mise-tasks-valid"] {
     glob = List("mise.toml", "mise/tasks/**")
     check = "mise tasks validate"

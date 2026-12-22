@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+#MISE description="Analyse the OpenSCAD sources; any finding fails"
+#USAGE arg "[dir]" help="Directory searched for .scad files" default="cad"
+set -euo pipefail
+
+implicit_braces=I0004
+long_expressions=I1001,I1002
+lower_case_globals=I3001
+missing_docstrings=I4001,I4002,I4003
+
+failed=0
+report=$(sca2d --ignore="$implicit_braces,$long_expressions,$lower_case_globals,$missing_docstrings" "${usage_dir?}") || failed=1
+if grep -qE ':[0-9]+:[0-9]+: [A-Z][0-9]{4}: ' <<<"$report"; then failed=1; fi
+if ((failed)); then echo "$report" >&2; fi
+exit "$failed"
