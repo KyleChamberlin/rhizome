@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { placeParts } from './placement.js';
 
 const color = {
   anchor: 0xa99d80,
@@ -72,7 +73,7 @@ export class Viewer {
     this.geometries.clear();
     this.materials.clear();
   }
-  add(id, bytes, x, y, z, flip = false) {
+  add(id, bytes, x, z, flipped = false) {
     if (!bytes) return;
     if (!this.geometries.has(id)) {
       const g = this.loader.parse(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
@@ -89,30 +90,14 @@ export class Viewer {
       );
     }
     const m = new THREE.Mesh(this.geometries.get(id), this.materials.get(id));
-    m.position.set(x, y, z);
-    if (flip) m.rotation.x = Math.PI;
+    m.position.set(x, 0, z);
+    if (flipped) m.rotation.x = Math.PI;
     this.group.add(m);
   }
   show(plan, meshes, mode, focus = 'assembly') {
     this.clear();
-    const c = plan.config,
-      d = plan.dimensions,
-      gap = mode === 'exploded' ? 26 : 0;
-    const add = (id, x = 0, y = 0, z = 0, flip = false) => this.add(id, meshes.get(id), x, y, z, flip);
-    if (focus !== 'assembly') add(focus);
-    else {
-      add('anchor');
-      add('base', d.anchor_x, 0, 22 + gap);
-      for (let i = 0; i < c.section_count; i++) {
-        const z = c.soil_height + i * c.section_length + (i + 2) * gap;
-        add('section', d.anchor_x, 0, z);
-        if (c.reinforcement && meshes.has('rod_guide'))
-          add('rod_guide', d.anchor_x, 0, z + c.section_length + 18 - 3.85);
-      }
-      const z = c.soil_height + c.section_count * c.section_length + (c.section_count + 2) * gap;
-      add('reservoir', d.anchor_x, 0, z);
-      add('lid', d.anchor_x, 0, z + c.reservoir_height + 2.4 + gap, true);
-    }
+    const parts = focus === 'assembly' ? placeParts(plan, mode === 'exploded' ? 26 : 0) : [{ id: focus, x: 0, z: 0 }];
+    for (const { id, x, z, flipped } of parts) this.add(id, meshes.get(id), x, z, flipped);
     this.invalidate();
     this.fit();
   }
