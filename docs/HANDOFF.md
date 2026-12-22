@@ -6,7 +6,8 @@ evidence in [the validation notes](VALIDATION.md).
 ## Architecture
 
 ```text
-index.html, app.js          form, checks, downloads, cancelling, schematic
+index.html, app.js          classic page: form, checks, downloads, cancelling, schematic
+beta.html, beta/            3D beta: handles, sketch, print show, assembly
           |
 core/ (Rust, WebAssembly)   dimension rules, parts, quantities, errors and warnings
           |                 site/model.js repeats the rules when site/ is opened without a build
@@ -19,7 +20,7 @@ CAD key of the normalised design
                  rhizome.scad + validated -D overrides -> OpenSCAD WASM -> binary STL
                  stl.js drops collapsed triangles, checks structure, size and closed surface
           |
-Complete kit, or nothing
+Complete kit, or nothing    kit-maker.js, shared by both pages
           +--> viewer.js       Three.js view of the generated files
           +--> kit.js, zip-adapter.js   ZIP with manifest, design, CAD source and licences
 ```
@@ -32,6 +33,12 @@ Complete kit, or nothing
 | `site/cad-adapter.js`, `cad-job.js`, `cad-worker.js` | Engine boundary, one part render, the job running in a worker             |
 | `site/stl.js`                                        | Binary STL checks and clean-up                                            |
 | `site/placement.js`                                  | Where each part stands in the 3D view                                     |
+| `site/kit-maker.js`                                  | Stock files or the CAD worker; a checked, complete kit or an error        |
+| `site/experience.js`                                 | Switching between the classic page and the beta, with the design          |
+| `site/beta/main.js`                                  | The beta: steps, controls, printing                                       |
+| `site/beta/shape.js`, `words.js`                     | What each handle changes and where it stops; plain wording                |
+| `site/beta/stage.js`, `garden.js`, `workshop.js`     | Light and camera; pot, pole and plant; printer and real parts             |
+| `site/beta/sketch.js`                                | The sketch of each part, drawn by hand to resemble the CAD model          |
 | `site/kit.js`                                        | Contents of a kit; also used to build the stock ZIP                       |
 | `mise/tasks/assets.js`                               | Keeps `site/assets` equal to `cad/`                                       |
 
@@ -52,19 +59,19 @@ asserts are still authoritative and may reject unanticipated combinations. `cadK
 params; it is conservative and may cause harmless unnecessary re-renders. Future persistent caches must also include CAD
 version/source hash and engine version.
 
-`Worker` receives `{id,config,parts,source}`. Messages are `progress`, `part` (binary `Uint8Array` and bounds metadata),
-`done` or `error`, with matching job ID. Commit the mesh map only when all requested parts are present and validated
-against the plan. Reject late messages; on edit cancel work and invalidate geometry if key changes. A quantity-only or
-bed-only valid change may reuse exact meshes with a fresh manifest. On failure never mark a partial family as ready. One
-STL per unique part, quantity specified in manifest. Use printable native orientation; assembled transformations are
-viewer-only and must not be exported as a merged print.
+`Worker` receives `{config,parts,source}`. Messages are `progress`, `part` (binary `Uint8Array` and bounds metadata),
+`done` or `error`. Each job has its own worker, which is stopped when the job ends. Commit the mesh map only when all
+requested parts are present and validated against the plan. Reject late messages; on edit cancel work and invalidate
+geometry if key changes. A quantity-only or bed-only valid change may reuse exact meshes with a fresh manifest. On
+failure never mark a partial family as ready. One STL per unique part, quantity specified in manifest. Use printable
+native orientation; assembled transformations are viewer-only and must not be exported as a merged print.
 
 ## Known gaps
 
 | Area        | Gap                                                                                                            |
 | ----------- | -------------------------------------------------------------------------------------------------------------- |
-| Audience    | The page assumes printing knowledge ([ADR 3](adr/0003-serve-growers-who-have-never-3d-printed.md))             |
-| Pot         | Nothing asks for the pot mouth, so an anchor may not fit through it                                            |
+| Audience    | The classic page assumes printing knowledge ([ADR 3](adr/0003-serve-growers-who-have-never-3d-printed.md))     |
+| Pot         | Only the beta asks for the pot opening; on the classic page an anchor may not fit through it                   |
 | Physical    | Nothing has been printed or tested                                                                             |
 | Planner     | Rules exist three times, held together by tests ([ADR 9](adr/0009-plan-in-rust-with-a-javascript-twin.md))     |
 | Hardware    | The lock has not been printed; water may creep to the joint past an empty wick hole; the rod needs a load test |

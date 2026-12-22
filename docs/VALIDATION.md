@@ -8,6 +8,7 @@ before every release.
 | Rust planner                    | `mise run test:core`               | Expected plans in `tests/planner-fixtures.json`                                                                                                           |
 | JavaScript planner and adapters | `mise run test:unit`               | The same plans, stock STL sizes, closed surfaces, design files, engine arguments and errors                                                               |
 | Built app in Chromium           | `mise run test:e2e`                | Custom, 30 mm, 40 mm, 50 mm and 80 mm kits from the real CAD engine; ZIP, 3D view, cancelling, failures, save and reopen                                  |
+| 3D beta                         | `mise run test:e2e beta`           | Switching with the design, dragging, typing and keys, limits, kits, a narrow opening, failure and retry, no 3D, a phone with less motion                  |
 | App opened without a build      | `mise run test:e2e source-preview` | Stock kit only; custom designs refused                                                                                                                    |
 | Dimension limits                | `mise run test:unit`               | Rust, JavaScript and the CAD file accept and refuse the same sizes at each limit                                                                          |
 | CAD source                      | `mise run lint:scad`               | Syntax, unknown or unused names, wrong arguments; nothing is rendered                                                                                     |
@@ -17,9 +18,11 @@ before every release.
 
 ## Not checked
 
+- **The speed of the beta on real phones and older computers.** It was only watched on Apple silicon.
 - **Printing.** 45 parts were sliced without supports once, by hand. No part has been printed.
 - **Fit, strength and water.** No coupon measured, no load applied, no reservoir filled, no plant grown. The plan is in
   section 6 of [the design history](DESIGN_HISTORY.md).
-- **Whether the anchor passes through the pot mouth.** The app only knows the floor diameter.
+- **Whether the anchor passes through the pot mouth.** The beta asks for the opening and makes the foot 3 mm smaller; no
+  real pot has been tried. The classic page only knows the floor diameter.
 - **Firefox, Safari and real phones.** The specs run in Chromium, one of them at phone width.
 - **Memory use** and generation time on slow devices.

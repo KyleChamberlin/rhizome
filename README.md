@@ -3,6 +3,8 @@
 Measure a plant pot, get the files to 3D print a modular moss pole that fits it. Everything runs in the browser; there
 is no server and no account. **[Open the app](https://kylechamberlin.github.io/rhizome/).**
 
+The switch at the top opens the beta: pull on a 3D pot, watch the pole print itself, then see it click together.
+
 ![The printed parts of a pole](cad/docs/components.png)
 
 A pole is a flat anchor on the pot floor, a closed base up to the soil line, rooting sections that stack as the plant
@@ -43,7 +45,7 @@ if all pass.
 | ------------- | ------------------------------------------------------------------------------------- |
 | `cad/`        | OpenSCAD model, stock STL files and [printing notes](cad/README.md)                   |
 | `core/`       | Dimension rules in Rust, compiled to WebAssembly                                      |
-| `site/`       | The app; `site/assets` mirrors `cad/`                                                 |
+| `site/`       | The app, with the 3D beta in `site/beta`; `site/assets` mirrors `cad/`                |
 | `tests/`      | Unit tests, `tests/e2e` behaviour specs and the native CAD check                      |
 | `mise/tasks/` | Build, test and maintenance tasks                                                     |
 | `docs/adr/`   | [Decisions](docs/adr) and their reasons                                               |
