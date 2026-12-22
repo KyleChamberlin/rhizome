@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Render a custom design in native OpenSCAD and check the browser's meshes against it"
+set -euo pipefail
+
+uv run --script tests/native_cad.py

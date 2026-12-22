@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#MISE description="Move every tool and dependency to its newest release; review, then run check"
+set -euo pipefail
+
+mise upgrade --bump
+pnpm update --latest
+cargo update --manifest-path core/Cargo.toml
+uv lock --upgrade --script tests/native_cad.py

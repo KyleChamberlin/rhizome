@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#MISE description="Install dependencies, the test browser and the git hooks"
+set -euo pipefail
+
+pnpm install --frozen-lockfile
+pnpm exec playwright install chromium
+hk install --mise

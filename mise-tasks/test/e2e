@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+#MISE description="Behaviour specs against the production build in a real browser"
+#MISE depends=["build"]
+#USAGE flag "-g --grep <pattern>" help="Only run scenarios whose title matches"
+#USAGE flag "-r --repeat <times>" help="Run each scenario this many times" default="1"
+#USAGE flag "--ui" help="Open Playwright's interactive runner"
+#USAGE arg "[spec]" help="Only run spec files whose path contains this"
+set -euo pipefail
+
+args=(--repeat-each "${usage_repeat?}")
+if [ -n "${usage_grep:-}" ]; then args+=(--grep "$usage_grep"); fi
+if [ "${usage_ui:-false}" = true ]; then args+=(--ui); fi
+if [ -n "${usage_spec:-}" ]; then args+=("$usage_spec"); fi
+pnpm exec playwright test "${args[@]}"

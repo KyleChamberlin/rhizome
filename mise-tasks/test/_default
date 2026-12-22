@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+#MISE description="Run every test suite"
+#MISE depends=["test:unit", "test:core", "test:e2e", "test:cad"]

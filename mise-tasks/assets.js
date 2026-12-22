@@ -1,6 +1,8 @@
-// Keep site/assets an exact mirror of cad/.
-//   node scripts/cad-assets.mjs check   fail on any difference
-//   node scripts/cad-assets.mjs sync    rewrite the mirror from cad/
+#!/usr/bin/env node
+//MISE description="Keep site/assets an exact mirror of cad/"
+//USAGE arg "<mode>" help="check: fail on any difference; sync: rewrite the mirror from cad/" {
+//USAGE   choices "check" "sync"
+//USAGE }
 import { readFile, writeFile } from 'node:fs/promises';
 import { strToU8, unzipSync } from 'fflate';
 import { KIT_DOCUMENTS, kitFiles } from '../site/kit.js';
@@ -23,11 +25,10 @@ for (const image of ['assembly.png', 'components.png'])
   mirror.set(image, await readFile(new URL(`docs/${image}`, cad)));
 const kit = kitFiles(referencePlan(DEFAULT), meshes, documents);
 
-const mode = process.argv[2];
-if (mode === 'sync') {
+if (process.env.usage_mode === 'sync') {
   for (const [name, bytes] of mirror) await writeFile(new URL(name, assets), bytes);
   await writeFile(new URL(zipName, assets), archive(kit));
-} else if (mode === 'check') {
+} else {
   const stale = [];
   for (const [name, bytes] of mirror) if (!same(bytes, await readFile(new URL(name, assets)))) stale.push(name);
   const zipped = unzipSync(await readFile(new URL(zipName, assets)));
@@ -37,10 +38,7 @@ if (mode === 'sync') {
     if (!expected || !zipped[name] || !same(expected, zipped[name])) stale.push(`${zipName}:${name}`);
   }
   if (stale.length) {
-    console.error(`site/assets differs from cad/: ${stale.join(', ')}\nRun: mise run assets:sync`);
+    console.error(`site/assets differs from cad/: ${stale.join(', ')}\nRun: mise run assets sync`);
     process.exit(1);
   }
-} else {
-  console.error('Usage: cad-assets.mjs check|sync');
-  process.exit(2);
 }

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+#MISE description="Serve the app with hot reload"
+#MISE depends=["build:core"]
+#USAGE flag "-p --port <port>" help="Port to listen on" default="5173"
+#USAGE flag "--lan" help="Also accept connections from other devices, such as a phone"
+set -euo pipefail
+
+host=127.0.0.1
+if [ "${usage_lan:-false}" = true ]; then host=0.0.0.0; fi
+pnpm exec vite --host "$host" --port "${usage_port?}"

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Format and auto-fix all files"
+set -euo pipefail
+
+hk fix --all

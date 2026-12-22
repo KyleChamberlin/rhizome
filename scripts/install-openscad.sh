@@ -15,8 +15,10 @@ Darwin)
   rm ./*.dmg
   ;;
 Linux)
-  chmod +x ./*.AppImage
-  ./*.AppImage --appimage-extract >/dev/null
+  for image in ./*.AppImage; do
+    chmod +x "$image"
+    "$image" --appimage-extract >/dev/null
+  done
   ln -sf ../squashfs-root/AppRun bin/openscad
   rm ./*.AppImage
   ;;
