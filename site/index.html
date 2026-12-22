@@ -25,9 +25,18 @@
         ><span>RHIZOME <small>DESIGNER</small></span></a
       >
       <div class="topright">
+        <button type="button" id="betaSwitch" class="experience" role="switch" aria-checked="false" hidden>
+          <span>Beta</span><i aria-hidden="true"></i>
+        </button>
         <span id="runtime" class="statuschip">Starting…</span><span class="version">0.2 α · CAD 0.2.0</span>
       </div>
     </header>
+    <aside id="invitation" class="invitation" aria-label="Try the new UX" hidden>
+      <p><strong>Try the new UX.</strong> Pull on a 3D pot, watch your pole grow, then see it print itself.</p>
+      <button type="button" id="tryBeta">Try the new UX</button>
+      <button type="button" id="closeInvitation" class="close" aria-label="Not now">×</button>
+    </aside>
+    <p id="experienceNote" class="experience-note" role="status" hidden></p>
     <main>
       <section class="intro">
         <div>

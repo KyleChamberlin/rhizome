@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 
-import { json, KIT_DOCUMENTS, kitFiles } from './kit.js';
+import { closeInvitation, invitationClosed, prefersBeta, switchTo, takeDesign, takeNote } from './experience.js';
+import { download, getAsset, kitDocuments } from './files.js';
+import { json, kitFiles } from './kit.js';
 import { makeKit } from './kit-maker.js';
 import {
   CONNECTOR,
@@ -19,7 +21,6 @@ import {
 const $ = (id) => document.getElementById(id),
   form = $('form');
 const bundled = Boolean(import.meta.env?.MODE);
-const asset = (name) => new URL(`./assets/${name}`, document.baseURI);
 let planner = referencePlan,
   rustReady = false,
   viewer = null,
@@ -39,21 +40,6 @@ const round = (x, d = 0) => (Number.isFinite(x) ? x.toFixed(d) : '—');
 const complete = () =>
   Boolean(plan && !plan.errors.length && meshKey === cadKey(plan.config) && plan.parts.every((p) => meshes.has(p.id)));
 const defaultFull = () => plan && JSON.stringify(plan.config) === JSON.stringify(DEFAULT);
-function download(name, content, type = 'application/octet-stream') {
-  const url = URL.createObjectURL(new Blob([content], { type })),
-    a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 30000);
-}
-async function getAsset(name, signal) {
-  const r = await fetch(asset(name), { signal });
-  if (!r.ok) throw Error(`${name}: HTTP ${r.status}`);
-  return r;
-}
 function writeForm(c) {
   for (const [k, v] of Object.entries(c)) {
     const el = form.elements.namedItem(k);
@@ -360,8 +346,7 @@ async function downloadZip() {
       download('rhizome-default-kit.zip', bytes, 'application/zip');
       return;
     }
-    const documents = {};
-    for (const [name, from] of Object.entries(KIT_DOCUMENTS)) documents[name] = await (await getAsset(from)).text();
+    const documents = await kitDocuments();
     if (meshKey !== key || !complete() || plan !== snapshot) return;
     download('rhizome-print-kit.zip', zipArchive(kitFiles(snapshot, selected, documents)), 'application/zip');
   } catch (e) {
@@ -414,9 +399,25 @@ $('file').addEventListener('change', async (e) => {
     render();
   }
 });
-writeForm(DEFAULT);
-refresh(true);
+const carried = takeDesign();
+if (carried) setConfig(carried);
+else {
+  writeForm(DEFAULT);
+  refresh(true);
+}
 if (bundled) {
+  if (prefersBeta()) location.replace('./beta.html');
+  const note = takeNote();
+  $('experienceNote').textContent = note;
+  $('experienceNote').hidden = !note;
+  $('betaSwitch').hidden = false;
+  $('invitation').hidden = Boolean(note) || invitationClosed();
+  for (const id of ['betaSwitch', 'tryBeta'])
+    $(id).addEventListener('click', () => switchTo('beta', { config: plan?.config }));
+  $('closeInvitation').addEventListener('click', () => {
+    closeInvitation();
+    $('invitation').hidden = true;
+  });
   Promise.allSettled([
     import('./rust-adapter.js')
       .then((m) => m.loadRustPlanner())

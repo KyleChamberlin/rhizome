@@ -1,8 +1,15 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+
+const site = (file) => fileURLToPath(new URL(`./site/${file}`, import.meta.url));
 export default defineConfig({
-  root: fileURLToPath(new URL('./site/', import.meta.url)),
+  root: site(''),
   base: './',
-  build: { outDir: '../dist', emptyOutDir: true, target: 'es2022' },
+  build: {
+    outDir: '../dist',
+    emptyOutDir: true,
+    target: 'es2022',
+    rolldownOptions: { input: [site('index.html'), site('beta.html')] },
+  },
   worker: { format: 'es' },
 });

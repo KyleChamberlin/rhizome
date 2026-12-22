@@ -1,0 +1,205 @@
+import { readFile } from 'node:fs/promises';
+import { checkBinaryStl } from '../../site/stl.js';
+import { test as base, expect } from './designer.js';
+
+const test = base.extend({
+  beta: async ({ designer }, use) => {
+    const { page } = designer;
+    const ready = () => expect(page.locator('body')).toHaveClass('awake', { timeout: 30_000 });
+    await use({
+      page,
+      ready,
+      open: async () => {
+        await page.goto('./beta.html');
+        await ready();
+      },
+      goTo: (step) => page.getByRole('navigation', { name: 'Steps' }).getByRole('button', { name: step }).click(),
+      handle: (name) => page.getByRole('slider', { name }),
+      measure: async (name, cm) => {
+        const field = page.getByLabel(`${name} in cm`);
+        await field.fill(String(cm));
+        await field.press('Enter');
+      },
+      print: async () => {
+        await page.getByRole('button', { name: 'Print my pole' }).click();
+        await expect(page.getByRole('button', { name: 'Download kit' })).toBeVisible({ timeout: 60_000 });
+      },
+      downloadKit: async () => {
+        designer.zipButton = page.getByRole('button', { name: 'Download kit' });
+        return designer.downloadKit();
+      },
+    });
+  },
+});
+const classic = (page) => expect(page.locator('#runtime')).toHaveText('Rust / WASM ready');
+
+test.describe('switching between the two designers', () => {
+  test('the banner invites the grower, and the measurements travel there and back', async ({ designer, beta }) => {
+    await designer.open();
+    await designer.measure({ 'Floor diameter': 164, 'Soil depth': 95 });
+    await beta.page
+      .getByRole('complementary', { name: 'Try the new UX' })
+      .getByRole('button', { name: 'Try the new UX' })
+      .click();
+    await beta.ready();
+    await expect(beta.handle('Pot floor')).toHaveAttribute('aria-valuenow', '16.4');
+    await expect(beta.handle('Soil depth')).toHaveAttribute('aria-valuenow', '9.5');
+    await beta.measure('Soil depth', 11.2);
+    await beta.page.getByRole('switch', { name: 'Beta' }).click();
+    await classic(beta.page);
+    await expect(designer.field('Floor diameter')).toHaveValue('164');
+    await expect(designer.field('Soil depth')).toHaveValue('112');
+  });
+  test('the choice is remembered until the grower switches back', async ({ designer, beta }) => {
+    await designer.open();
+    await beta.page.getByRole('switch', { name: 'Beta' }).click();
+    await beta.ready();
+    await beta.page.goto('./');
+    await beta.ready();
+    await beta.page.getByRole('switch', { name: 'Beta' }).click();
+    await classic(beta.page);
+    await beta.page.goto('./');
+    await classic(beta.page);
+  });
+  test('a banner that was closed stays closed, and the switch stays', async ({ designer, page }) => {
+    await designer.open();
+    const banner = page.getByRole('complementary', { name: 'Try the new UX' });
+    await banner.getByRole('button', { name: 'Not now' }).click();
+    await designer.open();
+    await expect(banner).toBeHidden();
+    await expect(page.getByRole('switch', { name: 'Beta' })).toBeVisible();
+  });
+  test('without 3D the grower lands on the classic designer and is told why', async ({ beta, page }) => {
+    await page.addInitScript(() => {
+      HTMLCanvasElement.prototype.getContext = () => null;
+    });
+    await page.goto('./beta.html');
+    await classic(beta.page);
+    await expect(page.locator('#experienceNote')).toContainText('could not start the 3D view');
+  });
+});
+
+test.describe('designing by hand', () => {
+  test('dragging a handle changes the measurement', async ({ beta, page }) => {
+    await beta.open();
+    const grip = beta.handle('Pot opening');
+    await expect(grip).toHaveAttribute('aria-valuenow', '22.0');
+    const settled = async () => {
+      const before = await grip.boundingBox();
+      await page.waitForTimeout(400);
+      const after = await grip.boundingBox();
+      return Math.hypot(after.x - before.x, after.y - before.y);
+    };
+    await expect.poll(settled, { timeout: 20_000 }).toBeLessThan(2);
+    const { x, y, width, height } = await grip.boundingBox();
+    await page.mouse.move(x + width / 2, y + height / 2);
+    await page.mouse.down();
+    await page.mouse.move(x + width / 2 + 60, y + height / 2, { steps: 6 });
+    await page.mouse.up();
+    expect(Number(await grip.getAttribute('aria-valuenow'))).toBeGreaterThan(22.5);
+  });
+  test('a handle works from the keyboard', async ({ beta }) => {
+    await beta.open();
+    await beta.handle('Soil depth').press('ArrowUp');
+    await beta.handle('Soil depth').press('PageUp');
+    await expect(beta.handle('Soil depth')).toHaveAttribute('aria-valuenow', '13.1');
+  });
+  test('a handle stops where the pole would stop working, and says why', async ({ beta, page }) => {
+    await beta.open();
+    await beta.measure('Pot floor', 5);
+    await expect(beta.handle('Pot floor')).toHaveAttribute('aria-valuenow', '7.5');
+    await expect(page.locator('#say')).toContainText('touch the side of the pot');
+  });
+  test('a taller pole gets more sections', async ({ beta, page }) => {
+    await beta.open();
+    await beta.goTo('Pole');
+    await beta.measure('Climbing height', 70);
+    await expect(page.locator('#sum')).toContainText('4 climbing sections of 17.5 cm');
+    await expect(page.locator('#warnings')).toContainText('heavy when wet');
+  });
+  test('a design saved earlier can be opened', async ({ beta, designer, page }) => {
+    await beta.open();
+    await designer.openDesign('not a design');
+    await expect(page.locator('#say')).toContainText('not a saved design');
+    await beta.measure('Pot floor', 15);
+    const { bytes } = await designer.saveDesign();
+    await beta.measure('Pot floor', 20);
+    await designer.openDesign(new TextDecoder().decode(bytes));
+    await expect(beta.handle('Pot floor')).toHaveAttribute('aria-valuenow', '15.0');
+  });
+});
+
+test.describe('printing', () => {
+  test('the kit is made for this pot, with a foot that fits through its opening', async ({ beta, page }) => {
+    await beta.open();
+    await beta.measure('Pot opening', 15);
+    await beta.goTo('Print');
+    await beta.print();
+    const { manifest, design, files } = await beta.downloadKit();
+    expect(design.config).toMatchObject({ pot_bottom_d: 180, anchor_d_override: 147, pot_path_min_d: 150 });
+    const [wide] = checkBinaryStl(files['stl/anchor.stl']).size;
+    expect(wide).toBeLessThan(150);
+    expect(Object.keys(files).filter((name) => name.endsWith('.stl'))).toHaveLength(manifest.parts.length);
+    await expect(page.locator('#badge')).toContainText('Exact shape');
+  });
+  test('the test rings come first in the list of files', async ({ beta, page }) => {
+    await beta.open();
+    await beta.goTo('Print');
+    await beta.print();
+    await page.getByText('One file at a time').click();
+    await expect(page.locator('#files li').first()).toContainText('Test ring');
+    const [file] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download Lid' }).click(),
+    ]);
+    expect(checkBinaryStl(new Uint8Array(await readFile(await file.path()))).size[0]).toBeGreaterThan(60);
+    await page.getByRole('button', { name: 'Click it together' }).click();
+    await expect(page.locator('#badge')).toContainText('Exact shape');
+  });
+  test('changing the pot takes the old files away', async ({ beta, page }) => {
+    await beta.open();
+    await beta.goTo('Print');
+    await beta.print();
+    await beta.goTo('Pot');
+    await beta.measure('Pot floor', 16);
+    await expect(page.locator('#badge')).toContainText('Sketch');
+    await beta.goTo('Print');
+    await expect(page.getByRole('button', { name: 'Download kit' })).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Print my pole' })).toBeVisible();
+  });
+  test('a smaller printer gets shorter sections', async ({ beta, page }) => {
+    await beta.open();
+    await beta.goTo('Print');
+    await page.getByLabel('Your 3D printer').selectOption('Prusa MINI+');
+    await expect(page.locator('#say')).toContainText('The sections are now 12.0 cm tall');
+    await beta.goTo('Pole');
+    await expect(beta.handle('Climbing height')).toHaveAttribute('aria-valuenow', '36.0');
+  });
+  test('when shaping fails there are no files, and trying again works', async ({ beta, page }) => {
+    await beta.open();
+    await beta.measure('Pot floor', 16);
+    await beta.goTo('Print');
+    await page.route('**/rhizome.scad', (route) => route.abort());
+    await page.getByRole('button', { name: 'Print my pole' }).click();
+    await expect(page.getByRole('alert')).toContainText('there are no files yet');
+    await expect(page.getByRole('button', { name: 'Download kit' })).toBeHidden();
+    await page.unroute('**/rhizome.scad');
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(page.getByRole('button', { name: 'Download kit' })).toBeVisible({ timeout: 60_000 });
+  });
+});
+
+test.describe('on a phone, with less motion', () => {
+  test.use({ viewport: { width: 390, height: 780 }, contextOptions: { reducedMotion: 'reduce' } });
+  test('every step fits the screen and the kit can be printed', async ({ beta, page }) => {
+    await beta.open();
+    for (const step of ['Pot', 'Pole', 'Print']) {
+      await beta.goTo(step);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+      for (const grip of await page.getByRole('slider').all()) await expect(grip).toBeInViewport({ ratio: 0.9 });
+    }
+    await beta.print();
+    await page.getByRole('button', { name: 'Click it together' }).click();
+    await expect(page.locator('#badge')).toContainText('Exact shape');
+  });
+});
