@@ -10,21 +10,21 @@ this session, at the official source, and pin exactly that.
 
 1. **Look up** the newest stable release where the project publishes it:
 
-   | Kind           | Source                                                      | Field                                 |
-   | -------------- | ----------------------------------------------------------- | ------------------------------------- |
-   | npm            | `https://registry.npmjs.org/<name>`                         | `dist-tags.latest`                    |
-   | Rust crate     | `https://crates.io/api/v1/crates/<name>`                    | `crate.max_stable_version`            |
-   | Python package | `https://pypi.org/pypi/<name>/json`                         | `info.version`                        |
-   | GitHub release | `https://api.github.com/repos/<owner>/<repo>/releases/latest` | `tag_name`                          |
-   | Node.js        | `https://nodejs.org/dist/index.json`                        | first `version` without a `-` suffix  |
-   | Rust           | `https://static.rust-lang.org/dist/channel-rust-stable.toml` | `[pkg.rust] version`                 |
-   | Anything else  | the download or release page of the project itself           |                                       |
+   | Kind           | Source                                                        | Field                                |
+   | -------------- | ------------------------------------------------------------- | ------------------------------------ |
+   | npm            | `https://registry.npmjs.org/<name>`                           | `dist-tags.latest`                   |
+   | Rust crate     | `https://crates.io/api/v1/crates/<name>`                      | `crate.max_stable_version`           |
+   | Python package | `https://pypi.org/pypi/<name>/json`                           | `info.version`                       |
+   | GitHub release | `https://api.github.com/repos/<owner>/<repo>/releases/latest` | `tag_name`                           |
+   | Node.js        | `https://nodejs.org/dist/index.json`                          | first `version` without a `-` suffix |
+   | Rust           | `https://static.rust-lang.org/dist/channel-rust-stable.toml`  | `[pkg.rust] version`                 |
+   | Anything else  | the download or release page of the project itself            |                                      |
 
 2. **Read** the release notes and the current documentation of that version. The API you remember may be gone.
 
 3. **Pin** the exact version you found, and commit the lockfile:
-   - npm: `pnpm add --save-exact <name>@<version>`. Without the version, pnpm silently picks an older one when the newest is
-     less than a day old. Commit the exception it writes to `pnpm-workspace.yaml`.
+   - npm: `pnpm add --save-exact <name>@<version>`. Without the version, pnpm silently picks an older one when the
+     newest is less than a day old. Commit the exception it writes to `pnpm-workspace.yaml`.
    - Tools: a line in `mise.toml`. Do not rely on `mise latest`; it can lag behind the release.
    - Rust: `cargo add --manifest-path core/Cargo.toml <name>@<version>`.
    - Python: the script's `# /// script` block, then `uv lock --upgrade --script <file>`.
@@ -33,8 +33,8 @@ this session, at the official source, and pin exactly that.
 
 5. **Report** the version, the source you read and the release date.
 
-A pre-release counts only when the project has no stable release. If the newest version does not work here, stop and tell
-the user what breaks. Do not settle for an older one on your own.
+A pre-release counts only when the project has no stable release. If the newest version does not work here, stop and
+tell the user what breaks. Do not settle for an older one on your own.
 
 ## Updating what is already here
 

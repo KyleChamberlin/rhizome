@@ -14,8 +14,8 @@ other change; a warning would be ignored.
 ## Decision
 
 `comment-baseline.json` holds the number of comments each file may have, seeded once from the count. More fails. Fewer
-fails too, until `mise run lint:comments --tighten` lowers the number. Tightening never raises one, and an unlisted file may
-have none. The pre-commit hook tightens and stages the file by itself.
+fails too, until `mise run lint:comments --tighten` lowers the number. Tightening never raises one, and an unlisted file
+may have none. The pre-commit hook tightens and stages the file by itself.
 
 ## Consequences
 

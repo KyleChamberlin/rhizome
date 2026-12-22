@@ -12,8 +12,8 @@ The user asked for an issue for every known shortcut in the code. The repository
 
 ## Decision
 
-An issue is a file, `docs/issues/NNNN-title.md`, numbered in order. It says where the shortcut is, what is wrong with it and
-what we want instead. The commit that fixes it deletes the file.
+An issue is a file, `docs/issues/NNNN-title.md`, numbered in order. It says where the shortcut is, what is wrong with it
+and what we want instead. The commit that fixes it deletes the file.
 
 ## Consequences
 

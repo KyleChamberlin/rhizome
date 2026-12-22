@@ -6,8 +6,8 @@
 
 ## What is wrong
 
-Nothing keeps the two equal, and nothing says why 0.6. The default thread gap is 0.35 mm, so a part can be wrong by more than
-the whole gap and still be accepted. In `mise run test:cad` all eight parts match the plan to two decimals.
+Nothing keeps the two equal, and nothing says why 0.6. The default thread gap is 0.35 mm, so a part can be wrong by more
+than the whole gap and still be accepted. In `mise run test:cad` all eight parts match the plan to two decimals.
 
 ## What we want
 

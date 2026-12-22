@@ -8,13 +8,14 @@ Accepted
 
 ## Context
 
-The user wants a moss pole for Monstera cuttings that fits pots they already have. The commercial pole they pointed to is
-built into its own planter, which they rejected.
+The user wants a moss pole for Monstera cuttings that fits pots they already have. The commercial pole they pointed to
+is built into its own planter, which they rejected.
 
 ## Decision
 
-The pole stands on a separate flat anchor sized from the measured pot floor. The pole sits off centre, so the plant keeps
-the middle of the pot. A closed base runs up to the soil line; rooting sections, a reservoir and a lid stack on top.
+The pole stands on a separate flat anchor sized from the measured pot floor. The pole sits off centre, so the plant
+keeps the middle of the pot. A closed base runs up to the soil line; rooting sections, a reservoir and a lid stack on
+top.
 
 ## Consequences
 

@@ -1,7 +1,8 @@
 # RHIZOME Designer
 
 A static web app that turns the measurements of a plant pot into print-ready files for a modular moss pole. The primary
-user can use a tape measure and has never 3D printed ([ADR 3](docs/adr/0003-serve-growers-who-have-never-3d-printed.md)).
+user can use a tape measure and has never 3D printed
+([ADR 3](docs/adr/0003-serve-growers-who-have-never-3d-printed.md)).
 
 ## Working here
 
@@ -12,10 +13,11 @@ user can use a tape measure and has never 3D printed ([ADR 3](docs/adr/0003-serv
   at every GREEN and again after a refactor.
 - NEVER use conventional commits. Read `.agents/skills/commit-messages/SKILL.md` before the first commit.
 - NEVER write a comment, doc comments included; `mise run lint:comments` enforces it. Read
-  `.agents/skills/write-without-comments/SKILL.md` before writing code, and `.agents/skills/delete-comment/SKILL.md` before
-  removing a comment that is already committed.
-- ALWAYS use the newest version of every dependency and tool, looked up at its official release channel, never from memory.
-  Read `.agents/skills/newest-versions/SKILL.md` before adding, updating or naming a version.
+  `.agents/skills/write-without-comments/SKILL.md` before writing code, and `.agents/skills/delete-comment/SKILL.md`
+  before removing a comment that is already committed.
+- ALWAYS use the newest version of every dependency and tool, looked up at its official release channel, never from
+  memory. Read `.agents/skills/newest-versions/SKILL.md` before adding, updating or naming a version.
+- Markdown is wrapped at 120 characters and its tables line up. `mise run fix` does both; keep table cells short.
 - Tasks are scripts in `mise/tasks/`. Declare metadata with `#MISE` and arguments with `#USAGE`; do not parse `$1`.
 
 | When                         | Run                                       |
@@ -32,8 +34,8 @@ user can use a tape measure and has never 3D printed ([ADR 3](docs/adr/0003-serv
 - `cad/rhizome.scad` is the only definition of the geometry. Never edit or scale an STL.
 - Never hand out stock files for a changed design, or a partial kit after a failure.
 - No backend, accounts, keys, telemetry or requests to other hosts.
-- Do not weaken a connector, shorten a part to fit a printer, or relax a check to make a design pass. Explain the problem
-  to the user instead.
+- Do not weaken a connector, shorten a part to fit a printer, or relax a check to make a design pass. Explain the
+  problem to the user instead.
 - Heights are counted shoulder to shoulder; a printed part is 18 mm taller than the height it adds.
 - Changing thread shape, pitch, turns or gap rules breaks compatibility with parts already printed. It needs a new CAD
   version, new stock files (`mise run cad:export`), new fixtures and an ADR.
@@ -44,8 +46,8 @@ user can use a tape measure and has never 3D printed ([ADR 3](docs/adr/0003-serv
 
 ## Decisions and background
 
-Decisions live in `docs/adr`. Read the relevant ones before changing direction. When you make a new one, add a record of at
-most 75 lines with `mise exec -- adr new <title>` and say whether the user asked for it. Known shortcuts are in
+Decisions live in `docs/adr`. Read the relevant ones before changing direction. When you make a new one, add a record of
+at most 75 lines with `mise exec -- adr new <title>` and say whether the user asked for it. Known shortcuts are in
 `docs/issues`.
 
 Read these when the task needs them, not up front:

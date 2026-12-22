@@ -13,8 +13,9 @@ CAD kernels are unproven for these shapes.
 
 ## Decision
 
-`cad/rhizome.scad` defines every solid. The browser runs that same file through OpenSCAD compiled to WebAssembly, passing
-validated numbers and booleans as overrides. No other code builds or scales geometry, and nobody edits an STL by hand.
+`cad/rhizome.scad` defines every solid. The browser runs that same file through OpenSCAD compiled to WebAssembly,
+passing validated numbers and booleans as overrides. No other code builds or scales geometry, and nobody edits an STL by
+hand.
 
 ## Consequences
 

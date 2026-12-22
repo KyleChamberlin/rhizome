@@ -19,6 +19,6 @@ coupons, never by scaling an STL.
 ## Consequences
 
 - A printed section is 18 mm taller than the height it adds.
-- Changing thread shape, pitch, turns or gap rules breaks compatibility with printed parts. It needs a new CAD version and
-  a new record.
+- Changing thread shape, pitch, turns or gap rules breaks compatibility with printed parts. It needs a new CAD version
+  and a new record.
 - Threads stop at a slightly different angle on each printer, so a closed back may not line up between sections.

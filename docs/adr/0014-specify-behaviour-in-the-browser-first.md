@@ -12,9 +12,9 @@ The user wants a top-down BDD and TDD cycle. The handoff tested a mock of the pa
 
 ## Decision
 
-A change starts with a Playwright scenario in `tests/e2e`, phrased as what a grower does and sees. Unit tests follow for the
-rules underneath. Scenarios run against the production build under a subpath with the real CAD engine; only failures are
-simulated. We write plain Playwright, without a Gherkin layer.
+A change starts with a Playwright scenario in `tests/e2e`, phrased as what a grower does and sees. Unit tests follow for
+the rules underneath. Scenarios run against the production build under a subpath with the real CAD engine; only failures
+are simulated. We write plain Playwright, without a Gherkin layer.
 
 ## Consequences
 

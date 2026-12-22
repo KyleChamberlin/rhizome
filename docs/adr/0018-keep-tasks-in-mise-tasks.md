@@ -10,8 +10,8 @@ Amends [11. Provide every tool through mise](0011-provide-every-tool-through-mis
 
 ## Context
 
-The user asks for every repeatable command to be a file task under `mise/tasks`. ADR 11 put them in `mise-tasks/`, another
-place mise looks by default.
+The user asks for every repeatable command to be a file task under `mise/tasks`. ADR 11 put them in `mise-tasks/`,
+another place mise looks by default.
 
 ## Decision
 

@@ -12,8 +12,8 @@ The user asked for small atomic commits that follow the TDD cycle.
 
 ## Decision
 
-RED: write a test and see it fail for the expected reason. GREEN: make it pass, then commit. Refactor: once the tests are
-green again, commit separately.
+RED: write a test and see it fail for the expected reason. GREEN: make it pass, then commit. Refactor: once the tests
+are green again, commit separately.
 
 ## Consequences
 

@@ -11,11 +11,11 @@ description: Remove comments from code without losing what they knew. Use when y
 2. **Sort.** Put every comment in exactly one category before you delete any. Check its claim against the code first;
    some are false.
 
-   | Category        | It...                              | Do                                                         |
-   | --------------- | ---------------------------------- | ---------------------------------------------------------- |
-   | Tautology       | repeats what the code shows        | Delete it                                                  |
-   | Stale           | describes code that is gone        | Delete it                                                  |
-   | Excuse          | says why a shortcut is fine        | File an issue in `docs/issues`, then delete it             |
+   | Category        | It...                               | Do                                                        |
+   | --------------- | ----------------------------------- | --------------------------------------------------------- |
+   | Tautology       | repeats what the code shows         | Delete it                                                 |
+   | Stale           | describes code that is gone         | Delete it                                                 |
+   | Excuse          | says why a shortcut is fine         | File an issue in `docs/issues`, then delete it            |
    | Decision record | gives a reason the code cannot show | Find the record in `docs/adr` or write it, then delete it |
 
 3. **Act.** Change nothing but the comments. Do not fix the shortcut or rename things in the same commit.
@@ -30,8 +30,8 @@ An issue says where the shortcut is, what is wrong with it and what we want inst
 
 ## Not a comment
 
-Shebangs, `#MISE`, `#USAGE`, `shellcheck`, `noqa` and `biome-ignore` directives, Python script metadata, licence lines, and
-docstrings printed as help. In OpenSCAD, `/* [Group] */`, `// [range]` and the line above a parameter are the
+Shebangs, `#MISE`, `#USAGE`, `shellcheck`, `noqa` and `biome-ignore` directives, Python script metadata, licence lines,
+and docstrings printed as help. In OpenSCAD, `/* [Group] */`, `// [range]` and the line above a parameter are the
 Customizer's labels: deleting one changes what the maker sees.
 
 After editing `cad/rhizome.scad`, run `mise run assets sync` and `mise run test:cad`.

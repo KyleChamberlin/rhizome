@@ -1,3 +1,40 @@
 [global]
-exclude = ["cad", "site/assets"]
-disable = ["MD013"]
+exclude = ["site/assets"]
+force-exclude = true
+line-length = 120
+extend-enable = ["MD060"]
+
+[MD003]
+style = "atx"
+
+[MD004]
+style = "dash"
+
+[MD013]
+tables = false
+reflow = true
+reflow-mode = "normalize"
+
+[MD029]
+style = "ordered"
+
+[MD035]
+style = "---"
+
+[MD046]
+style = "fenced"
+
+[MD048]
+style = "backtick"
+
+[MD049]
+style = "asterisk"
+
+[MD050]
+style = "asterisk"
+
+[MD055]
+style = "leading-and-trailing"
+
+[MD060]
+style = "aligned"

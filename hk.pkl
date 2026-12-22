@@ -30,7 +30,7 @@ steps {
     check = "shellcheck {{files}}"
   }
   ["taplo"] = Builtins.taplo_format
-  ["rumdl"] = (Builtins.rumdl) { exclude = released }
+  ["rumdl"] = Builtins.rumdl
   ["typos"] {
     exclude = released
     check = "typos --force-exclude {{files}}"

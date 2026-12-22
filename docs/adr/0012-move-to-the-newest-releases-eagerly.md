@@ -13,8 +13,8 @@ advisories.
 
 ## Decision
 
-`mise run update` moves tools, npm, Cargo and Python packages to their newest releases in one go. Versions stay exact and
-lockfiles are committed. The full `mise run check` decides whether an update is kept.
+`mise run update` moves tools, npm, Cargo and Python packages to their newest releases in one go. Versions stay exact
+and lockfiles are committed. The full `mise run check` decides whether an update is kept.
 
 ## Consequences
 

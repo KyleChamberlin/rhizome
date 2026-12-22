@@ -8,8 +8,8 @@ Accepted
 
 ## Context
 
-The user does not want conventional commits. A `feat:` or `fix(cad):` prefix spends a short subject on something the diff
-already shows. Agents use them unless told otherwise.
+The user does not want conventional commits. A `feat:` or `fix(cad):` prefix spends a short subject on something the
+diff already shows. Agents use them unless told otherwise.
 
 ## Decision
 

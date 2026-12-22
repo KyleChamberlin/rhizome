@@ -14,7 +14,8 @@ measurements would give someone a pole that does not fit, after hours of printin
 ## Decision
 
 Stock files are used only when every geometry setting equals the standard design. Anything else is generated. A kit is
-released only once every part has been generated and measured against the plan. An edit that changes geometry withdraws it.
+released only once every part has been generated and measured against the plan. An edit that changes geometry withdraws
+it.
 
 ## Consequences
 

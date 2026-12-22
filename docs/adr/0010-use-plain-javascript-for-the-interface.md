@@ -13,10 +13,11 @@ allowed JavaScript libraries.
 
 ## Decision
 
-The interface is HTML, CSS and JavaScript modules, bundled by Vite. Three.js shows the parts and fflate writes the ZIP. No
-UI framework.
+The interface is HTML, CSS and JavaScript modules, bundled by Vite. Three.js shows the parts and fflate writes the ZIP.
+No UI framework.
 
 ## Consequences
 
 - Few dependencies to update.
-- State is updated by hand in `site/app.js`. If the grower-friendly flow (ADR 3) makes that hard to follow, revisit this.
+- State is updated by hand in `site/app.js`. If the grower-friendly flow (ADR 3) makes that hard to follow, revisit
+  this.

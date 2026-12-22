@@ -8,14 +8,14 @@ Accepted
 
 ## Context
 
-The user asked for rules that any coding agent can follow, whatever program runs it. Long instructions in `AGENTS.md` cost
-every session, also the ones that do not need them.
+The user asked for rules that any coding agent can follow, whatever program runs it. Long instructions in `AGENTS.md`
+cost every session, also the ones that do not need them.
 
 ## Decision
 
-How to follow a rule is written once, in `.agents/skills/<name>/SKILL.md`: brief, with a name and a description that says when
-to read it. `AGENTS.md` states the rule in one line and names the skill. Skills mention commands of this repository, not
-features of one harness.
+How to follow a rule is written once, in `.agents/skills/<name>/SKILL.md`: brief, with a name and a description that
+says when to read it. `AGENTS.md` states the rule in one line and names the skill. Skills mention commands of this
+repository, not features of one harness.
 
 ## Consequences
 

@@ -13,9 +13,9 @@ validated files. Its first lid contained 24 collapsed triangles, which mesh chec
 
 ## Decision
 
-The export path removes triangles that collapse when coordinates are rounded to 32 bits. `mise run test:cad` then renders all
-eight parts of a non-standard design in both engines. Each must be a single closed solid, with the same bounds within
-0.01 mm and the same volume within 0.1%.
+The export path removes triangles that collapse when coordinates are rounded to 32 bits. `mise run test:cad` then
+renders all eight parts of a non-standard design in both engines. Each must be a single closed solid, with the same
+bounds within 0.01 mm and the same volume within 0.1%.
 
 ## Consequences
 

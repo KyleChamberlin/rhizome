@@ -12,8 +12,8 @@ The user asked for a lightweight static web app without a backend.
 
 ## Decision
 
-The site is static files. Planning, CAD, preview and packaging all run on the visitor's device. There are no accounts, keys,
-telemetry or requests to other hosts; the browser specs fail on any such request.
+The site is static files. Planning, CAD, preview and packaging all run on the visitor's device. There are no accounts,
+keys, telemetry or requests to other hosts; the browser specs fail on any such request.
 
 ## Consequences
 
