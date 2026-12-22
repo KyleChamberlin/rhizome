@@ -13,6 +13,8 @@ user can use a tape measure and has never 3D printed ([ADR 3](docs/adr/0003-serv
 - NEVER write a comment, doc comments included; `mise run lint:comments` enforces it. Read
   `.agents/skills/write-without-comments/SKILL.md` before writing code and `.agents/skills/delete-comment/SKILL.md` before
   removing a comment.
+- ALWAYS use the newest version of every dependency and tool, looked up at its official release channel, never from memory.
+  Read `.agents/skills/newest-versions/SKILL.md` before adding, updating or naming a version.
 - Tasks are scripts in `mise/tasks/`. Declare metadata with `#MISE` and arguments with `#USAGE`; do not parse `$1`.
 
 | When                         | Run                                       |
