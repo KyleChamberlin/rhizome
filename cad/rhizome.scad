@@ -1,9 +1,4 @@
-/*
- RHIZOME | modular moss pole | v0.1.0
- SPDX-License-Identifier: CERN-OHL-P-2.0
- All dimensions are millimeters. Standalone OpenSCAD 2021.01+.
- Print one part at a time. Assembly is a reference view, not a printable mesh.
-*/
+/* SPDX-License-Identifier: CERN-OHL-P-2.0 */
 /* [Part selection] */
 part = "section"; // [anchor,base,section,reservoir,lid,rod_guide,test_male,test_female,assembly]
 
@@ -161,7 +156,6 @@ assert(anchor_flare>=0 && anchor_fit_gap>=0 && pole_wall_gap>=0,"Invalid anchor 
 assert(cell_pitch>cell_web+4,"Cell pitch must leave room for a root opening");
 
 // Helical radial mesh: trapezoidal ridge with ~45 degree printable flanks.
-// Cutter is the same family with explicit clearances and widened groove.
 function thread_r(a,z,female=false)=
   let(d=abs(wrap(z-thread_pitch*a/360+thread_pitch/2,thread_pitch)-thread_pitch/2),
       w=thread_crest_width/2+(female?thread_axial_gap:0),
@@ -183,7 +177,6 @@ module female_cut() {
   // Entry chamfer is built into the same mesh to avoid coincident surfaces.
 }
 
-// Flat circular anchor; off-axis flared load path stays inside disc envelope.
 module anchor() {
   sr=reinforcement?rod_r:min(12,male_bore-4);
   drain_r=sr+1.2;
@@ -232,7 +225,6 @@ module base() {
   }
 }
 
-// ---------------- Organic perforated shell ----------------
 // One indexed manifold mesh: no per-hole CSG booleans. Tile seams share IDs.
 function t_body(z)=clamp((z-body_z0)/body_h);
 function twist(z)=let(t=t_body(z)) min(1,body_h/(R*5.4))*(3.2*sin(360*t)+1.7*sin(720*t));
@@ -247,7 +239,6 @@ function border_id(j,c,k)=k<nh?ring_id(j,c*nh+k):k<nh+nv?side_id(j,c+1,k-nh):k<2
 function hole_id(j,c,k)=ring_pts+side_pts+(j*cols+c)*perim+k;
 function center_id(j,c)=ring_pts+side_pts+hole_pts+j*cols+c;
 function closed_cell(c)=closed_back_deg>0 && angle_dist(c*360/cols)<closed_back_deg/2;
-// Curvilinear leaf: pointed top, asymmetric midrib and deterministic variation.
 function leaf_q(j,c,k)=
   let(uv=border_uv(k), phi=atan2(uv[1]-0.5,uv[0]-0.5), t=(1+sin(phi))/2,
       rh=body_h/rows, pitch=2*PI*R/cols,
@@ -297,7 +288,6 @@ module upper_collar() {
 }
 module section() { union() { lower_collar(); organic_shell(); upper_collar(); } }
 
-// Optional flat drop-in spoke guide. Seats inside each upper neck.
 module rod_guide() {
   gr=guide_seat_r-guide_fit_gap;
   difference() {
@@ -310,12 +300,10 @@ module rod_guide() {
   }
 }
 
-// ---------------- Water cap ----------------
 // Conical underside closes at <45 degrees; matching cone inside chamber sends
 // water toward annular trough. No large internal bridge.
 function res_outer_r(z)=let(t=clamp((z-res_z0)/(reservoir_height-res_z0))) R-1.1*pow(sin(180*t),2)*(0.72+0.28*sin(360*t));
 module port(a) {
-  // Inlet in low annulus; outlet inside male bore. Extend both ends.
   r_in=vault_r+0.65; r_out=male_bore-1.0;
   z_in=res_floor_z+2; z_out=res_z0-3.2;
   rotate([0,0,a]) hull() {

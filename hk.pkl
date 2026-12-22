@@ -7,7 +7,6 @@ fail_fast = false
 // CAD sources, stock meshes and their mirror are released artefacts, not formatted text.
 local released = List("cad/*.*", "cad/docs/**", "cad/stl/**", "site/assets/**")
 
-// Run by `hk check`, `hk fix` and the pre-commit hook.
 steps {
   ["biome"] = (Builtins.biome) {
     glob = List("*.js", "*.mjs", "*.json", "*.css", "*.html")
@@ -74,9 +73,7 @@ steps {
 
 local dependencies = List("package.json", "pnpm-lock.yaml", "mise.toml")
 
-// Slow checks that exercise the built app and its meshes.
 local acceptance = new Mapping<String, Step> {
-  // Builds the production site first.
   ["test-e2e"] {
     glob = List("site/**", "core/**", "cad/**", "tests/e2e/**", "*.js", "mise/tasks/**") + dependencies
     allow_binary = true

@@ -18,7 +18,7 @@ test.describe('Getting a print kit for a new pot', () => {
 
     const anchor = await designer.downloadPart('Foundation anchor');
     expect(anchor.name).toBe('anchor.stl');
-    expect(anchor.size[0]).toBeCloseTo(161, 1); // 164 mm floor less 1.5 mm clearance per side
+    expect(anchor.size[0]).toBeCloseTo(161, 1);
     const section = await designer.downloadPart('Rooting section');
     expect(section.size[2]).toBeCloseTo(144, 1); // 126 mm installed plus 18 mm of thread
     expect(section.bytes).not.toEqual(await stock('section'));

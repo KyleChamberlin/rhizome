@@ -1,20 +1,17 @@
 min_version = "2026.12.0"
 
 [tools]
-# Agent harness
 oh-my-pi = "latest"
 
 # Must match the wasm-bindgen crate pinned in core/Cargo.toml.
 "github:wasm-bindgen/wasm-bindgen" = "0.2.130"
 
-# Runtimes and package managers
 node = "26.15.1"
 pnpm = "12.30.1"
 rust = { version = "1.100.1", components = "clippy,rustfmt", targets = "wasm32-unknown-unknown" }
 python = "3.15.3"
 uv = "0.14.0"
 
-# Quality
 adr-tools = "3.0.0"
 ast-grep = "0.51.4"
 biome = "2.6.12"

@@ -1,6 +1,3 @@
-// Render a non-stock design with the browser's own CAD code path under Node.
-// Usage: node tests/custom-design.mjs OUT_DIR
-// Writes OUT_DIR/<part>.stl and prints the plan plus the native OpenSCAD arguments.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import createOpenSCAD from '@lofcz/openscad-wasm';

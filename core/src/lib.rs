@@ -1,4 +1,3 @@
-//! RHIZOME's dimensional rules and print planning, independent of the UI and CAD engine.
 //! SPDX-License-Identifier: MIT
 use serde::{Deserialize, Serialize};
 use std::f64::consts::PI;

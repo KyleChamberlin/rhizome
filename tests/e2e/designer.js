@@ -5,7 +5,6 @@ import { checkBinaryStl } from '../../site/stl.js';
 
 export { expect };
 
-/** What a person can see and do in the designer, in their words. */
 class Designer {
   constructor(page) {
     this.page = page;

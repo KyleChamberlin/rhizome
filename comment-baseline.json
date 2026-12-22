@@ -1,18 +1,17 @@
 {
-  "core/src/lib.rs": 3,
+  "core/src/lib.rs": 2,
   "mise/tasks/build/core": 1,
-  "mise/tasks/lint/commit-message": 2,
+  "mise/tasks/lint/commit-message": 1,
   "mise/tasks/update": 1,
   "playwright.config.js": 2,
   "scripts/install-openscad.sh": 2,
   "site/cad-job.js": 1,
-  "site/kit.js": 1,
   "site/model.js": 2,
   "site/stl.js": 4,
   "site/viewer.js": 2,
-  "tests/custom-design.mjs": 4,
-  "tests/e2e/designer.js": 3,
+  "tests/custom-design.mjs": 1,
+  "tests/e2e/designer.js": 2,
   "tests/e2e/preview.spec.js": 2,
-  "tests/e2e/print-kit.spec.js": 2,
+  "tests/e2e/print-kit.spec.js": 1,
   "tests/native_cad.py": 2
 }

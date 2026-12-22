@@ -3,7 +3,6 @@
 #USAGE arg "<file>" help="File holding the commit message"
 set -euo pipefail
 
-# What git will keep: everything above the scissors line, without comments.
 message=$(sed -e '/^# -* >8 -*$/,$d' -e '/^#/d' "${usage_file?}")
 subject=${message%%$'\n'*}
 

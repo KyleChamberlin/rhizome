@@ -2,4 +2,4 @@
 extend-exclude = ["cad/", "site/assets/", "*.lock", "pnpm-lock.yaml"]
 
 [default.extend-words]
-metalness = "metalness" # three.js material property
+metalness = "metalness"
