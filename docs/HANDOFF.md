@@ -1,6 +1,6 @@
 # Engineering handoff — RHIZOME Designer
 
-**App 0.2.0-alpha.1 / CAD 0.1.0 · 2026-12-20**
+App 0.2.0-alpha.1 / CAD 0.1.0 · 2026-12-20.
 
 This is the continuation brief for an autonomous coding harness with network access, Rust, Node, and a usable browser. Read `../AGENTS.md` and `DESIGN_HISTORY.md` first. The source MVP exists; the complete WebAssembly application was not built or run here. This document does not represent a production-ready deployment.
 

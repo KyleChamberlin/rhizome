@@ -1,6 +1,6 @@
 # RHIZOME — product and hardware design history
 
-**Context snapshot · December 20, 2026 · Original CAD 0.1.0, web application 0.2.0-alpha.1**
+Context snapshot · December 20, 2026 · Original CAD 0.1.0, web application 0.2.0-alpha.1.
 
 This document preserves the intent behind the moss pole, rather than just describing the latest code. The receiving agent should use it to evaluate future design changes against the original problem. Decisions below are separated into user requirements, implemented prototype decisions, and unimplemented concepts. No physical iteration is implied by a conceptual choice or a digital render.
 

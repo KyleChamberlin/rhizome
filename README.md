@@ -1,6 +1,6 @@
 # RHIZOME Designer
 
-**MVP source handoff · app 0.2.0-alpha.1 · CAD 0.1.0 · 2026-12-20**
+MVP source handoff · app 0.2.0-alpha.1 · CAD 0.1.0 · 2026-12-20.
 
 Design a modular, printable moss pole around the interior dimensions of an existing pot. The goal is a static web application that generates a matched family of printable STL files locally in the browser. The original OpenSCAD hardware project and its validated stock meshes are included unchanged under `cad/`.
 
