@@ -34,3 +34,92 @@ postinstall = "sh {{config_root}}/scripts/install-openscad.sh"
 macos-arm64 = { url = "https://github.com/openscad/openscad/releases/download/openscad-2021.01/OpenSCAD-2021.01.dmg" }
 macos-x64 = { url = "https://github.com/openscad/openscad/releases/download/openscad-2021.01/OpenSCAD-2021.01.dmg" }
 linux-x64 = { url = "https://github.com/openscad/openscad/releases/download/openscad-2021.01/OpenSCAD-2021.01-x86_64.AppImage" }
+
+[tasks.setup]
+description = "Install dependencies, the test browser and the git hooks"
+run = [
+  "pnpm install --frozen-lockfile",
+  "pnpm exec playwright install chromium",
+  "hk install --mise",
+]
+
+[tasks."build:core"]
+description = "Compile the Rust planner to WebAssembly"
+dir = "{{config_root}}/core"
+sources = ["src/**/*.rs", "Cargo.toml", "Cargo.lock", "../mise.toml"]
+outputs = ["../site/vendor/rust/rhizome_core.js", "../site/vendor/rust/rhizome_core_bg.wasm"]
+run = [
+  "cargo build --locked --release --target wasm32-unknown-unknown",
+  "wasm-bindgen --target web --out-dir ../site/vendor/rust target/wasm32-unknown-unknown/release/rhizome_core.wasm",
+]
+
+[tasks.build]
+description = "Build the static site into dist/"
+depends = ["build:core", "assets:check"]
+run = ["pnpm exec vite build", "cp -R site/assets/. dist/assets/"]
+
+[tasks.dev]
+description = "Serve the app with hot reload"
+depends = ["build:core"]
+run = "pnpm exec vite --host 127.0.0.1"
+
+[tasks.preview]
+description = "Serve the production build"
+depends = ["build"]
+run = "pnpm exec vite preview --host 127.0.0.1"
+
+[tasks.test]
+description = "Run every test suite"
+depends = ["test:unit", "test:core", "test:e2e", "test:cad"]
+
+[tasks."test:unit"]
+description = "JavaScript planner, adapter and asset tests"
+run = "node --test tests/*.test.mjs"
+
+[tasks."test:core"]
+description = "Rust planner tests, including parity with the JavaScript planner"
+dir = "{{config_root}}/core"
+run = "cargo test --locked"
+
+[tasks."test:e2e"]
+description = "Behaviour specs against the production build in a real browser"
+depends = ["build"]
+run = "pnpm exec playwright test"
+
+[tasks."test:cad"]
+description = "Render a custom design in native OpenSCAD and check the meshes"
+run = "uv run --script tests/native_cad.py"
+
+[tasks.check]
+description = "Everything the git hooks enforce, on all files"
+run = ["hk check --all", "hk run pre-push --all"]
+
+[tasks.fix]
+description = "Format and auto-fix all files"
+run = "hk fix --all"
+
+[tasks."cad:export"]
+description = "Re-export the stock meshes from cad/rhizome.scad, validate them and sync the site"
+run = [
+  "uv run cad/tools/export.py --out cad/stl",
+  "rm cad/stl/parameters.json",
+  "uv run --with networkx --with numpy --with scipy --with trimesh cad/tools/validate.py",
+  "node scripts/cad-assets.mjs sync",
+]
+
+[tasks."assets:check"]
+description = "Fail if site/assets has drifted from cad/"
+run = "node scripts/cad-assets.mjs check"
+
+[tasks."assets:sync"]
+description = "Copy the CAD source, stock meshes and licences from cad/ into site/assets"
+run = "node scripts/cad-assets.mjs sync"
+
+[tasks.update]
+description = "Move every tool and dependency to its newest release; review, then run check"
+run = [
+  "mise upgrade --bump",
+  "pnpm update --latest",
+  "cargo update --manifest-path core/Cargo.toml",
+  "uv lock --upgrade --script tests/native_cad.py",
+]

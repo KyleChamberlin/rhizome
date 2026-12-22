@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
-import { DEFAULT, CAD_VERSION, PRESETS, LABELS, normalize, referencePlan, cadKey, stockMatch, presetFile, designFile, readDesign } from './model.js';
+import { DEFAULT, PRESETS, LABELS, normalize, referencePlan, cadKey, stockMatch, presetFile, designFile, readDesign } from './model.js';
 import { checkBinaryStl } from './stl.js';
+import { KIT_DOCUMENTS, json, kitFiles } from './kit.js';
 const $=id=>document.getElementById(id), form=$('form');
 const bundled=Boolean(import.meta.env?.MODE);
 const asset=name=>new URL(`./assets/${name}`,document.baseURI);
 let planner=referencePlan, rustReady=false, viewer=null, zipArchive=null, initialized=false;
 let config={...DEFAULT}, plan=null, inputError='', mode='assembled', meshKey='', meshes=new Map(), active=null, jobNumber=0;
 let message='Ready to configure.', problem='', focus='assembly';
-const json=x=>JSON.stringify(x,null,2)+'\n';
 const round=(x,d=0)=>Number.isFinite(x)?x.toFixed(d):'—';
 const complete=()=>Boolean(plan&&!plan.errors.length&&meshKey===cadKey(plan.config)&&plan.parts.every(p=>meshes.has(p.id)));
 const defaultFull=()=>plan&&JSON.stringify(plan.config)===JSON.stringify(DEFAULT);
@@ -133,13 +133,10 @@ async function downloadZip(){
   $('zip').disabled=true;
   try{
     if(!zipArchive){if(!defaultFull())throw Error('Full ZIP export requires the dependency build.');const bytes=new Uint8Array(await (await getAsset('default-kit.zip')).arrayBuffer());if(meshKey!==key||!complete()||plan!==snapshot)return;download('rhizome-default-kit.zip',bytes,'application/zip');return;}
-    const files={};
-    for(const p of snapshot.parts)files[`stl/${p.id}.stl`]=selected.get(p.id);
-    files['design.json']=json(designFile(snapshot.config));files['rhizome.json']=json(presetFile(snapshot.config));
-    files['print-manifest.json']=json({cad_version:CAD_VERSION,units:'mm',parts:snapshot.parts.map(({id,qty,size})=>({file:`stl/${id}.stl`,qty,size})),note:'Print fit coupons first; physical testing required. Do not mix connector families.'});
-    for(const [from,to] of [['rhizome.scad','rhizome.scad'],['HARDWARE-README.md','README.md'],['HARDWARE-LICENSE.txt','LICENSE'],['HARDWARE-NOTICE.txt','NOTICE']])files[to]=await (await getAsset(from)).text();
+    const documents={};
+    for(const [name,from] of Object.entries(KIT_DOCUMENTS))documents[name]=await (await getAsset(from)).text();
     if(meshKey!==key||!complete()||plan!==snapshot)return;
-    download('rhizome-print-kit.zip',zipArchive(files),'application/zip');
+    download('rhizome-print-kit.zip',zipArchive(kitFiles(snapshot,selected,documents)),'application/zip');
   }catch(e){problem=String(e?.message||e);}finally{render();}
 }
 form.addEventListener('input',()=>refresh());form.addEventListener('submit',e=>e.preventDefault());
