@@ -4,4 +4,4 @@
 set -euo pipefail
 
 hk check --all
-if [ "${usage_quick:-false}" != true ]; then hk run pre-push --all; fi
+if [ "${usage_quick:-false}" != true ]; then hk run acceptance --all; fi

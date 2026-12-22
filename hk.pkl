@@ -70,25 +70,28 @@ steps {
 
 local dependencies = List("package.json", "pnpm-lock.yaml", "mise.toml")
 
+// Slow checks that exercise the built app and its meshes.
+local acceptance = new Mapping<String, Step> {
+  // Builds the production site first.
+  ["test-e2e"] {
+    glob = List("site/**", "core/**", "cad/**", "tests/e2e/**", "*.js", "mise-tasks/**") + dependencies
+    allow_binary = true
+    check = "mise run test:e2e"
+  }
+  ["test-cad"] {
+    glob = List("cad/**", "site/*.js", "tests/*cad*", "tests/custom-design.mjs") + dependencies
+    allow_binary = true
+    check = "mise run test:cad"
+  }
+}
+
 hooks {
   ["commit-msg"] {
     steps {
       ["commit-message"] { check = "mise run lint:commit-message {{commit_msg_file}}" }
     }
   }
-  ["pre-push"] {
-    steps {
-      // Builds the production site first.
-      ["test-e2e"] {
-        glob = List("site/**", "core/**", "cad/**", "tests/e2e/**", "*.js", "mise-tasks/**") + dependencies
-        allow_binary = true
-        check = "mise run test:e2e"
-      }
-      ["test-cad"] {
-        glob = List("cad/**", "site/*.js", "tests/*cad*", "tests/custom-design.mjs") + dependencies
-        allow_binary = true
-        check = "mise run test:cad"
-      }
-    }
-  }
+  ["pre-push"] { steps = acceptance }
+  // Not a git hook. pre-push only looks at pushed files, even with --all; `mise run check` needs every file.
+  ["acceptance"] { steps = acceptance }
 }
