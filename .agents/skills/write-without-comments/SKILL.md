@@ -14,8 +14,8 @@ Comments are banned, doc comments included. When you want to write one, ask what
 | why it is this way     | a decision record: `mise exec -- adr new`  |
 | what is wrong with it  | an issue in `docs/issues`                  |
 
-- **Name:** give a number, condition or step a name: `const threadEngagement = 18`, not `18 // thread`. A block that
-  needs a heading is a function.
+- **Name:** give a number, condition or step a name: `const pilotLength = 18`, not `18 // pilot`. A block that needs a
+  heading is a function.
 - **Test:** the title states the rule, and the body shows the case that surprised you.
 - **Decision record:** at most 75 lines. Look for an existing one first.
 - **Issue:** where it is, what is wrong, what we want. Better still, fix it now.

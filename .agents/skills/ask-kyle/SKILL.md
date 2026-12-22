@@ -37,22 +37,22 @@ Text that no test covers, such as documents and skills, goes from step 2 to step
 
 Take the first row that fits.
 
-| Situation                                   | Do first                                                                                                                                                          | Join at |
-| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| A print binds, wobbles or leaks             | Change no code. Try the gap settings in the app and print the two fit coupons (`cad/README.md`). Bring Kyle the result: it is the first physical evidence (ADR 4) | 2       |
-| A new default for a gap or size             | Kyle decides: the app then refuses designs saved with the old version. Read "Changing the CAD file" below                                                         | 2       |
-| Thread shape, pitch, turns or gap limits    | Kyle decides: parts already printed stop fitting (ADR 8). Read "Changing the CAD file" below                                                                      | 2       |
-| Any other change to a shape in `cad/`       | Read "Changing the CAD file" below                                                                                                                                | 3       |
-| Something is broken, or is in `docs/issues` | Look there first: it may be known. Make it fail on demand. The commit that fixes a known one deletes its file                                                     | 3       |
-| Tidying code, same behaviour                | Start with the tests green, change no test, and commit it apart from other changes                                                                                | 4       |
-| Adding or updating a dependency             | `newest-versions`; `mise run update` for everything at once                                                                                                       | 5       |
-| `lint:comments` stops your change           | `write-without-comments`: say it elsewhere and remove the comment                                                                                                 | 5       |
-| A comment that was already committed        | `delete-comment`, in a commit of its own                                                                                                                          | 5       |
-| A new rule for agents                       | A skill, one line in `AGENTS.md`, and a task and hook if a tool can check it                                                                                      | 5       |
+| Situation                                        | Do first                                                                                                                                                          | Join at |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| A print binds, wobbles or leaks                  | Change no code. Try the gap settings in the app and print the two fit coupons (`cad/README.md`). Bring Kyle the result: it is the first physical evidence (ADR 4) | 2       |
+| A new default for a gap or size                  | Kyle decides: the app then refuses designs saved with the old version. Read "Changing the CAD file" below                                                         | 2       |
+| Lugs, lock angles, connector sizes or gap limits | Kyle decides: parts already printed stop fitting (ADR 43). Read "Changing the CAD file" below                                                                     | 2       |
+| Any other change to a shape in `cad/`            | Read "Changing the CAD file" below                                                                                                                                | 3       |
+| Something is broken, or is in `docs/issues`      | Look there first: it may be known. Make it fail on demand. The commit that fixes a known one deletes its file                                                     | 3       |
+| Tidying code, same behaviour                     | Start with the tests green, change no test, and commit it apart from other changes                                                                                | 4       |
+| Adding or updating a dependency                  | `newest-versions`; `mise run update` for everything at once                                                                                                       | 5       |
+| `lint:comments` stops your change                | `write-without-comments`: say it elsewhere and remove the comment                                                                                                 | 5       |
+| A comment that was already committed             | `delete-comment`, in a commit of its own                                                                                                                          | 5       |
+| A new rule for agents                            | A skill, one line in `AGENTS.md`, and a task and hook if a tool can check it                                                                                      | 5       |
 
 **Changing the CAD file.** Edit `cad/rhizome.scad`, never an STL. Run `lint:scad`, `assets sync` and `test:cad`. If the
 standard design comes out different, it also needs a new CAD version, new stock files (`mise run cad:export`), new
-fixtures and a record.
+pictures (`mise run cad:render`), new fixtures and a record.
 
 ## What only Kyle decides
 

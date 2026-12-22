@@ -20,14 +20,15 @@ user can use a tape measure and has never 3D printed
 - Markdown is wrapped at 120 characters and its tables line up. `mise run fix` does both; keep table cells short.
 - Tasks are scripts in `mise/tasks/`. Declare metadata with `#MISE` and arguments with `#USAGE`; do not parse `$1`.
 
-| When                         | Run                                       |
-| ---------------------------- | ----------------------------------------- |
-| Planner or adapter changed   | `mise run test:unit`                      |
-| Rust changed                 | `mise run test:core`                      |
-| One scenario                 | `mise run test:e2e --grep "saved design"` |
-| Geometry or export changed   | `mise run test:cad`                       |
-| Something in `cad/` changed  | `mise run assets sync`                    |
-| Before handing work over     | `mise run check`                          |
+| When                          | Run                                       |
+| ----------------------------- | ----------------------------------------- |
+| Planner or adapter changed    | `mise run test:unit`                      |
+| Rust changed                  | `mise run test:core`                      |
+| One scenario                  | `mise run test:e2e --grep "saved design"` |
+| Geometry or export changed    | `mise run test:cad`                       |
+| Pictures of the parts changed | `mise run cad:render`                     |
+| Something in `cad/` changed   | `mise run assets sync`                    |
+| Before handing work over      | `mise run check`                          |
 
 ## Rules that protect the person printing
 
@@ -37,8 +38,9 @@ user can use a tape measure and has never 3D printed
 - Do not weaken a connector, shorten a part to fit a printer, or relax a check to make a design pass. Explain the
   problem to the user instead.
 - Heights are counted shoulder to shoulder; a printed part is 18 mm taller than the height it adds.
-- Changing thread shape, pitch, turns or gap rules breaks compatibility with parts already printed. It needs a new CAD
-  version, new stock files (`mise run cad:export`), new fixtures and an ADR.
+- Parts join with the connector in `cad/docs/twist-lock-1.md`. Changing its lugs, angles, fixed sizes or gap rules
+  breaks compatibility with parts already printed. It needs a new connector and CAD version, new stock files
+  (`mise run cad:export`), new fixtures and an ADR.
 - The dimension rules exist in `core/src/lib.rs`, `site/model.js` and the CAD file. Change all three together, with
   `tests/planner-fixtures.json` and `tests/dimension-limits.json`.
 - Nothing has been printed yet. Do not write that a pole is strong, watertight or prints without supports.

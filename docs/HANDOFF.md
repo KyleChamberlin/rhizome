@@ -38,15 +38,15 @@ Complete kit, or nothing
 ## Data contract
 
 `Config` contains `pot_bottom_d`, `pot_path_min_d`, `anchor_d_override`, `soil_height`, `pole_d`, `section_length`,
-`section_count`, `reservoir_height`, `reinforcement`, `rod_d`, `closed_back_deg`, `organic_seed`, `thread_radial_gap`,
-`thread_axial_gap`, `bark_relief`, `bed_x`, `bed_y`, `bed_z`. Geometry args exclude quantity and printer dimensions. All
+`section_count`, `reservoir_height`, `reinforcement`, `rod_d`, `closed_back_deg`, `organic_seed`, `lock_radial_gap`,
+`lock_axial_gap`, `bark_relief`, `bed_x`, `bed_y`, `bed_z`. Geometry args exclude quantity and printer dimensions. All
 physical values use mm, except angles/degrees, counts and boolean. Config is normalized against a fixed schema;
 user-supplied text must never become raw SCAD syntax. Unknown keys are not passed to the CAD engine. Design JSON is
-`{schema_version:1,cad_version:"0.1.0",config:{...}}`. The OpenSCAD preset is a separate Customizer-compatible JSON
+`{schema_version:1,cad_version:"0.2.0",config:{...}}`. The OpenSCAD preset is a separate Customizer-compatible JSON
 format. No silent migration of incompatible versioned designs.
 
 `Plan` contains normalized config, human-readable errors and warnings, dimensions (`anchor_d`, `anchor_x`, `base_h`,
-`thread_engagement`, `guide_seat_depth`, `total_h`, `capacity_ml`, minimum dimensions), and `parts` of
+`connector_engagement`, `guide_seat_depth`, `total_h`, `capacity_ml`, `usable_ml`, minimum dimensions), and `parts` of
 `{id,qty,size:[x,y,z],fits}`. Rust and JS must match within numeric tolerance, including validation at boundaries. SCAD
 asserts are still authoritative and may reject unanticipated combinations. `cadKey` serializes ordered normalized CAD
 params; it is conservative and may cause harmless unnecessary re-renders. Future persistent caches must also include CAD
@@ -61,16 +61,16 @@ viewer-only and must not be exported as a merged print.
 
 ## Known gaps
 
-| Area        | Gap                                                                                                        |
-| ----------- | ---------------------------------------------------------------------------------------------------------- |
-| Audience    | The page assumes printing knowledge ([ADR 3](adr/0003-serve-growers-who-have-never-3d-printed.md))         |
-| Pot         | Nothing asks for the pot mouth, so an anchor may not fit through it                                        |
-| Physical    | Nothing has been printed or tested                                                                         |
-| Planner     | Rules exist three times, held together by tests ([ADR 9](adr/0009-plan-in-rust-with-a-javascript-twin.md)) |
-| Hardware    | Closed backs may not line up; reservoir flow and leakage are unknown; the rod needs a load test            |
-| Runtime     | A fresh engine per part is safe but slow; the ZIP is built on the main thread                              |
-| Security    | No content security policy for the hosted site                                                             |
-| Publication | The name RHIZOME is not cleared                                                                            |
+| Area        | Gap                                                                                                            |
+| ----------- | -------------------------------------------------------------------------------------------------------------- |
+| Audience    | The page assumes printing knowledge ([ADR 3](adr/0003-serve-growers-who-have-never-3d-printed.md))             |
+| Pot         | Nothing asks for the pot mouth, so an anchor may not fit through it                                            |
+| Physical    | Nothing has been printed or tested                                                                             |
+| Planner     | Rules exist three times, held together by tests ([ADR 9](adr/0009-plan-in-rust-with-a-javascript-twin.md))     |
+| Hardware    | The lock has not been printed; water may creep to the joint past an empty wick hole; the rod needs a load test |
+| Runtime     | A fresh engine per part is safe but slow; the ZIP is built on the main thread                                  |
+| Security    | No content security policy for the hosted site                                                                 |
+| Publication | The name RHIZOME is not cleared                                                                                |
 
 ## Backlog
 

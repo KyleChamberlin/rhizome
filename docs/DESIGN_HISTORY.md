@@ -76,6 +76,7 @@ that the handoff include these goals, design decisions, and the iteration/inflec
 | J. Library choice             | Retain OpenSCAD as geometry source; investigate existing WASM libraries instead of rewriting CSG                | OpenSCAD WASM can reuse the exact source and assertions. Three.js handles STL viewing; Rust can own the dimensional core. Pure-Rust mesh engines remain a possible future migration.                                     | Implemented and tested                        |
 | K. MVP simplification         | Implemented vanilla JS/HTML/CSS + Rust/wasm-bindgen, rather than the initially suggested Leptos/Trunk framework | A thinner build/UI layer reduces dependencies and enables a no-build demo. The user explicitly permitted mixed-language libraries. Geometry is still WASM, but OpenSCAD itself is C++ compiled to WASM, not Rust.        | Implemented and tested                        |
 | L. Handoff evidence           | Preserved original CAD release; native regression of changed family and 27 Node tests passed                    | Next agent can verify actual geometry without rewriting it. Browser and Rust/WASM checks were closed later; see `VALIDATION.md`.                                                                                         | Done                                          |
+| M. Twist lock                 | The user replaced the thread with a keyed twist lock and asked for thinner poles, in a written brief            | Joints now stop at a known angle, so closed backs line up, and thin poles have a wider bore. Reverses stage C. Wick outlets moved inside the bore. See ADR 43 and 44.                                                    | Implemented, CAD 0.2.0; not printed           |
 
 Stages B–G are conceptual-to-digital decisions, not a record of successive printed prototypes. There has been no user
 feedback on a printed part, no measured fit correction, and no physical wet-load experiment yet. Do not invent earlier
@@ -103,17 +104,18 @@ establish fit.
 
 The buried base is an enclosed outside tube (no root openings) with a 3.8 wall, reinforced collar and passage for a
 continuous rod. It seats on the anchor shoulder. At 120 soil height the base contributes 98 installed height and prints
-116 tall. A shallow pot that cannot accommodate the female thread and reducer is rejected rather than given a too-short
-weak base.
+116 tall. A shallow pot that cannot accommodate the socket and reducer is rejected rather than given a too-short weak
+base.
 
 ### Shared connector family
 
-The nominal connector is a one-start 6 mm pitch / 3 turns / 18 mm engagement trapezoidal thread, 1.8 radial depth, 1.1
-crest width, 0.35 radial gap per side and 0.25 axial gap. Printable flank transitions are approximately 45 degrees.
-Structural walls and broad seating shoulders, not thread flanks alone, are part of the load path. A diameter change
-changes the entire family. Length and reservoir height changes preserve the connector family. Printer- and
-material-specific fit should be measured with `test_male` and `test_female`. The initial five nominal screw-path
-collision checks were digital only. No torque, pull-out strength, tolerance study, or cyclic fatigue result exists.
+A keyed twist lock, `twist-lock-1`: an 18 mm pilot, three lugs, a 35 degree clockwise turn with a slight pull, an end
+stop and a click. One lug is wider, so all locked parts face the same way. See the
+[connector specification](../cad/docs/twist-lock-1.md) and the
+[digital evidence](../cad/docs/twist-lock-1-validation.md). The structural idea is unchanged from the thread it
+replaced: the broad shoulder and the long pilot are the load path, not the lugs alone. A diameter change changes the
+entire family. Length and reservoir height changes preserve it. No torque, pull-out strength, tolerance study, or cyclic
+fatigue result exists.
 
 ### Organic root access
 
@@ -122,31 +124,30 @@ opening width and 38–41 height. Leaf-like openings have pointed tops, varied s
 `bark_relief` (default 1.15). `organic_seed` (17) gives reproducible variation. The body is continuous, not loose
 decorative branches. Solid end collars preserve joint geometry, so the result is not yet the fully irregular natural
 root sculpture originally envisioned. `closed_back_deg` optionally closes complete cells on the +X side to reduce
-exposure; actual closure is quantized and its orientation is not guaranteed after tightening. Do not describe it as an
-exact continuously adjustable solid arc or a guaranteed clocked connection.
+exposure; actual closure is quantized to whole cells. The lock turns every section to the same rear, within its play.
 
 ### Reinforcement
 
 The default is a 25.4 plain, straight, water-resistant shaft; actual shaft diameter is a parameter. Clearance is 0.6
 radial. The shaft seats in the anchor blind socket, is guided by the upper base collar and drop-in spoke guides in the
-sections. It must stop below the final male neck to let the cap seat. The CAD checks remaining connector wall and guide
-clearance. 50 mm pole with the default rod is incompatible; the compact preset disables reinforcement. Moisture, rod
-swelling, corrosion, assembly order and future extensions are real limitations. The intended benefit is stiffness and
-load transfer, not a certified structural rating.
+sections. It must stop below the final male neck to leave room for wick tails. The CAD checks remaining connector wall
+and guide clearance. 50 mm pole with the default rod is incompatible; the compact preset disables reinforcement.
+Moisture, rod swelling, corrosion, assembly order and future extensions are real limitations. The intended benefit is
+stiffness and load transfer, not a certified structural rating.
 
 ### Reservoir and watering
 
-The current cap is a subtly waisted cylinder with female thread, conical underside vault, raised internal cone, annular
-collection trough, and three 2.4 inclined wick passages. The cone avoids a broad flat internal roof and reduces the need
-for supports. Wicks regulate flow; the holes themselves are not precision calibrated drip emitters. Plug unused outlets.
-The removable vented lid prints top-face down, then inverts in use; its tab increases the printed envelope to pole
-diameter + 2.5. Default reservoir height is 105; gross computed chamber volume is about 193 mL, excluding usable
-headspace, wick and flow losses. Water may drain into potting soil; no separated catchment is implemented. Verify pot
-drainage, moss saturation and reservoir leakage separately.
+The current cap is a subtly waisted cylinder with a twist-lock socket, conical underside vault, raised internal cone,
+ring-shaped trough, and three 2.4 inclined wick passages that open inside the pole. The cone avoids a broad flat
+internal roof and reduces the need for supports. Wicks regulate flow; the holes themselves are not precision calibrated
+drip emitters. Plug unused outlets. The removable vented lid prints top-face down, then inverts in use; its tab
+increases the printed envelope to pole diameter + 2.5. Default reservoir height is 105; the chamber holds about 190 mL,
+of which about 163 are usable with 10 mm left free, before wick and flow losses. Water may drain into potting soil; no
+separated catchment is implemented. Verify pot drainage, moss saturation and reservoir leakage separately.
 
 ## 4. Dimensional contract and examples
 
-For the web MVP, non-exposed CAD constants are fixed to v0.1.0. The SCAD source exposes more controls for advanced
+For the web MVP, non-exposed CAD constants are fixed to v0.2.0. The SCAD source exposes more controls for advanced
 desktop users. Do not change constants in the Rust/JS planner without regenerating the stock family and testing parity.
 
 Let `R = pole_d / 2`, `A = anchor_d_override / 2` when override > 0, otherwise `pot_bottom_d / 2 - 1.5`. Let
@@ -158,9 +159,8 @@ Let `R = pole_d / 2`, `A = anchor_d_override / 2` when override > 0, otherwise `
 - Section printed height = `section_length + T`; total installed gain = `section_count * section_length` in current web
   UI.
 - Assembled floor-to-lid height = `soil_height + section_count * section_length + reservoir_height + 2.4`.
-- The gross chamber estimate uses the inner radius `R-3.5`, floor at 24, vault radius `R-6.4+thread_radial_gap`, vault
-  height `vault_radius/0.92`; subtract the cone volume and divide cubic mm by 1000 for mL. It is an estimate, not a
-  usable-volume or flow guarantee.
+- The chamber volume is the cylinder of radius `R-3.5` above the trough, less the cone that stands in it. Usable volume
+  leaves 10 free below the rim. The formulas are at the top of `rhizome.scad` (`trough_z`, `cone_r`, `chamber_ml`).
 
 | Configuration         | Pot floor | Soil | Pole | Installed section | Reservoir | Rod  | Notes                                                                          |
 | --------------------- | --------: | ---: | ---: | ----------------: | --------: | ---- | ------------------------------------------------------------------------------ |
@@ -183,9 +183,8 @@ These were discussed or follow from the design, but are **not implemented featur
   define a new one.
 - User-selected mixed installed section lengths or a target-height optimizer (currently one repeat length plus
   quantity), optional independent section-only/extension-kit export, more printer-aware anchor assembly and cap options.
-- Orientation control for a closed rear surface, e.g. indexed joint or replaceable slip/locking interface. Standard
-  screw threads currently seat at nominal clocking; manufacturing tolerance changes final orientation. Clocking is not a
-  solved feature.
+- A keyed reducer between two pole diameters, and a reservoir body narrower than its collar. The brief for the twist
+  lock made both optional; neither exists.
 - Pure-Rust geometry engine migration, 3MF, shareable configurations, persistence and better caching. Do not make these
   release dependencies for the first working MVP.
 
