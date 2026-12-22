@@ -24,6 +24,51 @@ test.describe('Seeing the pole before printing it', () => {
     await expect(designer.preview).toHaveText('EXACT STL GEOMETRY');
   });
 
+  test('the 3D view redraws when something moves and rests otherwise', async ({ designer, page }) => {
+    await page.addInitScript(() => {
+      window.draws = 0;
+      const { drawArrays } = WebGL2RenderingContext.prototype;
+      WebGL2RenderingContext.prototype.drawArrays = function (...args) {
+        window.draws++;
+        return drawArrays.apply(this, args);
+      };
+    });
+    const draws = () => page.evaluate(() => window.draws);
+    const drawnWhile = async (action) => {
+      const before = await draws();
+      await action();
+      return (await draws()) - before;
+    };
+    // After a drag the view glides for a few seconds, longer on a busy machine.
+    const comesToRest = () =>
+      expect.poll(() => drawnWhile(() => page.waitForTimeout(300)), { timeout: 20_000 }).toBe(0);
+    const redrawsAfter = async (action) => {
+      const before = await draws();
+      await action();
+      await expect.poll(draws).toBeGreaterThan(before);
+      await comesToRest();
+    };
+
+    await designer.open();
+    await designer.generate();
+    await expect(designer.preview).toHaveText('EXACT STL GEOMETRY');
+    await comesToRest();
+
+    const canvas = page.locator('#viewer canvas');
+    await redrawsAfter(() => canvas.dragTo(canvas, { targetPosition: { x: 40, y: 40 } }));
+    await redrawsAfter(() => page.setViewportSize({ width: 900, height: 700 }));
+    await redrawsAfter(() =>
+      canvas.evaluate(async (element) => {
+        const context = element.getContext('webgl2').getExtension('WEBGL_lose_context');
+        const lost = new Promise((resolve) => element.addEventListener('webglcontextlost', resolve, { once: true }));
+        context.loseContext();
+        await lost;
+        // The browser refuses to restore a context until the event has been fully handled.
+        setTimeout(() => context.restoreContext());
+      }),
+    );
+  });
+
   test('without 3D graphics the kit still works and the drawing remains', async ({ designer, page }) => {
     await page.addInitScript(() => {
       const getContext = HTMLCanvasElement.prototype.getContext;

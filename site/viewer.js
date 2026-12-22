@@ -27,6 +27,8 @@ export class Viewer {
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.target.set(0, 0, 90);
+    this.controls.addEventListener('change', () => this.invalidate());
+    this.renderer.domElement.addEventListener('webglcontextrestored', () => this.invalidate());
     this.scene.add(new THREE.HemisphereLight(0xf0f7e4, 0x4f5c54, 2.25));
     const light = new THREE.DirectionalLight(0xfff1db, 2.7);
     light.position.set(2, -3, 5);
@@ -46,16 +48,23 @@ export class Viewer {
         this.camera.aspect = width / height;
         this.camera.updateProjectionMatrix();
         this.renderer.setSize(width, height, false);
+        this.invalidate();
       }
     });
     this.resize.observe(host);
     this.renderer.setAnimationLoop(() => {
       this.controls.update();
+      if (!this.stale) return;
+      this.stale = false;
       this.renderer.render(this.scene, this.camera);
     });
     this.loader = new STLLoader();
     this.geometries = new Map();
     this.materials = new Map();
+  }
+  // Drawing every frame would keep the processor busy while nothing moves.
+  invalidate() {
+    this.stale = true;
   }
   clear() {
     this.group.clear();
@@ -106,6 +115,7 @@ export class Viewer {
       add('reservoir', d.anchor_x, 0, z);
       add('lid', d.anchor_x, 0, z + c.reservoir_height + 2.4 + gap, true);
     }
+    this.invalidate();
     this.fit();
   }
   fit() {
@@ -122,6 +132,7 @@ export class Viewer {
     this.camera.far = distance * 15;
     this.camera.updateProjectionMatrix();
     this.controls.update();
+    this.invalidate();
   }
   dispose() {
     this.renderer.setAnimationLoop(null);
