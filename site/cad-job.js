@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-import { normalize, PARTS, scadArgs } from './model.js';
-import { checkBinaryStl, dropCollapsedTriangles } from './stl.js';
+import { LABELS, normalize, PARTS, scadArgs } from './model.js';
+import { checkBinaryStl, dropCollapsedTriangles, isClosed } from './stl.js';
 export async function renderPart(create, source, config, part, onLog = () => {}) {
   if (!PARTS.includes(part)) throw Error('Unknown part');
   const diagnostics = [];
@@ -27,5 +27,9 @@ export async function renderPart(create, source, config, part, onLog = () => {})
   checkBinaryStl(output);
   const bytes = dropCollapsedTriangles(output),
     metadata = checkBinaryStl(bytes);
+  if (!isClosed(bytes))
+    throw Error(
+      `${LABELS[part]} could not be made: its surface has a hole. Change a measurement slightly and try again.`,
+    );
   return { bytes, metadata };
 }

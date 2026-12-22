@@ -16,6 +16,31 @@ export function checkBinaryStl(bytes) {
       }
   return { triangles: n, size: max.map((x, j) => x - min[j]) };
 }
+export function isClosed(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength),
+    faces = view.getUint32(80, true),
+    corners = new Map(),
+    edges = new Set(),
+    stride = 3 * faces;
+  const corner = (at) => {
+    const place = `${view.getFloat32(at, true)},${view.getFloat32(at + 4, true)},${view.getFloat32(at + 8, true)}`;
+    if (!corners.has(place)) corners.set(place, corners.size);
+    return corners.get(place);
+  };
+  for (let i = 0; i < faces; i++) {
+    const at = 84 + i * 50,
+      a = corner(at + 12),
+      b = corner(at + 24),
+      c = corner(at + 36);
+    edges
+      .add(a * stride + b)
+      .add(b * stride + c)
+      .add(c * stride + a);
+  }
+  if (edges.size !== 3 * faces) return false;
+  for (const edge of edges) if (!edges.has((edge % stride) * stride + Math.floor(edge / stride))) return false;
+  return true;
+}
 export function dropCollapsedTriangles(bytes) {
   const words = (at) => bytes.subarray(at, at + 12).join();
   const count = new DataView(bytes.buffer, bytes.byteOffset).getUint32(80, true);

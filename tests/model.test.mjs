@@ -7,6 +7,7 @@ import {
   DEFAULT,
   designFile,
   normalize,
+  PARTS,
   PRESETS,
   presetFile,
   readDesign,
@@ -14,7 +15,7 @@ import {
   scadArgs,
   stockMatch,
 } from '../site/model.js';
-import { checkBinaryStl, dropCollapsedTriangles } from '../site/stl.js';
+import { checkBinaryStl, dropCollapsedTriangles, isClosed } from '../site/stl.js';
 
 const root = new URL('../', import.meta.url);
 const get = async (path) => new Uint8Array(await readFile(new URL(path, root)));
@@ -58,28 +59,30 @@ test('invalid STL rejected', async () => {
   assert.throws(() => checkBinaryStl(b.subarray(0, b.length - 1)));
   assert.throws(() => checkBinaryStl(new Uint8Array(84)));
 });
+const corner = [
+    [0, 0, 0],
+    [1, 0, 0],
+    [0, 1, 0],
+    [0, 0, 1],
+  ],
+  solid = [
+    [0, 2, 1],
+    [0, 1, 3],
+    [1, 2, 3],
+    [2, 0, 3],
+  ];
+const stl = (faces) => {
+  const b = new Uint8Array(84 + 50 * faces.length),
+    v = new DataView(b.buffer);
+  v.setUint32(80, faces.length, true);
+  for (const [i, f] of faces.entries())
+    for (const [j, c] of f.entries())
+      for (const [k, x] of corner[c].entries()) v.setFloat32(96 + i * 50 + j * 12 + k * 4, x, true);
+  return b;
+};
+const withHole = stl(solid.slice(1)),
+  withFlippedFace = stl([solid[0].toReversed(), ...solid.slice(1)]);
 test('collapsed triangles are dropped without disturbing the rest', () => {
-  const corner = [
-      [0, 0, 0],
-      [1, 0, 0],
-      [0, 1, 0],
-      [0, 0, 1],
-    ],
-    solid = [
-      [0, 2, 1],
-      [0, 1, 3],
-      [1, 2, 3],
-      [2, 0, 3],
-    ];
-  const stl = (faces) => {
-    const b = new Uint8Array(84 + 50 * faces.length),
-      v = new DataView(b.buffer);
-    v.setUint32(80, faces.length, true);
-    for (const [i, f] of faces.entries())
-      for (const [j, c] of f.entries())
-        for (const [k, x] of corner[c].entries()) v.setFloat32(96 + i * 50 + j * 12 + k * 4, x, true);
-    return b;
-  };
   assert.deepEqual(
     dropCollapsedTriangles(stl([[0, 0, 1], ...solid.slice(0, 2), [3, 1, 3], ...solid.slice(2), [2, 2, 2]])),
     stl(solid),
@@ -87,6 +90,24 @@ test('collapsed triangles are dropped without disturbing the rest', () => {
   const clean = stl(solid);
   assert.equal(dropCollapsedTriangles(clean), clean);
 });
+test('a surface is closed when neighbours share every edge in opposite directions', () => {
+  assert(isClosed(stl(solid)));
+  assert(!isClosed(withHole), 'a hole');
+  assert(!isClosed(withFlippedFace), 'a flipped face');
+  assert(!isClosed(stl([...solid, solid[0]])), 'a doubled face');
+});
+test('zero and minus zero are the same corner', () => {
+  const b = stl(solid);
+  new DataView(b.buffer).setFloat32(96, -0, true);
+  assert(isClosed(b));
+});
+for (const id of PARTS)
+  test(`stock ${id} has a closed surface`, async () => assert(isClosed(await get(`site/assets/stl/${id}.stl`))));
+for (const [flaw, bytes] of Object.entries({ 'a hole': withHole, 'a flipped face': withFlippedFace }))
+  test(`a part with ${flaw} is refused by name`, async () => {
+    const engine = async () => ({ FS: { writeFile() {}, readFile: () => bytes }, callMain: () => 0 });
+    await assert.rejects(renderPart(engine, '', DEFAULT, 'section'), /Rooting section could not be made/);
+  });
 test('CAD adapter uses current parameters, exact binary bytes and documented CLI', async () => {
   const b = await get('site/assets/stl/section.stl');
   let args, source;

@@ -17,7 +17,7 @@ CAD key of the normalised design
           |
           +--> cad-worker.js   one worker per job, one fresh engine per part
                  rhizome.scad + validated -D overrides -> OpenSCAD WASM -> binary STL
-                 stl.js drops collapsed triangles and checks structure and size
+                 stl.js drops collapsed triangles, checks structure, size and closed surface
           |
 Complete kit, or nothing
           +--> viewer.js       Three.js view of the generated files

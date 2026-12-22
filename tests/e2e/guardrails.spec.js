@@ -45,6 +45,16 @@ test.describe('Being kept away from a kit that will not work', () => {
     await expect(designer.generateButton).toBeEnabled();
   });
 
+  test('a part with a hole in it is never handed over', async ({ designer, page }) => {
+    const openBox = 'polyhedron([[0,0,0],[167,0,0],[0,167,0],[0,0,40]], [[0,1,2],[0,3,1],[1,3,2]]);';
+    await page.route('**/rhizome.scad', (route) => route.fulfill({ body: openBox }));
+    await designer.measure({ 'Floor diameter': 170 });
+    await designer.generateButton.click();
+    await expect(designer.error).toContainText('Foundation anchor could not be made', { timeout: 60_000 });
+    await expect(designer.kitStatus).toHaveText('Not generated');
+    await expect(designer.zipButton).toBeDisabled();
+  });
+
   test('a failure in the CAD engine is reported, releases nothing, and can be retried', async ({ designer, page }) => {
     await page.route('**/rhizome.scad', (route) => route.fulfill({ body: 'assert(false, "broken source");' }));
     await designer.measure({ 'Floor diameter': 170 });
