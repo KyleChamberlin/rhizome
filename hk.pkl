@@ -1,0 +1,92 @@
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+
+min_hk_version = "2.18.0"
+fail_fast = false
+
+// CAD sources, stock meshes and their mirror are released artefacts, not formatted text.
+local released = List("cad/*.*", "cad/docs/**", "cad/stl/**", "site/assets/**")
+
+// Run by `hk check`, `hk fix` and the pre-commit hook.
+steps {
+  ["biome"] = (Builtins.biome) {
+    glob = List("*.js", "*.mjs", "*.json", "*.css", "*.html")
+    exclude = released
+  }
+  ["ruff"] = Builtins.ruff
+  ["ruff-format"] = Builtins.ruff_format
+  ["rustfmt"] {
+    glob = "core/**/*.rs"
+    check = "cargo fmt --manifest-path core/Cargo.toml --check"
+    fix = "cargo fmt --manifest-path core/Cargo.toml"
+  }
+  ["shfmt"] {
+    types = List("shell")
+    check = "shfmt --diff {{files}}"
+    fix = "shfmt --write {{files}}"
+  }
+  ["shellcheck"] {
+    types = List("shell")
+    check = "shellcheck {{files}}"
+  }
+  ["taplo"] = Builtins.taplo_format
+  ["rumdl"] = (Builtins.rumdl) { exclude = released }
+  ["typos"] {
+    exclude = released
+    check = "typos --force-exclude {{files}}"
+  }
+  ["pkl"] = Builtins.pkl
+  ["mise-tasks"] {
+    glob = List("mise.toml", "mise-tasks/**")
+    check = "mise tasks validate"
+  }
+  ["private-keys"] = Builtins.detect_private_key
+  ["merge-conflicts"] = Builtins.check_merge_conflict
+  ["adrs"] {
+    glob = "docs/adr/*.md"
+    check = "mise run lint:adrs"
+  }
+  ["assets"] {
+    glob = List("cad/**", "site/assets/**", "site/*.js")
+    allow_binary = true
+    check = "mise run assets check"
+  }
+  ["clippy"] {
+    glob = List("core/**", "tests/planner-fixtures.json")
+    check = "cargo clippy --manifest-path core/Cargo.toml --locked --all-targets -- -D warnings"
+  }
+  ["test-core"] {
+    glob = List("core/**", "tests/planner-fixtures.json")
+    check = "mise run test:core"
+  }
+  ["test-unit"] {
+    glob = List("site/**", "cad/**", "tests/*.mjs", "tests/*.json", "mise-tasks/**", "package.json", "pnpm-lock.yaml")
+    allow_binary = true
+    check = "mise run test:unit"
+  }
+}
+
+local dependencies = List("package.json", "pnpm-lock.yaml", "mise.toml")
+
+hooks {
+  ["commit-msg"] {
+    steps {
+      ["commit-message"] { check = "mise run lint:commit-message {{commit_msg_file}}" }
+    }
+  }
+  ["pre-push"] {
+    steps {
+      // Builds the production site first.
+      ["test-e2e"] {
+        glob = List("site/**", "core/**", "cad/**", "tests/e2e/**", "*.js", "mise-tasks/**") + dependencies
+        allow_binary = true
+        check = "mise run test:e2e"
+      }
+      ["test-cad"] {
+        glob = List("cad/**", "site/*.js", "tests/*cad*", "tests/custom-design.mjs") + dependencies
+        allow_binary = true
+        check = "mise run test:cad"
+      }
+    }
+  }
+}
