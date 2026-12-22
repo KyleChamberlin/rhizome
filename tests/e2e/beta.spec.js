@@ -117,6 +117,19 @@ test.describe('designing by hand', () => {
     await expect(page.locator('#sum')).toContainText('4 climbing sections of 17.5 cm');
     await expect(page.locator('#warnings')).toContainText('heavy when wet');
   });
+  test('the tallest pole still fits in view, with every handle within reach', async ({ beta }) => {
+    await beta.open();
+    await beta.goTo('Pole');
+    await beta.measure('Climbing height', 216);
+    const apart = async () => {
+      const [height, pole] = [
+        await beta.handle('Climbing height').boundingBox(),
+        await beta.handle('Pole thickness').boundingBox(),
+      ];
+      return pole.y - height.y;
+    };
+    await expect.poll(apart, { timeout: 20_000 }).toBeGreaterThan(150);
+  });
   test('a design saved earlier can be opened', async ({ beta, designer, page }) => {
     await beta.open();
     await designer.openDesign('not a design');

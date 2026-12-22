@@ -22,6 +22,7 @@ const $ = (id) => document.getElementById(id);
 const STEPS = ['pot', 'pole', 'print'];
 const FIRST_KNOB = { pot: 'floor', pole: 'height' };
 const MOOD_LABELS = { morning: 'Morning', golden: 'Golden hour', night: 'Night' };
+const MOOD_ICONS = { morning: '☀', golden: '◒', night: '☾' };
 const NO_3D = 'Your browser could not start the 3D view, so here is the classic designer.';
 const NO_PLANNER = 'The new UX could not load completely, so here is the classic designer.';
 const sound = new Sound();
@@ -49,6 +50,7 @@ function start(stage, planner) {
     job = null,
     built = false,
     stale = true,
+    refit = false,
     hush = 0;
 
   const say = (text) => {
@@ -98,7 +100,15 @@ function start(stage, planner) {
   const place = () =>
     step === 'print' && !built ? workshop.frame() : garden.frame(step === 'print' ? 'pole' : step, small());
   const frameCamera = () => stage.lookAt(place());
-  const handles = new Handles($('handles'), { stage, read, pull, focus: focusOn, release: () => reframe() });
+  const handles = new Handles($('handles'), {
+    stage,
+    read,
+    pull,
+    focus: focusOn,
+    release: () => {
+      refit = true;
+    },
+  });
   const reframe = () => {
     const { target, width, height } = place();
     stage.lookAt({ target, width, height });
@@ -372,6 +382,7 @@ function start(stage, planner) {
     stage.setMood(next);
     document.body.dataset.mood = next;
     $('mood').querySelector('span').textContent = MOOD_LABELS[next];
+    $('mood').querySelector('b').textContent = MOOD_ICONS[next];
   });
   $('sound').addEventListener('click', () => {
     $('sound').setAttribute('aria-pressed', String(sound.toggle()));
@@ -398,6 +409,10 @@ function start(stage, planner) {
       stale = false;
       garden.show(shape, plan);
       paint();
+    }
+    if (refit) {
+      refit = false;
+      reframe();
     }
     if (!handles.held) edgeWatch = 0;
     garden.update(time, tick);

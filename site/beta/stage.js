@@ -53,7 +53,7 @@ const MOODS = {
     fill: 0.7,
     room: 0.16,
     mote: '#d9ff7a',
-    moteSize: 1.7,
+    moteSize: 1.15,
     bloom: 0.75,
     exposure: 1.05,
     table: '#7186b8',

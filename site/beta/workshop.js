@@ -176,7 +176,7 @@ export class Workshop {
       printTo(material, 0);
       this.items.add(item);
       this.busy = true;
-      this.light.intensity = 260;
+      this.light.intensity = 90;
       const turns = 5 + tall / 25;
       await stage.play(
         700 + tall * 5,

@@ -149,9 +149,11 @@ export class Handles {
     grip.addEventListener('pointercancel', end);
   }
   write({ name, grip, input }) {
-    const value = this.read(name);
-    if (document.activeElement !== input) input.value = (value / 10).toFixed(1);
-    grip.setAttribute('aria-valuenow', (value / 10).toFixed(1));
+    const value = this.read(name),
+      text = (value / 10).toFixed(1);
+    if (document.activeElement !== input) input.value = text;
+    input.style.width = `${text.length * 0.58 + 0.12}em`;
+    grip.setAttribute('aria-valuenow', text);
     grip.setAttribute('aria-valuetext', cm(value));
   }
   show(step) {
@@ -163,13 +165,13 @@ export class Handles {
   place(spotsNow) {
     this.spots = spotsNow;
     const { clientWidth: w, clientHeight: h } = this.stage.host,
-      { top, bottom } = this.stage.margins;
+      { top, bottom, left } = this.stage.margins;
     for (const { name, root, about } of this.items) {
       if (root.hidden) continue;
       const { x, y } = this.stage.project(spotsNow[name].at);
       const fits = about.side > 0 ? x + TAG_ROOM < w : x > TAG_ROOM;
       root.classList.toggle('stacked', !fits);
-      root.style.translate = `${Math.min(w - 26, Math.max(26, x)).toFixed(1)}px ${Math.min(h - bottom - 24, Math.max(top + 24, y)).toFixed(1)}px`;
+      root.style.translate = `${Math.min(w - 26, Math.max(left + 26, x)).toFixed(1)}px ${Math.min(h - bottom - 24, Math.max(top + 24, y)).toFixed(1)}px`;
     }
   }
 }

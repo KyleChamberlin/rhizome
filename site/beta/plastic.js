@@ -32,8 +32,8 @@ const layered = (material, layer) => {
         `#include <emissivemap_fragment>
         float printing = 1.0 - step(5.0e5, layer);
         float hot = printing * smoothstep(5.0, 0.0, layer - tall);
-        if (!gl_FrontFacing) hot = max(hot, printing * 0.35);
-        totalEmissiveRadiance += vec3(2.6, 0.75, 0.12) * hot;`,
+        if (!gl_FrontFacing) hot = max(hot, printing * 0.1);
+        totalEmissiveRadiance += vec3(2.2, 0.6, 0.08) * hot;`,
       );
   };
   material.customProgramCacheKey = () => 'layered';
