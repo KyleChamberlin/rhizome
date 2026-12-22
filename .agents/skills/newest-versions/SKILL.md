@@ -42,4 +42,5 @@ tell the user what breaks. Do not settle for an older one on your own.
 
 - OpenSCAD in `mise.toml`: the version and the three download addresses.
 - A new major version of a crate, and `wasm-bindgen` in `core/Cargo.toml`, which must equal the version in `mise.toml`.
+- The actions in `.github/workflows`, pinned to exact releases.
 - Anything released in the last day.

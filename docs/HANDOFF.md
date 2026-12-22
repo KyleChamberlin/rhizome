@@ -69,7 +69,7 @@ viewer-only and must not be exported as a merged print.
 | Hardware    | Closed backs may not line up; reservoir flow and leakage are unknown; the rod needs a load test    |
 | Runtime     | A fresh engine per part is safe but slow; the ZIP is built on the main thread                      |
 | Security    | No content security policy for the hosted site                                                     |
-| Publication | GPL obligations of the CAD engine and the name RHIZOME are not cleared; no hosting or CI is set up |
+| Publication | The name RHIZOME is not cleared; the publishing workflow runs no tests                             |
 
 ## Backlog
 
@@ -78,7 +78,7 @@ viewer-only and must not be exported as a merged print.
 - Ask for pot measurements in plain words, with a picture of what to measure, and hide CAD settings.
 - Suggest pole size and section count from the pot and the plant's height.
 - Give step-by-step slicer and assembly instructions with the kit.
-- Clear the licence questions and publish the site.
+- Clear the name RHIZOME.
 
 ### P1 — production usability and physical prototype feedback
 

@@ -1,7 +1,7 @@
 # RHIZOME Designer
 
 Measure a plant pot, get the files to 3D print a modular moss pole that fits it. Everything runs in the browser; there
-is no server and no account.
+is no server and no account. **[Open the app](https://kylechamberlin.github.io/rhizome/).**
 
 ![The printed parts of a pole](cad/docs/components.png)
 
@@ -36,7 +36,7 @@ mise run update             # move every tool and dependency to its newest relea
 ```
 
 `mise run setup` installs the git hooks. Commits are linted and unit tested; pushes also run the browser specs and
-compare the generated meshes with native OpenSCAD.
+compare the generated meshes with native OpenSCAD. Every push to `main` is then published to GitHub Pages.
 
 | Path          | Contents                                                                              |
 | ------------- | ------------------------------------------------------------------------------------- |
