@@ -47,7 +47,10 @@ run = [
 description = "Compile the Rust planner to WebAssembly"
 dir = "{{config_root}}/core"
 sources = ["src/**/*.rs", "Cargo.toml", "Cargo.lock", "../mise.toml"]
-outputs = ["../site/vendor/rust/rhizome_core.js", "../site/vendor/rust/rhizome_core_bg.wasm"]
+outputs = [
+  "../site/vendor/rust/rhizome_core.js",
+  "../site/vendor/rust/rhizome_core_bg.wasm",
+]
 run = [
   "cargo build --locked --release --target wasm32-unknown-unknown",
   "wasm-bindgen --target web --out-dir ../site/vendor/rust target/wasm32-unknown-unknown/release/rhizome_core.wasm",

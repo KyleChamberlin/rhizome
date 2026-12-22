@@ -19,7 +19,8 @@ for (const name of Object.keys(KIT_DOCUMENTS)) documents[name] = await readFile(
 
 const mirror = new Map([...meshes].map(([id, bytes]) => [`stl/${id}.stl`, bytes]));
 for (const [name, asset] of Object.entries(KIT_DOCUMENTS)) mirror.set(asset, strToU8(documents[name]));
-for (const image of ['assembly.png', 'components.png']) mirror.set(image, await readFile(new URL(`docs/${image}`, cad)));
+for (const image of ['assembly.png', 'components.png'])
+  mirror.set(image, await readFile(new URL(`docs/${image}`, cad)));
 const kit = kitFiles(referencePlan(DEFAULT), meshes, documents);
 
 const mode = process.argv[2];

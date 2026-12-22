@@ -21,7 +21,7 @@ Implemented source includes a dark, earthy responsive UI, dimensional schematic,
 ## 2. Architecture and library selection
 
 ```text
-HTML/CSS + vanilla JS       input events, snapshot/state, accessiblity, presentation
+HTML/CSS + vanilla JS       input events, snapshot/state, accessibility, presentation
           |
 Rust core (wasm-bindgen)    dimension rules, bounds, parts, print sizes, errors/warnings
           |                 JS reference planner only for source/no-build demo
@@ -45,31 +45,31 @@ Matched kit (atomic commit after all unique part exports)
 
 Relevant reference links for the receiving agent:
 
-- Original OpenSCAD browser work: https://github.com/openscad/openscad-playground ; WASM port: https://github.com/openscad/openscad-wasm ; selected npm wrapper: https://www.npmjs.com/package/@lofcz/openscad-wasm
-- Solid geometry: https://manifoldcad.org/ ; potential Rust port: https://github.com/larsbrubaker/manifold-rust ; https://crates.io/crates/manifold-rust
-- Organic/implicit future exploration: https://github.com/larsbrubaker/tessellation ; https://github.com/timschmidt/csgrs
-- JS CAD alternatives: https://jscad.app/ and https://replicad.xyz/
-- UI/runtime: https://rustwasm.github.io/wasm-bindgen/ ; https://rustwasm.github.io/wasm-pack/ ; https://vite.dev/ ; https://threejs.org/docs/ ; https://github.com/101arrowz/fflate
-- Existing configurator inspiration: https://openscad.app/ and https://ochafik.com/openscad2/
+- Original OpenSCAD browser work: <https://github.com/openscad/openscad-playground> ; WASM port: <https://github.com/openscad/openscad-wasm> ; selected npm wrapper: <https://www.npmjs.com/package/@lofcz/openscad-wasm>
+- Solid geometry: <https://manifoldcad.org/> ; potential Rust port: <https://github.com/larsbrubaker/manifold-rust> ; <https://crates.io/crates/manifold-rust>
+- Organic/implicit future exploration: <https://github.com/larsbrubaker/tessellation> ; <https://github.com/timschmidt/csgrs>
+- JS CAD alternatives: <https://jscad.app/> and <https://replicad.xyz/>
+- UI/runtime: <https://rustwasm.github.io/wasm-bindgen/> ; <https://rustwasm.github.io/wasm-pack/> ; <https://vite.dev/> ; <https://threejs.org/docs/> ; <https://github.com/101arrowz/fflate>
+- Existing configurator inspiration: <https://openscad.app/> and <https://ochafik.com/openscad2/>
 
 Earlier investigation considered a Leptos/Trunk Rust UI, JSCAD, replicad, Manifold TS/WASM, manifold-rust and csgrs. OpenSCAD reuse minimizes duplicate hardware implementation and retains the maker workflow. A pure-Rust kernel is a long-term option, not a proven upgrade: compare browser artifact size, actual generation performance, manifold validity, joint fit, geometry fidelity, and licensing before migration. JSCAD could replace more of the stack but would require a complete geometry port. Replicad may be unnecessarily heavy for mesh output. Benchmark before selecting alternatives; library capability claims are not proof that RHIZOME's exact geometry will work.
 
 ## 3. Implementation map
 
-| File | Responsibility |
-|---|---|
-| `core/src/lib.rs` | Typed Rust config, planner, constraints, print envelopes, capacity/height, parts/quantities, `plan_json` wasm-bindgen entry |
-| `site/model.js` | JS reference planner for dependency-free preview, defaults/presets, strict numeric/boolean normalization, CAD key, SCAD args, schema and preset export |
-| `site/rust-adapter.js` | Load generated Rust WASM and marshal JSON |
-| `site/index.html`, `style.css`, `app.js` | Static layout, form state, rendering, diagnostics, download orchestration, cancellation/stale guards, schematic fallback |
-| `site/cad-adapter.js`, `cad-job.js` | Engine package boundary; fresh module per export, trusted SCAD source + `-D`, check exit/diagnostics and binary STL |
-| `site/cad-worker.js` | One job per Worker, sequential unique part renders, progress/error messages and transferable bytes; termination for cancel |
-| `site/stl.js` | Binary structure, finite coordinates, extents check; **not** manifold testing |
-| `site/viewer.js` | Three.js STL-based assembly placement, component view, orbit controls and disposal |
-| `site/zip-adapter.js` | fflate archive; per-kit source, config/preset, manifest, instructions and license |
-| `scripts/copy-assets.mjs` | Copy assets into `dist`, guard SCAD mirror equality |
-| `cad/` | Complete previous hardware project, native exporter and validator, stock STLs and documentation |
-| `tests/` | JS unit and mock adapter tests, planner fixtures (shared with Rust), native CLI oracle and browser source-preview smoke test |
+| File                                     | Responsibility                                                                                                                                         |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `core/src/lib.rs`                        | Typed Rust config, planner, constraints, print envelopes, capacity/height, parts/quantities, `plan_json` wasm-bindgen entry                            |
+| `site/model.js`                          | JS reference planner for dependency-free preview, defaults/presets, strict numeric/boolean normalization, CAD key, SCAD args, schema and preset export |
+| `site/rust-adapter.js`                   | Load generated Rust WASM and marshal JSON                                                                                                              |
+| `site/index.html`, `style.css`, `app.js` | Static layout, form state, rendering, diagnostics, download orchestration, cancellation/stale guards, schematic fallback                               |
+| `site/cad-adapter.js`, `cad-job.js`      | Engine package boundary; fresh module per export, trusted SCAD source + `-D`, check exit/diagnostics and binary STL                                    |
+| `site/cad-worker.js`                     | One job per Worker, sequential unique part renders, progress/error messages and transferable bytes; termination for cancel                             |
+| `site/stl.js`                            | Binary structure, finite coordinates, extents check; **not** manifold testing                                                                          |
+| `site/viewer.js`                         | Three.js STL-based assembly placement, component view, orbit controls and disposal                                                                     |
+| `site/zip-adapter.js`                    | fflate archive; per-kit source, config/preset, manifest, instructions and license                                                                      |
+| `scripts/copy-assets.mjs`                | Copy assets into `dist`, guard SCAD mirror equality                                                                                                    |
+| `cad/`                                   | Complete previous hardware project, native exporter and validator, stock STLs and documentation                                                        |
+| `tests/`                                 | JS unit and mock adapter tests, planner fixtures (shared with Rust), native CLI oracle and browser source-preview smoke test                           |
 
 ### Data contract
 
@@ -100,23 +100,23 @@ Earlier investigation considered a Leptos/Trunk Rust UI, JSCAD, replicad, Manifo
 
 ## 5. Known issues, limitations and risks
 
-| Area | Current gap | Required action |
-|---|---|---|
-| Build | No Rust toolchain, package downloads or verified production bundle here | First compile, inspect actual WASM package and run real browser worker |
-| Browser | Source smoke test blocked by admin navigation policy before page loaded | Run in capable browser, inspect layout, add full-build tests; don't claim UI pass yet |
-| Geometry | Native CGAL output tested; Manifold/WASM output not tested | Cross-engine mesh and connector regression; check extreme dimensions |
-| Physics | No physical print, strength, water or growth tests | Carry out `DESIGN_HISTORY.md` section 6; label prototype until evidence |
-| Planner | Rust/JS/SCAD rules duplicated; assertions final; Rust parity test unrun | Consolidate generated schema/fixtures where sensible; test numeric boundaries and exact formulas |
-| Pot insertion | Floor and buried path do not guarantee anchor fits pot mouth/foot | Add explicit opening measurement/check; investigate insertable segmented anchors later |
-| Pattern | A single repeated leaf generator, mostly regular; rear angle quantized and seating clocking variable | Improve organic variety and truthful preview/clocking guidance without compromising structure |
-| Height | Single shared length repeated, count limited; no automatic optimal split | Support per-length schedules and printer-aware suggestions after MVP |
-| Reinforcement | Plain shaft dimensions are only a starting point; no certified load | User measurement, material-specific mechanical tests, extension/disassembly path |
-| Water | Wicks require separate material; estimated gross volume only; soil gets drainage | Leak/flow tests, calibrated wick choices, clear use instructions |
-| Runtime | Fresh engine instance per part is cautious but potentially slow/memory intensive; zip compression sync | Measure first; consider caching compiled module, reuse only if safe, async ZIP, resource disposal |
-| UX | No mixed lengths, persisted design gallery, URL share or camera persistence | Iterate after real browser flow; avoid scope creep |
-| Asset duplication | SCAD mirror check only; stock ZIP and STL mirrors can drift on future edits | Add manifest hashes/reproducible regeneration and CI checks |
-| Security | Trusted bundled SCAD, allowlisted args, size limits; no CSP/review yet | Harden input and worker protocol, verify dependency provenance, add suitable static CSP |
-| Open source | Name not cleared; GPL engine licensing obligations not resolved for distribution | Review and document before publication |
+| Area              | Current gap                                                                                            | Required action                                                                                   |
+| ----------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| Build             | No Rust toolchain, package downloads or verified production bundle here                                | First compile, inspect actual WASM package and run real browser worker                            |
+| Browser           | Source smoke test blocked by admin navigation policy before page loaded                                | Run in capable browser, inspect layout, add full-build tests; don't claim UI pass yet             |
+| Geometry          | Native CGAL output tested; Manifold/WASM output not tested                                             | Cross-engine mesh and connector regression; check extreme dimensions                              |
+| Physics           | No physical print, strength, water or growth tests                                                     | Carry out `DESIGN_HISTORY.md` section 6; label prototype until evidence                           |
+| Planner           | Rust/JS/SCAD rules duplicated; assertions final; Rust parity test unrun                                | Consolidate generated schema/fixtures where sensible; test numeric boundaries and exact formulas  |
+| Pot insertion     | Floor and buried path do not guarantee anchor fits pot mouth/foot                                      | Add explicit opening measurement/check; investigate insertable segmented anchors later            |
+| Pattern           | A single repeated leaf generator, mostly regular; rear angle quantized and seating clocking variable   | Improve organic variety and truthful preview/clocking guidance without compromising structure     |
+| Height            | Single shared length repeated, count limited; no automatic optimal split                               | Support per-length schedules and printer-aware suggestions after MVP                              |
+| Reinforcement     | Plain shaft dimensions are only a starting point; no certified load                                    | User measurement, material-specific mechanical tests, extension/disassembly path                  |
+| Water             | Wicks require separate material; estimated gross volume only; soil gets drainage                       | Leak/flow tests, calibrated wick choices, clear use instructions                                  |
+| Runtime           | Fresh engine instance per part is cautious but potentially slow/memory intensive; zip compression sync | Measure first; consider caching compiled module, reuse only if safe, async ZIP, resource disposal |
+| UX                | No mixed lengths, persisted design gallery, URL share or camera persistence                            | Iterate after real browser flow; avoid scope creep                                                |
+| Asset duplication | SCAD mirror check only; stock ZIP and STL mirrors can drift on future edits                            | Add manifest hashes/reproducible regeneration and CI checks                                       |
+| Security          | Trusted bundled SCAD, allowlisted args, size limits; no CSP/review yet                                 | Harden input and worker protocol, verify dependency provenance, add suitable static CSP           |
+| Open source       | Name not cleared; GPL engine licensing obligations not resolved for distribution                       | Review and document before publication                                                            |
 
 ## 6. Prioritized backlog with exit criteria
 

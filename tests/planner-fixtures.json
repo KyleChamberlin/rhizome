@@ -42,9 +42,7 @@
         "bed_z": 250
       },
       "errors": [],
-      "warnings": [
-        "Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."
-      ],
+      "warnings": ["Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."],
       "dimensions": {
         "anchor_d": 177,
         "anchor_x": 52.5,
@@ -60,81 +58,49 @@
         {
           "id": "anchor",
           "qty": 1,
-          "size": [
-            177,
-            177,
-            40
-          ],
+          "size": [177, 177, 40],
           "fits": true
         },
         {
           "id": "base",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            116
-          ],
+          "size": [65, 65, 116],
           "fits": true
         },
         {
           "id": "section",
           "qty": 2,
-          "size": [
-            65,
-            65,
-            198
-          ],
+          "size": [65, 65, 198],
           "fits": true
         },
         {
           "id": "reservoir",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            105
-          ],
+          "size": [65, 65, 105],
           "fits": true
         },
         {
           "id": "lid",
           "qty": 1,
-          "size": [
-            67.5,
-            65,
-            6.8
-          ],
+          "size": [67.5, 65, 6.8],
           "fits": true
         },
         {
           "id": "rod_guide",
           "qty": 2,
-          "size": [
-            46.9,
-            46.9,
-            3.4
-          ],
+          "size": [46.9, 46.9, 3.4],
           "fits": true
         },
         {
           "id": "test_male",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            21
-          ],
+          "size": [65, 65, 21],
           "fits": true
         },
         {
           "id": "test_female",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            21
-          ],
+          "size": [65, 65, 21],
           "fits": true
         }
       ]
@@ -183,9 +149,7 @@
         "bed_z": 250
       },
       "errors": [],
-      "warnings": [
-        "Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."
-      ],
+      "warnings": ["Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."],
       "dimensions": {
         "anchor_d": 137,
         "anchor_x": 40,
@@ -201,71 +165,43 @@
         {
           "id": "anchor",
           "qty": 1,
-          "size": [
-            137,
-            137,
-            40
-          ],
+          "size": [137, 137, 40],
           "fits": true
         },
         {
           "id": "base",
           "qty": 1,
-          "size": [
-            50,
-            50,
-            86
-          ],
+          "size": [50, 50, 86],
           "fits": true
         },
         {
           "id": "section",
           "qty": 2,
-          "size": [
-            50,
-            50,
-            103
-          ],
+          "size": [50, 50, 103],
           "fits": true
         },
         {
           "id": "reservoir",
           "qty": 1,
-          "size": [
-            50,
-            50,
-            90
-          ],
+          "size": [50, 50, 90],
           "fits": true
         },
         {
           "id": "lid",
           "qty": 1,
-          "size": [
-            52.5,
-            50,
-            6.8
-          ],
+          "size": [52.5, 50, 6.8],
           "fits": true
         },
         {
           "id": "test_male",
           "qty": 1,
-          "size": [
-            50,
-            50,
-            21
-          ],
+          "size": [50, 50, 21],
           "fits": true
         },
         {
           "id": "test_female",
           "qty": 1,
-          "size": [
-            50,
-            50,
-            21
-          ],
+          "size": [50, 50, 21],
           "fits": true
         }
       ]
@@ -333,81 +269,49 @@
         {
           "id": "anchor",
           "qty": 1,
-          "size": [
-            217,
-            217,
-            40
-          ],
+          "size": [217, 217, 40],
           "fits": true
         },
         {
           "id": "base",
           "qty": 1,
-          "size": [
-            80,
-            80,
-            146
-          ],
+          "size": [80, 80, 146],
           "fits": true
         },
         {
           "id": "section",
           "qty": 2,
-          "size": [
-            80,
-            80,
-            118
-          ],
+          "size": [80, 80, 118],
           "fits": true
         },
         {
           "id": "reservoir",
           "qty": 1,
-          "size": [
-            80,
-            80,
-            130
-          ],
+          "size": [80, 80, 130],
           "fits": true
         },
         {
           "id": "lid",
           "qty": 1,
-          "size": [
-            82.5,
-            80,
-            6.8
-          ],
+          "size": [82.5, 80, 6.8],
           "fits": true
         },
         {
           "id": "rod_guide",
           "qty": 2,
-          "size": [
-            61.9,
-            61.9,
-            3.4
-          ],
+          "size": [61.9, 61.9, 3.4],
           "fits": true
         },
         {
           "id": "test_male",
           "qty": 1,
-          "size": [
-            80,
-            80,
-            21
-          ],
+          "size": [80, 80, 21],
           "fits": true
         },
         {
           "id": "test_female",
           "qty": 1,
-          "size": [
-            80,
-            80,
-            21
-          ],
+          "size": [80, 80, 21],
           "fits": true
         }
       ]
@@ -455,12 +359,8 @@
         "bed_y": 220,
         "bed_z": 180
       },
-      "errors": [
-        "Rooting section exceeds the printer envelope."
-      ],
-      "warnings": [
-        "Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."
-      ],
+      "errors": ["Rooting section exceeds the printer envelope."],
+      "warnings": ["Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."],
       "dimensions": {
         "anchor_d": 177,
         "anchor_x": 52.5,
@@ -476,81 +376,49 @@
         {
           "id": "anchor",
           "qty": 1,
-          "size": [
-            177,
-            177,
-            40
-          ],
+          "size": [177, 177, 40],
           "fits": true
         },
         {
           "id": "base",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            116
-          ],
+          "size": [65, 65, 116],
           "fits": true
         },
         {
           "id": "section",
           "qty": 2,
-          "size": [
-            65,
-            65,
-            198
-          ],
+          "size": [65, 65, 198],
           "fits": false
         },
         {
           "id": "reservoir",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            105
-          ],
+          "size": [65, 65, 105],
           "fits": true
         },
         {
           "id": "lid",
           "qty": 1,
-          "size": [
-            67.5,
-            65,
-            6.8
-          ],
+          "size": [67.5, 65, 6.8],
           "fits": true
         },
         {
           "id": "rod_guide",
           "qty": 2,
-          "size": [
-            46.9,
-            46.9,
-            3.4
-          ],
+          "size": [46.9, 46.9, 3.4],
           "fits": true
         },
         {
           "id": "test_male",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            21
-          ],
+          "size": [65, 65, 21],
           "fits": true
         },
         {
           "id": "test_female",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            21
-          ],
+          "size": [65, 65, 21],
           "fits": true
         }
       ]
@@ -598,12 +466,8 @@
         "bed_y": 220,
         "bed_z": 250
       },
-      "errors": [
-        "Rod is too large for this connector; reduce shaft diameter or disable reinforcement."
-      ],
-      "warnings": [
-        "Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."
-      ],
+      "errors": ["Rod is too large for this connector; reduce shaft diameter or disable reinforcement."],
+      "warnings": ["Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."],
       "dimensions": {
         "anchor_d": 177,
         "anchor_x": 60,
@@ -619,81 +483,49 @@
         {
           "id": "anchor",
           "qty": 1,
-          "size": [
-            177,
-            177,
-            40
-          ],
+          "size": [177, 177, 40],
           "fits": true
         },
         {
           "id": "base",
           "qty": 1,
-          "size": [
-            50,
-            50,
-            116
-          ],
+          "size": [50, 50, 116],
           "fits": true
         },
         {
           "id": "section",
           "qty": 2,
-          "size": [
-            50,
-            50,
-            198
-          ],
+          "size": [50, 50, 198],
           "fits": true
         },
         {
           "id": "reservoir",
           "qty": 1,
-          "size": [
-            50,
-            50,
-            105
-          ],
+          "size": [50, 50, 105],
           "fits": true
         },
         {
           "id": "lid",
           "qty": 1,
-          "size": [
-            52.5,
-            50,
-            6.8
-          ],
+          "size": [52.5, 50, 6.8],
           "fits": true
         },
         {
           "id": "rod_guide",
           "qty": 2,
-          "size": [
-            31.900000000000002,
-            31.900000000000002,
-            3.4
-          ],
+          "size": [31.900000000000002, 31.900000000000002, 3.4],
           "fits": true
         },
         {
           "id": "test_male",
           "qty": 1,
-          "size": [
-            50,
-            50,
-            21
-          ],
+          "size": [50, 50, 21],
           "fits": true
         },
         {
           "id": "test_female",
           "qty": 1,
-          "size": [
-            50,
-            50,
-            21
-          ],
+          "size": [50, 50, 21],
           "fits": true
         }
       ]
@@ -741,12 +573,8 @@
         "bed_y": 220,
         "bed_z": 250
       },
-      "errors": [
-        "Anchor/pole does not fit the measured pot and buried path."
-      ],
-      "warnings": [
-        "Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."
-      ],
+      "errors": ["Anchor/pole does not fit the measured pot and buried path."],
+      "warnings": ["Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."],
       "dimensions": {
         "anchor_d": 67,
         "anchor_x": 0,
@@ -762,81 +590,49 @@
         {
           "id": "anchor",
           "qty": 1,
-          "size": [
-            67,
-            67,
-            40
-          ],
+          "size": [67, 67, 40],
           "fits": true
         },
         {
           "id": "base",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            116
-          ],
+          "size": [65, 65, 116],
           "fits": true
         },
         {
           "id": "section",
           "qty": 2,
-          "size": [
-            65,
-            65,
-            198
-          ],
+          "size": [65, 65, 198],
           "fits": true
         },
         {
           "id": "reservoir",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            105
-          ],
+          "size": [65, 65, 105],
           "fits": true
         },
         {
           "id": "lid",
           "qty": 1,
-          "size": [
-            67.5,
-            65,
-            6.8
-          ],
+          "size": [67.5, 65, 6.8],
           "fits": true
         },
         {
           "id": "rod_guide",
           "qty": 2,
-          "size": [
-            46.9,
-            46.9,
-            3.4
-          ],
+          "size": [46.9, 46.9, 3.4],
           "fits": true
         },
         {
           "id": "test_male",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            21
-          ],
+          "size": [65, 65, 21],
           "fits": true
         },
         {
           "id": "test_female",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            21
-          ],
+          "size": [65, 65, 21],
           "fits": true
         }
       ]
@@ -884,12 +680,8 @@
         "bed_y": 220,
         "bed_z": 250
       },
-      "errors": [
-        "Soil depth must be at least 65.3 mm."
-      ],
-      "warnings": [
-        "Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."
-      ],
+      "errors": ["Soil depth must be at least 65.3 mm."],
+      "warnings": ["Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."],
       "dimensions": {
         "anchor_d": 177,
         "anchor_x": 52.5,
@@ -905,81 +697,49 @@
         {
           "id": "anchor",
           "qty": 1,
-          "size": [
-            177,
-            177,
-            40
-          ],
+          "size": [177, 177, 40],
           "fits": true
         },
         {
           "id": "base",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            51
-          ],
+          "size": [65, 65, 51],
           "fits": true
         },
         {
           "id": "section",
           "qty": 2,
-          "size": [
-            65,
-            65,
-            198
-          ],
+          "size": [65, 65, 198],
           "fits": true
         },
         {
           "id": "reservoir",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            105
-          ],
+          "size": [65, 65, 105],
           "fits": true
         },
         {
           "id": "lid",
           "qty": 1,
-          "size": [
-            67.5,
-            65,
-            6.8
-          ],
+          "size": [67.5, 65, 6.8],
           "fits": true
         },
         {
           "id": "rod_guide",
           "qty": 2,
-          "size": [
-            46.9,
-            46.9,
-            3.4
-          ],
+          "size": [46.9, 46.9, 3.4],
           "fits": true
         },
         {
           "id": "test_male",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            21
-          ],
+          "size": [65, 65, 21],
           "fits": true
         },
         {
           "id": "test_female",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            21
-          ],
+          "size": [65, 65, 21],
           "fits": true
         }
       ]
@@ -1027,12 +787,8 @@
         "bed_y": 220,
         "bed_z": 250
       },
-      "errors": [
-        "Reservoir height must be at least 60.8 mm."
-      ],
-      "warnings": [
-        "Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."
-      ],
+      "errors": ["Reservoir height must be at least 60.8 mm."],
+      "warnings": ["Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."],
       "dimensions": {
         "anchor_d": 177,
         "anchor_x": 52.5,
@@ -1048,81 +804,49 @@
         {
           "id": "anchor",
           "qty": 1,
-          "size": [
-            177,
-            177,
-            40
-          ],
+          "size": [177, 177, 40],
           "fits": true
         },
         {
           "id": "base",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            116
-          ],
+          "size": [65, 65, 116],
           "fits": true
         },
         {
           "id": "section",
           "qty": 2,
-          "size": [
-            65,
-            65,
-            198
-          ],
+          "size": [65, 65, 198],
           "fits": true
         },
         {
           "id": "reservoir",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            50
-          ],
+          "size": [65, 65, 50],
           "fits": true
         },
         {
           "id": "lid",
           "qty": 1,
-          "size": [
-            67.5,
-            65,
-            6.8
-          ],
+          "size": [67.5, 65, 6.8],
           "fits": true
         },
         {
           "id": "rod_guide",
           "qty": 2,
-          "size": [
-            46.9,
-            46.9,
-            3.4
-          ],
+          "size": [46.9, 46.9, 3.4],
           "fits": true
         },
         {
           "id": "test_male",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            21
-          ],
+          "size": [65, 65, 21],
           "fits": true
         },
         {
           "id": "test_female",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            21
-          ],
+          "size": [65, 65, 21],
           "fits": true
         }
       ]
@@ -1170,12 +894,8 @@
         "bed_y": 220,
         "bed_z": 250
       },
-      "errors": [
-        "Thread axial clearance overlaps adjacent grooves."
-      ],
-      "warnings": [
-        "Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."
-      ],
+      "errors": ["Thread axial clearance overlaps adjacent grooves."],
+      "warnings": ["Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."],
       "dimensions": {
         "anchor_d": 177,
         "anchor_x": 52.5,
@@ -1191,81 +911,49 @@
         {
           "id": "anchor",
           "qty": 1,
-          "size": [
-            177,
-            177,
-            40
-          ],
+          "size": [177, 177, 40],
           "fits": true
         },
         {
           "id": "base",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            116
-          ],
+          "size": [65, 65, 116],
           "fits": true
         },
         {
           "id": "section",
           "qty": 2,
-          "size": [
-            65,
-            65,
-            198
-          ],
+          "size": [65, 65, 198],
           "fits": true
         },
         {
           "id": "reservoir",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            105
-          ],
+          "size": [65, 65, 105],
           "fits": true
         },
         {
           "id": "lid",
           "qty": 1,
-          "size": [
-            67.5,
-            65,
-            6.8
-          ],
+          "size": [67.5, 65, 6.8],
           "fits": true
         },
         {
           "id": "rod_guide",
           "qty": 2,
-          "size": [
-            46.9,
-            46.9,
-            3.4
-          ],
+          "size": [46.9, 46.9, 3.4],
           "fits": true
         },
         {
           "id": "test_male",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            21
-          ],
+          "size": [65, 65, 21],
           "fits": true
         },
         {
           "id": "test_female",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            21
-          ],
+          "size": [65, 65, 21],
           "fits": true
         }
       ]
@@ -1333,81 +1021,49 @@
         {
           "id": "anchor",
           "qty": 1,
-          "size": [
-            177,
-            177,
-            40
-          ],
+          "size": [177, 177, 40],
           "fits": true
         },
         {
           "id": "base",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            116
-          ],
+          "size": [65, 65, 116],
           "fits": true
         },
         {
           "id": "section",
           "qty": 5,
-          "size": [
-            65,
-            65,
-            198
-          ],
+          "size": [65, 65, 198],
           "fits": true
         },
         {
           "id": "reservoir",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            105
-          ],
+          "size": [65, 65, 105],
           "fits": true
         },
         {
           "id": "lid",
           "qty": 1,
-          "size": [
-            67.5,
-            65,
-            6.8
-          ],
+          "size": [67.5, 65, 6.8],
           "fits": true
         },
         {
           "id": "rod_guide",
           "qty": 5,
-          "size": [
-            46.9,
-            46.9,
-            3.4
-          ],
+          "size": [46.9, 46.9, 3.4],
           "fits": true
         },
         {
           "id": "test_male",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            21
-          ],
+          "size": [65, 65, 21],
           "fits": true
         },
         {
           "id": "test_female",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            21
-          ],
+          "size": [65, 65, 21],
           "fits": true
         }
       ]
@@ -1472,81 +1128,49 @@
         {
           "id": "anchor",
           "qty": 1,
-          "size": [
-            160,
-            160,
-            40
-          ],
+          "size": [160, 160, 40],
           "fits": true
         },
         {
           "id": "base",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            116
-          ],
+          "size": [65, 65, 116],
           "fits": true
         },
         {
           "id": "section",
           "qty": 2,
-          "size": [
-            65,
-            65,
-            198
-          ],
+          "size": [65, 65, 198],
           "fits": true
         },
         {
           "id": "reservoir",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            105
-          ],
+          "size": [65, 65, 105],
           "fits": true
         },
         {
           "id": "lid",
           "qty": 1,
-          "size": [
-            67.5,
-            65,
-            6.8
-          ],
+          "size": [67.5, 65, 6.8],
           "fits": true
         },
         {
           "id": "rod_guide",
           "qty": 2,
-          "size": [
-            46.9,
-            46.9,
-            3.4
-          ],
+          "size": [46.9, 46.9, 3.4],
           "fits": true
         },
         {
           "id": "test_male",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            21
-          ],
+          "size": [65, 65, 21],
           "fits": true
         },
         {
           "id": "test_female",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            21
-          ],
+          "size": [65, 65, 21],
           "fits": true
         }
       ]
@@ -1594,12 +1218,8 @@
         "bed_y": 220,
         "bed_z": 250
       },
-      "errors": [
-        "Section count and organic seed must be integers."
-      ],
-      "warnings": [
-        "Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."
-      ],
+      "errors": ["Section count and organic seed must be integers."],
+      "warnings": ["Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."],
       "dimensions": {
         "anchor_d": 177,
         "anchor_x": 52.5,
@@ -1615,81 +1235,49 @@
         {
           "id": "anchor",
           "qty": 1,
-          "size": [
-            177,
-            177,
-            40
-          ],
+          "size": [177, 177, 40],
           "fits": true
         },
         {
           "id": "base",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            116
-          ],
+          "size": [65, 65, 116],
           "fits": true
         },
         {
           "id": "section",
           "qty": 3,
-          "size": [
-            65,
-            65,
-            198
-          ],
+          "size": [65, 65, 198],
           "fits": true
         },
         {
           "id": "reservoir",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            105
-          ],
+          "size": [65, 65, 105],
           "fits": true
         },
         {
           "id": "lid",
           "qty": 1,
-          "size": [
-            67.5,
-            65,
-            6.8
-          ],
+          "size": [67.5, 65, 6.8],
           "fits": true
         },
         {
           "id": "rod_guide",
           "qty": 3,
-          "size": [
-            46.9,
-            46.9,
-            3.4
-          ],
+          "size": [46.9, 46.9, 3.4],
           "fits": true
         },
         {
           "id": "test_male",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            21
-          ],
+          "size": [65, 65, 21],
           "fits": true
         },
         {
           "id": "test_female",
           "qty": 1,
-          "size": [
-            65,
-            65,
-            21
-          ],
+          "size": [65, 65, 21],
           "fits": true
         }
       ]

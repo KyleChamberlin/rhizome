@@ -8,7 +8,7 @@ This document preserves the intent behind the moss pole, rather than just descri
 
 The user propagated Monstera cuttings and wants to print custom moss poles, release the parametric models as open source, and make them usable in existing plant pots. The conceptual reference was the BravePot modular twist-lock stackable moss pole on Etsy:
 
-https://www.etsy.com/listing/4634719514/modular-moss-pole-twist-lock-stackable
+<https://www.etsy.com/listing/4634719514/modular-moss-pole-twist-lock-stackable>
 
 The user described the reference as integrating the pole into the pot itself, which they did not want. The original four requirements were:
 
@@ -29,35 +29,35 @@ The user later requested a lightweight static web app with no backend, where peo
 
 ### Requirement hierarchy
 
-| Requirement | Priority | Implication |
-|---|---|---|
-| Use existing pots | Essential | Pot-floor measurements and clearance, independent flat anchor; unusual shapes need explicit limits |
-| Modular compatible parts | Essential | Stable connector family; cannot use simple STL scale for customization |
-| Organic root access and silhouette | Essential | Functional moss access plus deliberate irregular, flowing visual language; avoid purely industrial lattice |
-| Support-free printing | Essential target | Design for self-supporting transitions; verify in slicers and real prints before guaranteeing |
-| Strong off-axis buried connection | Essential | Continuous load path, adequate collars and reinforcement; wet load testing required |
-| Parametric lengths, diameter, reservoir | Essential | Actual generated CAD geometry, constraints, print envelope and meaningful dimensions |
-| Optional continuous reinforcement | Essential capability | Real measured plain shaft, not an assumed universal broom thread |
-| Static local-first app | Essential | WebAssembly/JS browser geometry, no application backend |
-| Rust | User preference; hybrid libraries allowed | Rust for domain core; mature geometry/graphics libraries acceptable |
-| Open-source | Essential | Source and export recipe, license/notice, independent design, reproducible builds |
+| Requirement                             | Priority                                  | Implication                                                                                                |
+| --------------------------------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Use existing pots                       | Essential                                 | Pot-floor measurements and clearance, independent flat anchor; unusual shapes need explicit limits         |
+| Modular compatible parts                | Essential                                 | Stable connector family; cannot use simple STL scale for customization                                     |
+| Organic root access and silhouette      | Essential                                 | Functional moss access plus deliberate irregular, flowing visual language; avoid purely industrial lattice |
+| Support-free printing                   | Essential target                          | Design for self-supporting transitions; verify in slicers and real prints before guaranteeing              |
+| Strong off-axis buried connection       | Essential                                 | Continuous load path, adequate collars and reinforcement; wet load testing required                        |
+| Parametric lengths, diameter, reservoir | Essential                                 | Actual generated CAD geometry, constraints, print envelope and meaningful dimensions                       |
+| Optional continuous reinforcement       | Essential capability                      | Real measured plain shaft, not an assumed universal broom thread                                           |
+| Static local-first app                  | Essential                                 | WebAssembly/JS browser geometry, no application backend                                                    |
+| Rust                                    | User preference; hybrid libraries allowed | Rust for domain core; mature geometry/graphics libraries acceptable                                        |
+| Open-source                             | Essential                                 | Source and export recipe, license/notice, independent design, reproducible builds                          |
 
 ## 2. Journey and major inflection points
 
-| Stage | What changed | Why / consequence | Status |
-|---|---|---|---|
-| A. Concept reference | Stackable commercial pole became a pot-independent modular system | The user wanted to reuse pots and customize each family's dimensions. A separate anchor is fundamental, not an accessory to a special planter. | User requirement |
-| B. Load path | Off-center circular anchor with a broad flared boss; closed buried riser | Off-axis placement lets the plant occupy the center. Lateral bending loads concentrate near the anchor, requiring reinforcement rather than a thin flange/neck. | Implemented digitally |
-| C. Interface | Chose a continuous coarse trapezoidal thread and load-bearing shoulders, not a quarter-turn bayonet | One diameter family can use the same connectors; print-fit coupons make clearance measurable. Coarse pitch, tapered flanks and runout favor FDM. This is an independent design choice, not a copied reference mechanism. | Implemented, fit not printed |
-| D. Height model | Switched the dimensioning convention to installed shoulders | The male stub inserts into the next part. Counting printed bounding-box height would double-count engagement and leave the buried base above the soil line. | Implemented and checked |
-| E. Organic shell | Chose a procedural indexed shell with asymmetric leaf-shaped apertures, subtle twist and bark relief | The original industrial-grid look was not desirable. Pointed upper openings reduce wide bridges, while continuous collars preserve mating strength. Shared topology avoids hundreds of expensive Boolean cuts. | Implemented; aesthetics still need refinement |
-| F. Reinforcement | Converted "broom handle" into an optional measured plain shaft through anchor, buried base and guide rings | No universally assumed broom-thread size. The rod needs a continuous path and lateral guidance; narrow pole families must reject oversized rods instead of hollowing out structural walls. | Implemented; structural benefit unverified |
-| G. Water system | Replaced a presumed simple pierced cap with a vaulted tank and wick passages | A large female socket creates an unsupported ceiling if treated as a flat tank bottom. A cone creates gradual closure; an annular trough directs water to three inclined removable wicks. | Implemented; leakage and flow untested |
-| H. Digital hardware milestone | Generated eight default parts and tested connector coupons, plus 50 and 80 mm variants | Evidence that default CAD exports form individual manifold solids and that nominal joint rotations are digitally compatible. Not physical proof of support-free printing, safe height, or flow. | Verified native CAD, v0.1.0 |
-| I. Web application pivot | User requested an accessible static browser configurator, rather than expecting every maker to learn OpenSCAD | Browser-side parameters, validation, 3D inspection, exports and print manifests can turn CAD into a shareable tool while retaining editable source. | User requirement |
-| J. Library choice | Retain OpenSCAD as geometry source; investigate existing WASM libraries instead of rewriting CSG | OpenSCAD WASM can reuse the exact source and assertions. Three.js handles STL viewing; Rust can own the dimensional core. Pure-Rust mesh engines remain a possible future migration. | Architectural choice, integration pending |
-| K. MVP simplification | Implemented vanilla JS/HTML/CSS + Rust/wasm-bindgen, rather than the initially suggested Leptos/Trunk framework | A thinner build/UI layer reduces dependencies and enables a no-build demo. The user explicitly permitted mixed-language libraries. Geometry is still WASM, but OpenSCAD itself is C++ compiled to WASM, not Rust. | Source implemented; compile/integration unverified |
-| L. Handoff evidence | Preserved original CAD release; native regression of changed family and 27 Node tests passed | Next agent can verify actual geometry without rewriting it. Browser and Rust/WASM gates remain open due to environment restrictions. | Current handoff |
+| Stage                         | What changed                                                                                                    | Why / consequence                                                                                                                                                                                                        | Status                                             |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
+| A. Concept reference          | Stackable commercial pole became a pot-independent modular system                                               | The user wanted to reuse pots and customize each family's dimensions. A separate anchor is fundamental, not an accessory to a special planter.                                                                           | User requirement                                   |
+| B. Load path                  | Off-center circular anchor with a broad flared boss; closed buried riser                                        | Off-axis placement lets the plant occupy the center. Lateral bending loads concentrate near the anchor, requiring reinforcement rather than a thin flange/neck.                                                          | Implemented digitally                              |
+| C. Interface                  | Chose a continuous coarse trapezoidal thread and load-bearing shoulders, not a quarter-turn bayonet             | One diameter family can use the same connectors; print-fit coupons make clearance measurable. Coarse pitch, tapered flanks and runout favor FDM. This is an independent design choice, not a copied reference mechanism. | Implemented, fit not printed                       |
+| D. Height model               | Switched the dimensioning convention to installed shoulders                                                     | The male stub inserts into the next part. Counting printed bounding-box height would double-count engagement and leave the buried base above the soil line.                                                              | Implemented and checked                            |
+| E. Organic shell              | Chose a procedural indexed shell with asymmetric leaf-shaped apertures, subtle twist and bark relief            | The original industrial-grid look was not desirable. Pointed upper openings reduce wide bridges, while continuous collars preserve mating strength. Shared topology avoids hundreds of expensive Boolean cuts.           | Implemented; aesthetics still need refinement      |
+| F. Reinforcement              | Converted "broom handle" into an optional measured plain shaft through anchor, buried base and guide rings      | No universally assumed broom-thread size. The rod needs a continuous path and lateral guidance; narrow pole families must reject oversized rods instead of hollowing out structural walls.                               | Implemented; structural benefit unverified         |
+| G. Water system               | Replaced a presumed simple pierced cap with a vaulted tank and wick passages                                    | A large female socket creates an unsupported ceiling if treated as a flat tank bottom. A cone creates gradual closure; an annular trough directs water to three inclined removable wicks.                                | Implemented; leakage and flow untested             |
+| H. Digital hardware milestone | Generated eight default parts and tested connector coupons, plus 50 and 80 mm variants                          | Evidence that default CAD exports form individual manifold solids and that nominal joint rotations are digitally compatible. Not physical proof of support-free printing, safe height, or flow.                          | Verified native CAD, v0.1.0                        |
+| I. Web application pivot      | User requested an accessible static browser configurator, rather than expecting every maker to learn OpenSCAD   | Browser-side parameters, validation, 3D inspection, exports and print manifests can turn CAD into a shareable tool while retaining editable source.                                                                      | User requirement                                   |
+| J. Library choice             | Retain OpenSCAD as geometry source; investigate existing WASM libraries instead of rewriting CSG                | OpenSCAD WASM can reuse the exact source and assertions. Three.js handles STL viewing; Rust can own the dimensional core. Pure-Rust mesh engines remain a possible future migration.                                     | Architectural choice, integration pending          |
+| K. MVP simplification         | Implemented vanilla JS/HTML/CSS + Rust/wasm-bindgen, rather than the initially suggested Leptos/Trunk framework | A thinner build/UI layer reduces dependencies and enables a no-build demo. The user explicitly permitted mixed-language libraries. Geometry is still WASM, but OpenSCAD itself is C++ compiled to WASM, not Rust.        | Source implemented; compile/integration unverified |
+| L. Handoff evidence           | Preserved original CAD release; native regression of changed family and 27 Node tests passed                    | Next agent can verify actual geometry without rewriting it. Browser and Rust/WASM gates remain open due to environment restrictions.                                                                                     | Current handoff                                    |
 
 Stages B–G are conceptual-to-digital decisions, not a record of successive printed prototypes. There has been no user feedback on a printed part, no measured fit correction, and no physical wet-load experiment yet. Do not invent earlier rejected physical designs or test results.
 
@@ -103,12 +103,12 @@ Let `R = pole_d / 2`, `A = anchor_d_override / 2` when override > 0, otherwise `
 - Assembled floor-to-lid height = `soil_height + section_count * section_length + reservoir_height + 2.4`.
 - The gross chamber estimate uses the inner radius `R-3.5`, floor at 24, vault radius `R-6.4+thread_radial_gap`, vault height `vault_radius/0.92`; subtract the cone volume and divide cubic mm by 1000 for mL. It is an estimate, not a usable-volume or flow guarantee.
 
-| Configuration | Pot floor | Soil | Pole | Installed section | Reservoir | Rod | Notes |
-|---|---:|---:|---:|---:|---:|---|---|
-| Standard | 180 | 120 | 65 | 180 | 105 | 25.4 | Two sections default; 587.4 total height; 177 anchor; 198 section print height |
-| Compact | 140 | 90 | 50 | 85 | 90 | off | Small-diameter geometry variant; 137 anchor, 103 section print height |
-| Large | 220 | 150 | 80 | 100 | 130 | 25.4 | 135-degree requested closed back; 217 anchor, 118 section print height |
-| Native web regression | 164 | 112 | 65 | 126 | 92 | 25.4 | All eight parts digitally checked with 90-degree back and seed 29 |
+| Configuration         | Pot floor | Soil | Pole | Installed section | Reservoir | Rod  | Notes                                                                          |
+| --------------------- | --------: | ---: | ---: | ----------------: | --------: | ---- | ------------------------------------------------------------------------------ |
+| Standard              |       180 |  120 |   65 |               180 |       105 | 25.4 | Two sections default; 587.4 total height; 177 anchor; 198 section print height |
+| Compact               |       140 |   90 |   50 |                85 |        90 | off  | Small-diameter geometry variant; 137 anchor, 103 section print height          |
+| Large                 |       220 |  150 |   80 |               100 |       130 | 25.4 | 135-degree requested closed back; 217 anchor, 118 section print height         |
+| Native web regression |       164 |  112 |   65 |               126 |        92 | 25.4 | All eight parts digitally checked with 90-degree back and seed 29              |
 
 ## 5. Deferred concepts and key tensions
 

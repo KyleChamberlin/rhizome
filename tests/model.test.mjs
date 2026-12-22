@@ -1,48 +1,133 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
-import {DEFAULT,PRESETS,referencePlan,normalize,stockMatch,cadKey,scadArgs,readDesign,designFile,presetFile} from '../site/model.js';
-import {checkBinaryStl,dropCollapsedTriangles} from '../site/stl.js';
-import {renderPart} from '../site/cad-job.js';
-const root=new URL('../',import.meta.url);
-const get=async path=>new Uint8Array(await readFile(new URL(path,root)));
-const fixtures=JSON.parse(await readFile(new URL('./planner-fixtures.json',import.meta.url),'utf8'));
-for(const [i,f] of fixtures.entries())test(`planner fixture ${i+1}`,()=>assert.deepEqual(referencePlan(f.input),f.expected));
-test('stock meshes only for a matching CAD key',()=>{
- assert(stockMatch(DEFAULT));assert(stockMatch({...DEFAULT,section_count:5,bed_z:300}));
- assert(!stockMatch({...DEFAULT,reservoir_height:106}));assert(!stockMatch({...DEFAULT,organic_seed:18}));
- assert.notEqual(cadKey(DEFAULT),cadKey(PRESETS.compact));
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { renderPart } from '../site/cad-job.js';
+import {
+  cadKey,
+  DEFAULT,
+  designFile,
+  normalize,
+  PRESETS,
+  presetFile,
+  readDesign,
+  referencePlan,
+  scadArgs,
+  stockMatch,
+} from '../site/model.js';
+import { checkBinaryStl, dropCollapsedTriangles } from '../site/stl.js';
+
+const root = new URL('../', import.meta.url);
+const get = async (path) => new Uint8Array(await readFile(new URL(path, root)));
+const fixtures = JSON.parse(await readFile(new URL('./planner-fixtures.json', import.meta.url), 'utf8'));
+for (const [i, f] of fixtures.entries())
+  test(`planner fixture ${i + 1}`, () => assert.deepEqual(referencePlan(f.input), f.expected));
+test('stock meshes only for a matching CAD key', () => {
+  assert(stockMatch(DEFAULT));
+  assert(stockMatch({ ...DEFAULT, section_count: 5, bed_z: 300 }));
+  assert(!stockMatch({ ...DEFAULT, reservoir_height: 106 }));
+  assert(!stockMatch({ ...DEFAULT, organic_seed: 18 }));
+  assert.notEqual(cadKey(DEFAULT), cadKey(PRESETS.compact));
 });
-test('reject malformed and untrusted CAD arguments',()=>{
- assert.throws(()=>normalize({pole_d:'65;cube(10)'}));assert.throws(()=>normalize({soil_height:NaN}));
- assert.throws(()=>normalize({reinforcement:'false'}));assert.throws(()=>scadArgs(DEFAULT,'assembly'));
- const args=scadArgs({...DEFAULT,section_count:9,bed_z:300},'section');
- assert(args.includes('part="section"'));assert(args.includes('section_length=180'));assert(!args.some(x=>/section_count|bed_z/.test(x)));
+test('reject malformed and untrusted CAD arguments', () => {
+  assert.throws(() => normalize({ pole_d: '65;cube(10)' }));
+  assert.throws(() => normalize({ soil_height: NaN }));
+  assert.throws(() => normalize({ reinforcement: 'false' }));
+  assert.throws(() => scadArgs(DEFAULT, 'assembly'));
+  const args = scadArgs({ ...DEFAULT, section_count: 9, bed_z: 300 }, 'section');
+  assert(args.includes('part="section"'));
+  assert(args.includes('section_length=180'));
+  assert(!args.some((x) => /section_count|bed_z/.test(x)));
 });
-test('design and native customizer roundtrip',()=>{
- assert.deepEqual(readDesign(designFile(PRESETS.compact)),PRESETS.compact);
- assert.throws(()=>readDesign({schema_version:2,cad_version:'0.1.0',config:DEFAULT}));
- assert.throws(()=>readDesign({schema_version:1,cad_version:'0.1.0'}));
- const set=presetFile(PRESETS.compact).parameterSets['RHIZOME web design'];assert.equal(set.reinforcement,'false');assert.equal(set.part,'section');
+test('design and native customizer roundtrip', () => {
+  assert.deepEqual(readDesign(designFile(PRESETS.compact)), PRESETS.compact);
+  assert.throws(() => readDesign({ schema_version: 2, cad_version: '0.1.0', config: DEFAULT }));
+  assert.throws(() => readDesign({ schema_version: 1, cad_version: '0.1.0' }));
+  const set = presetFile(PRESETS.compact).parameterSets['RHIZOME web design'];
+  assert.equal(set.reinforcement, 'false');
+  assert.equal(set.part, 'section');
 });
-for(const p of referencePlan(DEFAULT).parts)test(`stock ${p.id} binary STL dimensions`,async()=>{
- const b=await get(`site/assets/stl/${p.id}.stl`);const meta=checkBinaryStl(b);
- assert(meta.triangles>0);meta.size.forEach((x,i)=>assert(Math.abs(x-p.size[i])<.6,`${p.id} ${x} != ${p.size[i]}`));
+for (const p of referencePlan(DEFAULT).parts)
+  test(`stock ${p.id} binary STL dimensions`, async () => {
+    const b = await get(`site/assets/stl/${p.id}.stl`);
+    const meta = checkBinaryStl(b);
+    assert(meta.triangles > 0);
+    meta.size.forEach((x, i) => assert(Math.abs(x - p.size[i]) < 0.6, `${p.id} ${x} != ${p.size[i]}`));
+  });
+test('invalid STL rejected', async () => {
+  const b = await get('site/assets/stl/section.stl');
+  assert.throws(() => checkBinaryStl(b.subarray(0, b.length - 1)));
+  assert.throws(() => checkBinaryStl(new Uint8Array(84)));
 });
-test('invalid STL rejected',async()=>{const b=await get('site/assets/stl/section.stl');assert.throws(()=>checkBinaryStl(b.subarray(0,b.length-1)));assert.throws(()=>checkBinaryStl(new Uint8Array(84)));});
-test('collapsed triangles are dropped without disturbing the rest',()=>{
- const corner=[[0,0,0],[1,0,0],[0,1,0],[0,0,1]],solid=[[0,2,1],[0,1,3],[1,2,3],[2,0,3]];
- const stl=faces=>{const b=new Uint8Array(84+50*faces.length),v=new DataView(b.buffer);v.setUint32(80,faces.length,true);faces.forEach((f,i)=>f.forEach((c,j)=>corner[c].forEach((x,k)=>v.setFloat32(96+i*50+j*12+k*4,x,true))));return b;};
- assert.deepEqual(dropCollapsedTriangles(stl([[0,0,1],...solid.slice(0,2),[3,1,3],...solid.slice(2),[2,2,2]])),stl(solid));
- const clean=stl(solid);assert.equal(dropCollapsedTriangles(clean),clean);
+test('collapsed triangles are dropped without disturbing the rest', () => {
+  const corner = [
+      [0, 0, 0],
+      [1, 0, 0],
+      [0, 1, 0],
+      [0, 0, 1],
+    ],
+    solid = [
+      [0, 2, 1],
+      [0, 1, 3],
+      [1, 2, 3],
+      [2, 0, 3],
+    ];
+  const stl = (faces) => {
+    const b = new Uint8Array(84 + 50 * faces.length),
+      v = new DataView(b.buffer);
+    v.setUint32(80, faces.length, true);
+    faces.forEach((f, i) =>
+      f.forEach((c, j) => corner[c].forEach((x, k) => v.setFloat32(96 + i * 50 + j * 12 + k * 4, x, true))),
+    );
+    return b;
+  };
+  assert.deepEqual(
+    dropCollapsedTriangles(stl([[0, 0, 1], ...solid.slice(0, 2), [3, 1, 3], ...solid.slice(2), [2, 2, 2]])),
+    stl(solid),
+  );
+  const clean = stl(solid);
+  assert.equal(dropCollapsedTriangles(clean), clean);
 });
-test('CAD adapter uses current parameters, exact binary bytes and documented CLI',async()=>{
- const b=await get('site/assets/stl/section.stl');let args,source;const fake=async options=>({FS:{writeFile:(name,s)=>{assert.equal(name,'/input.scad');source=s;},readFile:name=>{assert.equal(name,'/out.stl');return b;}},callMain:a=>{args=a;return 0;}});
- const actual=await renderPart(fake,'cube(1);',{...DEFAULT,section_length:120},'section');
- assert.equal(source,'cube(1);');assert(args.includes('--backend'));assert(args.includes('Manifold'));assert(args.includes('section_length=120'));assert(args.includes('part="section"'));assert.deepEqual(actual.bytes,b);
+test('CAD adapter uses current parameters, exact binary bytes and documented CLI', async () => {
+  const b = await get('site/assets/stl/section.stl');
+  let args, source;
+  const fake = async (options) => ({
+    FS: {
+      writeFile: (name, s) => {
+        assert.equal(name, '/input.scad');
+        source = s;
+      },
+      readFile: (name) => {
+        assert.equal(name, '/out.stl');
+        return b;
+      },
+    },
+    callMain: (a) => {
+      args = a;
+      return 0;
+    },
+  });
+  const actual = await renderPart(fake, 'cube(1);', { ...DEFAULT, section_length: 120 }, 'section');
+  assert.equal(source, 'cube(1);');
+  assert(args.includes('--backend'));
+  assert(args.includes('Manifold'));
+  assert(args.includes('section_length=120'));
+  assert(args.includes('part="section"'));
+  assert.deepEqual(actual.bytes, b);
 });
-test('CAD adapter rejects reported error even with zero return code',async()=>{
- const fake=async options=>({FS:{writeFile(){},readFile(){throw Error('must not read output');}},callMain:()=>{options.printErr('ERROR: assertion failed');return 0;}});
- await assert.rejects(renderPart(fake,'bad',DEFAULT,'base'),/assertion failed/);
+test('CAD adapter rejects reported error even with zero return code', async () => {
+  const fake = async (options) => ({
+    FS: {
+      writeFile() {},
+      readFile() {
+        throw Error('must not read output');
+      },
+    },
+    callMain: () => {
+      options.printErr('ERROR: assertion failed');
+      return 0;
+    },
+  });
+  await assert.rejects(renderPart(fake, 'bad', DEFAULT, 'base'), /assertion failed/);
 });
-test('CAD asset has not diverged from original source',async()=>assert.deepEqual(await get('cad/rhizome.scad'),await get('site/assets/rhizome.scad')));
+test('CAD asset has not diverged from original source', async () =>
+  assert.deepEqual(await get('cad/rhizome.scad'), await get('site/assets/rhizome.scad')));
