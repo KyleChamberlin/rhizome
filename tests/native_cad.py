@@ -19,7 +19,7 @@ import numpy as np
 import trimesh
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-EXTENT_TOLERANCE_MM = 0.6  # plan sizes are nominal; matches the check in site/app.js
+EXTENT_TOLERANCE_MM = 0.6
 ENGINE_TOLERANCE_MM = 0.01
 VOLUME_TOLERANCE = 0.001
 

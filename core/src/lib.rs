@@ -90,7 +90,6 @@ fn label(id: &str) -> &str {
     }
 }
 
-/// Keep constants in sync with cad/rhizome.scad v0.1.0 and site/model.js.
 /// OpenSCAD assertions are the final authority for generated geometry.
 pub fn plan(c: Config) -> Plan {
     let mut errors = Vec::new();

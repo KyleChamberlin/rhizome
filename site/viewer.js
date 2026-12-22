@@ -107,7 +107,6 @@ export class Viewer {
       for (let i = 0; i < c.section_count; i++) {
         const z = c.soil_height + i * c.section_length + (i + 2) * gap;
         add('section', d.anchor_x, 0, z);
-        // Guide sits in male neck, z = shoulder + engagement - seat depth.
         if (c.reinforcement && meshes.has('rod_guide'))
           add('rod_guide', d.anchor_x, 0, z + c.section_length + 18 - 3.85);
       }

@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MIT
-// Basic binary transport validation; not a manifold/printability test.
 export function checkBinaryStl(bytes) {
   if (!(bytes instanceof Uint8Array) || bytes.byteLength < 134) throw Error('Missing or empty binary STL');
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength),
