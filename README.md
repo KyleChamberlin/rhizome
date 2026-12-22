@@ -43,7 +43,7 @@ the generated meshes with native OpenSCAD.
 | `core/`      | Dimension rules in Rust, compiled to WebAssembly                     |
 | `site/`      | The app; `site/assets` mirrors `cad/`                                |
 | `tests/`     | Unit tests, `tests/e2e` behaviour specs and the native CAD check     |
-| `mise-tasks/`| Build, test and maintenance tasks                                    |
+| `mise/tasks/`| Build, test and maintenance tasks                                    |
 | `docs/adr/`  | [Decisions](docs/adr) and their reasons                              |
 | `docs/`      | [Architecture and backlog](docs/HANDOFF.md), [design history](docs/DESIGN_HISTORY.md) |
 

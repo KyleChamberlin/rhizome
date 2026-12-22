@@ -10,7 +10,7 @@ user can use a tape measure and has never 3D printed ([ADR 3](docs/adr/0003-serv
 - Work in RED, GREEN, refactor. Start from a scenario in `tests/e2e`, phrased as what the grower does and sees. Commit
   at every GREEN and again after a refactor.
 - NEVER use conventional commits. Read `.agents/skills/commit-messages/SKILL.md` before the first commit.
-- Tasks are scripts in `mise-tasks/`. Declare metadata with `#MISE` and arguments with `#USAGE`; do not parse `$1`.
+- Tasks are scripts in `mise/tasks/`. Declare metadata with `#MISE` and arguments with `#USAGE`; do not parse `$1`.
 
 | When                         | Run                                       |
 | ---------------------------- | ----------------------------------------- |

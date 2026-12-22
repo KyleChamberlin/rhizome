@@ -32,7 +32,7 @@ Complete kit, or nothing
 | `site/cad-adapter.js`, `cad-job.js`, `cad-worker.js` | Engine boundary, one part render, the job running in a worker |
 | `site/stl.js`                     | Binary STL checks and clean-up                                              |
 | `site/kit.js`                     | Contents of a kit; also used to build the stock ZIP                         |
-| `mise-tasks/assets.js`            | Keeps `site/assets` equal to `cad/`                                         |
+| `mise/tasks/assets.js`            | Keeps `site/assets` equal to `cad/`                                         |
 
 ## Data contract
 

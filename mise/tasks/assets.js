@@ -5,12 +5,12 @@
 //USAGE }
 import { readFile, writeFile } from 'node:fs/promises';
 import { strToU8, unzipSync } from 'fflate';
-import { KIT_DOCUMENTS, kitFiles } from '../site/kit.js';
-import { DEFAULT, PARTS, referencePlan } from '../site/model.js';
-import { archive } from '../site/zip-adapter.js';
+import { KIT_DOCUMENTS, kitFiles } from '../../site/kit.js';
+import { DEFAULT, PARTS, referencePlan } from '../../site/model.js';
+import { archive } from '../../site/zip-adapter.js';
 
-const cad = new URL('../cad/', import.meta.url);
-const assets = new URL('../site/assets/', import.meta.url);
+const cad = new URL('../../cad/', import.meta.url);
+const assets = new URL('../../site/assets/', import.meta.url);
 const zipName = 'default-kit.zip';
 const same = (a, b) => Buffer.compare(a, b) === 0;
 

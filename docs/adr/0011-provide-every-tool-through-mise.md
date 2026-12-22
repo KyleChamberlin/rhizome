@@ -6,6 +6,8 @@ Date: 2026-12-22
 
 Accepted
 
+Amended by [18. Keep tasks in mise/tasks](0018-keep-tasks-in-mise-tasks.md)
+
 ## Context
 
 The user requires all tools to come from mise. The handoff relied on global installs of Rust, wasm-pack, Python packages

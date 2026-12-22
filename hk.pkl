@@ -38,8 +38,8 @@ steps {
     check = "typos --force-exclude {{files}}"
   }
   ["pkl"] = Builtins.pkl
-  ["mise-tasks"] {
-    glob = List("mise.toml", "mise-tasks/**")
+  ["mise-tasks-valid"] {
+    glob = List("mise.toml", "mise/tasks/**")
     check = "mise tasks validate"
   }
   ["private-keys"] = Builtins.detect_private_key
@@ -62,7 +62,7 @@ steps {
     check = "mise run test:core"
   }
   ["test-unit"] {
-    glob = List("site/**", "cad/**", "tests/*.mjs", "tests/*.json", "mise-tasks/**", "package.json", "pnpm-lock.yaml")
+    glob = List("site/**", "cad/**", "tests/*.mjs", "tests/*.json", "mise/tasks/**", "package.json", "pnpm-lock.yaml")
     allow_binary = true
     check = "mise run test:unit"
   }
@@ -74,7 +74,7 @@ local dependencies = List("package.json", "pnpm-lock.yaml", "mise.toml")
 local acceptance = new Mapping<String, Step> {
   // Builds the production site first.
   ["test-e2e"] {
-    glob = List("site/**", "core/**", "cad/**", "tests/e2e/**", "*.js", "mise-tasks/**") + dependencies
+    glob = List("site/**", "core/**", "cad/**", "tests/e2e/**", "*.js", "mise/tasks/**") + dependencies
     allow_binary = true
     check = "mise run test:e2e"
   }
