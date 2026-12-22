@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MIT
+export const SIZE_TOLERANCE_MM = 0.01;
+export const matchesPlan = (size, planned) => size.every((x, i) => Math.abs(x - planned[i]) <= SIZE_TOLERANCE_MM);
 export function checkBinaryStl(bytes) {
   if (!(bytes instanceof Uint8Array) || bytes.byteLength < 134) throw Error('Missing or empty binary STL');
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength),

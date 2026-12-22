@@ -15,7 +15,7 @@ import {
   scadArgs,
   stockMatch,
 } from '../site/model.js';
-import { checkBinaryStl, dropCollapsedTriangles, isClosed } from '../site/stl.js';
+import { checkBinaryStl, dropCollapsedTriangles, isClosed, matchesPlan } from '../site/stl.js';
 
 const root = new URL('../', import.meta.url);
 const get = async (path) => new Uint8Array(await readFile(new URL(path, root)));
@@ -68,7 +68,7 @@ for (const p of referencePlan(DEFAULT).parts)
     const b = await get(`site/assets/stl/${p.id}.stl`);
     const meta = checkBinaryStl(b);
     assert(meta.triangles > 0);
-    for (const [i, x] of meta.size.entries()) assert(Math.abs(x - p.size[i]) < 0.6, `${p.id} ${x} != ${p.size[i]}`);
+    assert(matchesPlan(meta.size, p.size), `${meta.size} != ${p.size}`);
   });
 test('invalid STL rejected', async () => {
   const b = await get('site/assets/stl/section.stl');

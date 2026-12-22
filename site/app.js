@@ -13,7 +13,7 @@ import {
   referencePlan,
   stockMatch,
 } from './model.js';
-import { checkBinaryStl } from './stl.js';
+import { checkBinaryStl, matchesPlan } from './stl.js';
 
 const $ = (id) => document.getElementById(id),
   form = $('form');
@@ -323,7 +323,7 @@ function accept(job, id, bytes, metadata) {
   const part = job.parts.find((p) => p.id === id);
   if (!part || job.results.has(id)) throw Error('Unexpected or duplicate STL from generator');
   const check = metadata || checkBinaryStl(bytes);
-  if (check.size.some((v, i) => Math.abs(v - part.size[i]) > 0.6))
+  if (!matchesPlan(check.size, part.size))
     throw Error(`${LABELS[id]} dimensions differ from plan: ${check.size.map((x) => x.toFixed(2)).join(' × ')} mm.`);
   job.results.set(id, bytes);
   message = `${job.results.size} of ${job.parts.length} unique components ready.`;

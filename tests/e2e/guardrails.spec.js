@@ -64,6 +64,15 @@ test.describe('Being kept away from a kit that will not work', () => {
     await expect(designer.zipButton).toBeDisabled();
   });
 
+  test('a part a tenth of a millimetre too wide is never handed over', async ({ designer, page }) => {
+    const tooWide = 'cube(part == "anchor" ? [167.1, 167, 40] : [1, 1, 1]);';
+    await page.route('**/rhizome.scad', (route) => route.fulfill({ body: tooWide }));
+    await designer.measure({ 'Floor diameter': 170 });
+    await designer.generateButton.click();
+    await expect(designer.error).toContainText('Foundation anchor dimensions differ from plan', { timeout: 60_000 });
+    await expect(designer.zipButton).toBeDisabled();
+  });
+
   test('a failure in the CAD engine is reported, releases nothing, and can be retried', async ({ designer, page }) => {
     await page.route('**/rhizome.scad', (route) => route.fulfill({ body: 'assert(false, "broken source");' }));
     await designer.measure({ 'Floor diameter': 170 });
