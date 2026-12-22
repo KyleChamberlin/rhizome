@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+#MISE description="Keep every architecture decision record within 75 lines"
+#USAGE arg "[dir]" help="Directory holding the records" default="docs/adr"
+set -euo pipefail
+
+status=0
+for adr in "${usage_dir?}"/*.md; do
+  lines=$(($(wc -l <"$adr")))
+  if ((lines > 75)); then
+    echo "$adr has $lines lines; the limit is 75" >&2
+    status=1
+  fi
+done
+exit "$status"
