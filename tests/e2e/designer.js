@@ -34,7 +34,7 @@ class Designer {
     await expect(this.kitStatus).toHaveText('Ready', { timeout: 60_000 });
   }
   part(name) {
-    return this.parts.filter({ hasText: new RegExp(`\\b${name}`) }); // \b: "Male" is not "Female"
+    return this.parts.filter({ hasText: new RegExp(`\\b${name}`) });
   }
   async download(button) {
     const [download] = await Promise.all([this.page.waitForEvent('download'), button.click()]);
