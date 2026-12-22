@@ -17,7 +17,8 @@ Linux)
     chmod +x "$image"
     "$image" --appimage-extract >/dev/null
   done
-  ln -sf ../squashfs-root/AppRun bin/openscad
+  printf '#!/bin/sh\nexec "%s/squashfs-root/AppRun" "$@"\n' "$PWD" >bin/openscad
+  chmod +x bin/openscad
   rm ./*.AppImage
   ;;
 esac
