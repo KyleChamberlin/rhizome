@@ -140,7 +140,7 @@ export function referencePlan(raw) {
   );
   if (a < r + 2 || a > c.pot_bottom_d / 2 - 1.5 || pathR < r + 5)
     errors.push('Anchor/pole does not fit the measured pot and buried path.');
-  if (c.reinforcement && rod + 3.2 > bore)
+  if (c.reinforcement && rod + 3.2 > bore - ROUNDING_MM)
     errors.push('Rod is too large for this connector; reduce shaft diameter or disable reinforcement.');
   if (c.soil_height < soilMin) errors.push(`Soil depth must be at least ${soilMin.toFixed(1)} mm.`);
   if (c.section_length < sectionMin) errors.push(`Section length must be at least ${sectionMin.toFixed(1)} mm.`);

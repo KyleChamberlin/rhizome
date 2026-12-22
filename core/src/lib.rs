@@ -154,7 +154,7 @@ pub fn plan(c: Config) -> Plan {
     if a < r + 2. || a > c.pot_bottom_d / 2. - 1.5 || path_r < r + 5. {
         errors.push("Anchor/pole does not fit the measured pot and buried path.".into());
     }
-    if c.reinforcement && rod + 3.2 > bore {
+    if c.reinforcement && rod + 3.2 > bore - ROUNDING_MM {
         errors.push("Rod is too large for this connector; reduce shaft diameter or disable reinforcement.".into());
     }
     if c.soil_height < soil_min {
