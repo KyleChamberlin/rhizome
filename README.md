@@ -21,8 +21,8 @@ mise run setup
 mise run dev
 ```
 
-`mise run build` writes the static site to `dist/`. It can be hosted anywhere, including under a subpath. Before
-publishing it, review the licence obligations of the bundled OpenSCAD engine, which is GPL-licensed.
+`mise run build` writes the static site to `dist/`. It can be hosted anywhere, including under a subpath. The page links
+to the source of the bundled OpenSCAD engine, which is GPL-licensed; keep that link when you publish a copy.
 
 ## Work on it
 

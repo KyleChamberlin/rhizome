@@ -129,5 +129,10 @@ test('CAD adapter rejects reported error even with zero return code', async () =
   });
   await assert.rejects(renderPart(fake, 'bad', DEFAULT, 'base'), /assertion failed/);
 });
+test('the page links to the source of the CAD engine release it ships', async () => {
+  const page = await readFile(new URL('site/index.html', root), 'utf8');
+  const { dependencies } = JSON.parse(await readFile(new URL('package.json', root), 'utf8'));
+  assert(page.includes(`href="https://github.com/lofcz/openscad-wasm/tree/v${dependencies['@lofcz/openscad-wasm']}"`));
+});
 test('CAD asset has not diverged from original source', async () =>
   assert.deepEqual(await get('cad/rhizome.scad'), await get('site/assets/rhizome.scad')));
