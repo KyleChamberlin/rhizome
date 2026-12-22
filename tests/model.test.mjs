@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {DEFAULT,PRESETS,referencePlan,normalize,stockMatch,cadKey,scadArgs,readDesign,designFile,presetFile} from '../site/model.js';
-import {checkBinaryStl} from '../site/stl.js';
+import {checkBinaryStl,dropCollapsedTriangles} from '../site/stl.js';
 import {renderPart} from '../site/cad-job.js';
 const root=new URL('../',import.meta.url);
 const get=async path=>new Uint8Array(await readFile(new URL(path,root)));
@@ -30,6 +30,12 @@ for(const p of referencePlan(DEFAULT).parts)test(`stock ${p.id} binary STL dimen
  assert(meta.triangles>0);meta.size.forEach((x,i)=>assert(Math.abs(x-p.size[i])<.6,`${p.id} ${x} != ${p.size[i]}`));
 });
 test('invalid STL rejected',async()=>{const b=await get('site/assets/stl/section.stl');assert.throws(()=>checkBinaryStl(b.subarray(0,b.length-1)));assert.throws(()=>checkBinaryStl(new Uint8Array(84)));});
+test('collapsed triangles are dropped without disturbing the rest',()=>{
+ const corner=[[0,0,0],[1,0,0],[0,1,0],[0,0,1]],solid=[[0,2,1],[0,1,3],[1,2,3],[2,0,3]];
+ const stl=faces=>{const b=new Uint8Array(84+50*faces.length),v=new DataView(b.buffer);v.setUint32(80,faces.length,true);faces.forEach((f,i)=>f.forEach((c,j)=>corner[c].forEach((x,k)=>v.setFloat32(96+i*50+j*12+k*4,x,true))));return b;};
+ assert.deepEqual(dropCollapsedTriangles(stl([[0,0,1],...solid.slice(0,2),[3,1,3],...solid.slice(2),[2,2,2]])),stl(solid));
+ const clean=stl(solid);assert.equal(dropCollapsedTriangles(clean),clean);
+});
 test('CAD adapter uses current parameters, exact binary bytes and documented CLI',async()=>{
  const b=await get('site/assets/stl/section.stl');let args,source;const fake=async options=>({FS:{writeFile:(name,s)=>{assert.equal(name,'/input.scad');source=s;},readFile:name=>{assert.equal(name,'/out.stl');return b;}},callMain:a=>{args=a;return 0;}});
  const actual=await renderPart(fake,'cube(1);',{...DEFAULT,section_length:120},'section');
