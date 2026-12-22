@@ -90,6 +90,8 @@ export function scadArgs(c, part) {
   const safe = normalize(c);
   return [...CAD_KEYS.flatMap((k) => ['-D', `${k}=${safe[k]}`]), '-D', `part="${part}"`];
 }
+const ROUNDING_MM = 1e-6;
+const reachable = (limit) => Math.ceil((limit + ROUNDING_MM) * 10) / 10;
 export function referencePlan(raw) {
   const c = normalize(raw),
     errors = [],
@@ -128,10 +130,10 @@ export function referencePlan(raw) {
   const vault = minor + c.thread_radial_gap,
     vaultH = vault / 0.92,
     resInner = r - 3.5;
-  const baseMin = 18.65 + 4 + Math.max(0, baseInner - (c.reinforcement ? rod : bore)) + 1.2 + 4;
+  const soilMin = reachable(22 + 18.65 + 4 + Math.max(0, baseInner - (c.reinforcement ? rod : bore)) + 1.2 + 4);
   const topCollar = Math.max(9, r - 2.8 - bore + 1.3),
-    sectionMin = 22 + 20.65 + topCollar - 0.35;
-  const resMin = 24 + vaultH + 8;
+    sectionMin = reachable(22 + 20.65 + topCollar - 0.35);
+  const resMin = reachable(24 + vaultH + 8);
   const capacity = Math.max(
     0,
     (Math.PI * resInner ** 2 * (c.reservoir_height - 24) - (Math.PI * vault ** 2 * vaultH) / 3) / 1000,
@@ -140,7 +142,7 @@ export function referencePlan(raw) {
     errors.push('Anchor/pole does not fit the measured pot and buried path.');
   if (c.reinforcement && rod + 3.2 > bore)
     errors.push('Rod is too large for this connector; reduce shaft diameter or disable reinforcement.');
-  if (c.soil_height < 22 + baseMin) errors.push(`Soil depth must be at least ${(22 + baseMin).toFixed(1)} mm.`);
+  if (c.soil_height < soilMin) errors.push(`Soil depth must be at least ${soilMin.toFixed(1)} mm.`);
   if (c.section_length < sectionMin) errors.push(`Section length must be at least ${sectionMin.toFixed(1)} mm.`);
   if (c.reservoir_height < resMin) errors.push(`Reservoir height must be at least ${resMin.toFixed(1)} mm.`);
   if (6 < 1.1 + 3.6 + 2 * c.thread_axial_gap + 0.3 - 1e-9)
@@ -178,7 +180,7 @@ export function referencePlan(raw) {
       thread_engagement: 18,
       total_h: c.soil_height + c.section_count * c.section_length + c.reservoir_height + 2.4,
       capacity_ml: capacity,
-      min_soil_h: 22 + baseMin,
+      min_soil_h: soilMin,
       min_section_h: sectionMin,
       min_reservoir_h: resMin,
     },

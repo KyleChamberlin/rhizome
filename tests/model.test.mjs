@@ -22,6 +22,22 @@ const get = async (path) => new Uint8Array(await readFile(new URL(path, root)));
 const fixtures = JSON.parse(await readFile(new URL('./planner-fixtures.json', import.meta.url), 'utf8'));
 for (const [i, f] of fixtures.entries())
   test(`planner fixture ${i + 1}`, () => assert.deepEqual(referencePlan(f.input), f.expected));
+test('the smallest sizes the plan names are accepted, and a tenth less is not', () => {
+  const roomy = { ...DEFAULT, pot_bottom_d: 300, bed_x: 500, bed_y: 500, bed_z: 500 };
+  for (let pole_d = 48; pole_d <= 120; pole_d++)
+    for (const rod_d of [8, 10.5, 12.7, 20]) {
+      const design = { ...roomy, pole_d, rod_d };
+      const { min_soil_h, min_section_h, min_reservoir_h } = referencePlan(design).dimensions;
+      const smallest = { soil_height: min_soil_h, section_length: min_section_h, reservoir_height: min_reservoir_h };
+      assert.deepEqual(referencePlan({ ...design, ...smallest }).errors, []);
+      for (const [name, size] of Object.entries(smallest)) {
+        assert.equal(Number(size.toFixed(1)), size, `${name} is named in tenths of a millimetre`);
+        const [advice, ...others] = referencePlan({ ...design, ...smallest, [name]: size - 0.1 }).errors;
+        assert(advice.includes(`at least ${size.toFixed(1)} mm`), advice);
+        assert.deepEqual(others, []);
+      }
+    }
+});
 test('stock meshes only for a matching CAD key', () => {
   assert(stockMatch(DEFAULT));
   assert(stockMatch({ ...DEFAULT, section_count: 5, bed_z: 300 }));

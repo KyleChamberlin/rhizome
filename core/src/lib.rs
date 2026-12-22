@@ -90,6 +90,11 @@ fn label(id: &str) -> &str {
     }
 }
 
+const ROUNDING_MM: f64 = 1e-6;
+fn reachable(limit: f64) -> f64 {
+    ((limit + ROUNDING_MM) * 10.).ceil() / 10.
+}
+
 pub fn plan(c: Config) -> Plan {
     let mut errors = Vec::new();
     let mut warnings = Vec::new();
@@ -140,10 +145,10 @@ pub fn plan(c: Config) -> Plan {
     let vault_h = vault / 0.92;
     let res_inner = r - 3.5;
     let guide = if c.reinforcement { rod } else { bore };
-    let base_min = 18.65 + 4. + (base_inner - guide).max(0.) + 1.2 + 4.;
+    let soil_min = reachable(22. + 18.65 + 4. + (base_inner - guide).max(0.) + 1.2 + 4.);
     let top_collar = 9.0_f64.max(r - 2.8 - bore + 1.3);
-    let section_min = 22. + 20.65 + top_collar - 0.35;
-    let res_min = 24. + vault_h + 8.;
+    let section_min = reachable(22. + 20.65 + top_collar - 0.35);
+    let res_min = reachable(24. + vault_h + 8.);
     let capacity =
         ((PI * res_inner.powi(2) * (c.reservoir_height - 24.) - PI * vault.powi(2) * vault_h / 3.) / 1000.).max(0.);
     if a < r + 2. || a > c.pot_bottom_d / 2. - 1.5 || path_r < r + 5. {
@@ -152,23 +157,14 @@ pub fn plan(c: Config) -> Plan {
     if c.reinforcement && rod + 3.2 > bore {
         errors.push("Rod is too large for this connector; reduce shaft diameter or disable reinforcement.".into());
     }
-    if c.soil_height < 22. + base_min {
-        errors.push(format!(
-            "Soil depth must be at least {:.1} mm.",
-            ((22. + base_min) * 10.).round() / 10.
-        ));
+    if c.soil_height < soil_min {
+        errors.push(format!("Soil depth must be at least {soil_min:.1} mm."));
     }
     if c.section_length < section_min {
-        errors.push(format!(
-            "Section length must be at least {:.1} mm.",
-            (section_min * 10.).round() / 10.
-        ));
+        errors.push(format!("Section length must be at least {section_min:.1} mm."));
     }
     if c.reservoir_height < res_min {
-        errors.push(format!(
-            "Reservoir height must be at least {:.1} mm.",
-            (res_min * 10.).round() / 10.
-        ));
+        errors.push(format!("Reservoir height must be at least {res_min:.1} mm."));
     }
     if 6. < 1.1 + 3.6 + 2. * c.thread_axial_gap + 0.3 - 1e-9 {
         errors.push("Thread axial clearance overlaps adjacent grooves.".into());
@@ -222,7 +218,7 @@ pub fn plan(c: Config) -> Plan {
         thread_engagement: 18.,
         total_h: c.soil_height + c.section_count * c.section_length + c.reservoir_height + 2.4,
         capacity_ml: capacity,
-        min_soil_h: 22. + base_min,
+        min_soil_h: soil_min,
         min_section_h: section_min,
         min_reservoir_h: res_min,
     };

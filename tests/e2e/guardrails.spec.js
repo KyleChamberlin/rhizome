@@ -18,6 +18,14 @@ test.describe('Being kept away from a kit that will not work', () => {
     });
   }
 
+  test('entering the smallest size the app names settles the problem', async ({ designer }) => {
+    await designer.measure({ 'Pole diameter': 67, 'Reservoir height': 50 });
+    await expect(designer.checks).toContainText('Reservoir height must be at least');
+    const [, smallest] = (await designer.checks.textContent()).match(/Reservoir height must be at least ([\d.]+) mm/);
+    await designer.measure({ 'Reservoir height': smallest });
+    await expect(designer.checks).toContainText('Basic dimensional checks passed');
+  });
+
   test('changing the design withdraws files made for the old one', async ({ designer }) => {
     await designer.generate();
     await designer.measure({ 'Floor diameter': 170 });
