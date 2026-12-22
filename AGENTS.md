@@ -1,33 +1,49 @@
-# AGENTS.md — RHIZOME continuation contract
+# RHIZOME Designer
 
-## Mission and current state
+A static web app that turns the measurements of a plant pot into print-ready files for a modular moss pole. The primary
+user can use a tape measure and has never 3D printed ([ADR 3](docs/adr/0003-serve-growers-who-have-never-3d-printed.md)).
 
-Continue an original, open-source, pot-independent, modular moss pole for Monstera cuttings. Build a reliable static browser configurator that exports the user's actual customized, support-free-print-oriented parts. User values organic root-entry geometry, structural anchor reliability, modularity, and simple reproducibility. This is an implementation handoff, not a greenfield brainstorm.
+## Working here
 
-Read, in order:
+- Tools come from mise. Run `mise install`, then `mise run setup`. `mise tasks` lists the tasks and
+  `mise run <task> --help` their arguments. Do not install tools globally or add npm scripts.
+- Work in RED, GREEN, refactor. Start from a scenario in `tests/e2e`, phrased as what the grower does and sees. Commit
+  at every GREEN and again after a refactor.
+- NEVER use conventional commits. Read `.agents/skills/commit-messages/SKILL.md` before the first commit.
+- Tasks are scripts in `mise-tasks/`. Declare metadata with `#MISE` and arguments with `#USAGE`; do not parse `$1`.
 
-1. `docs/DESIGN_HISTORY.md` — original user brief, design rationale, decisions, iteration/inflection points, and unresolved physical questions.
-2. `docs/HANDOFF.md` — architecture, known issues, build and release gates, prioritized backlog, acceptance criteria.
-3. `cad/README.md`, `cad/rhizome.scad`, `cad/docs/*validation.txt` — actual CAD, dimensions and existing digital evidence.
-4. `docs/VALIDATION.md` — what passed versus what was blocked/unrun.
+| When                         | Run                                       |
+| ---------------------------- | ----------------------------------------- |
+| Planner or adapter changed   | `mise run test:unit`                      |
+| Rust changed                 | `mise run test:core`                      |
+| One scenario                 | `mise run test:e2e --grep "saved design"` |
+| Geometry or export changed   | `mise run test:cad`                       |
+| Something in `cad/` changed  | `mise run assets sync`                    |
+| Before handing work over     | `mise run check`                          |
 
-## Non-negotiable invariants
+## Rules that protect the person printing
 
-- No backend, user accounts, API keys, server-side CAD, or required cloud compute. All customer geometry must be computed on their device. Build-time dependency downloads are fine; production assets should be same-origin.
-- Preserve `cad/rhizome.scad` as the single authoritative solid-geometry source until a deliberate, tested migration. Keep the OpenSCAD desktop workflow available.
-- The stock default is a real, validated STL family, **not** a substitute for a changed geometry configuration. Never present old meshes as the result of an edited design.
-- All mating parts in one stack share pole diameter and connector settings. Do not scale STL meshes to synthesize dimensions. Installed height uses shoulders, not raw STL bounding-box heights.
-- Keep off-center anchor and strong collar load path; bury a closed base to the soil line; protect the optional measured, plain continuous reinforcement shaft path; root sections must retain organic open apertures and the detachable top watering cap.
-- Do not silently weaken a connector, truncate a part to fit a printer, or treat a minimum fit dimension as a safe maximum load. Preserve support-free intent and distinguish native manifold validation from physical testing.
-- No copying proprietary reference meshes. Retain original hardware license/notice and handle GPL engine distribution explicitly.
-- Don't claim a test was passed merely because a test file exists. Report exact commands, results, and remaining limitations.
+- `cad/rhizome.scad` is the only definition of the geometry. Never edit or scale an STL.
+- Never hand out stock files for a changed design, or a partial kit after a failure.
+- No backend, accounts, keys, telemetry or requests to other hosts.
+- Do not weaken a connector, shorten a part to fit a printer, or relax a check to make a design pass. Explain the problem
+  to the user instead.
+- Heights are counted shoulder to shoulder; a printed part is 18 mm taller than the height it adds.
+- Changing thread shape, pitch, turns or gap rules breaks compatibility with parts already printed. It needs a new CAD
+  version, new stock files (`mise run cad:export`), new fixtures and an ADR.
+- The dimension rules exist in `core/src/lib.rs`, `site/model.js` and the CAD file. Change all three together, with
+  `tests/planner-fixtures.json`.
+- Nothing has been printed yet. Do not write that a pole is strong, watertight or prints without supports.
+- Keep the hardware licence and notice with the CAD files, and never copy another vendor's model.
 
-## First action in a capable harness
+## Decisions and background
 
-Use a toolchain/network-enabled environment. Install pinned dependencies, compile Rust, run both test suites, bundle, and exercise actual custom STL export in a browser. Test `localhost` and static subpath hosting, including the default kit, a 50 mm no-rod kit, an 80 mm closed-back kit, and the non-default native regression design. Compare the generated meshes against the independent OpenSCAD oracle (topology, dimensions, volumes; not byte identity). Fix integration, commit lockfiles, and capture screenshots plus browser test evidence. Do not switch CAD engines or redesign connectors merely to bypass an integration failure. See P0 in the handoff for the exact exit gates.
+Decisions live in `docs/adr`. Read the relevant ones before changing direction. When you make a new one, add a record of at
+most 75 lines with `mise exec -- adr new <title>` and say whether the user asked for it.
 
-## Development workflow
+Read these when the task needs them, not up front:
 
-Start with `npm test` and `cargo test --manifest-path core/Cargo.toml`. Run `npm run test:native` for geometry-affecting changes. For CAD updates, regenerate stock STLs, stock ZIP and all mirrored assets; update CAD version, fixtures, and docs together. Any change to diameter, thread shape, pitch, turns, or gap rules must receive connector-family regression tests and a compatibility note. Never edit an STL by hand as the source of truth. For all material decisions, append an ADR or dated note to the design history, including whether a choice is user-directed, proposed, or empirically tested.
-
-Prefer maintained libraries to custom CSG, meshing, ZIP, rendering and geometry algorithms. The current implementation is intentionally a small Rust domain core plus vanilla JS UI, Three.js and OpenSCAD WASM; adding Leptos or replacing the engine requires a justified tradeoff rather than a stylistic rewrite.
+- `docs/HANDOFF.md`: architecture, data contracts, known gaps and backlog.
+- `docs/DESIGN_HISTORY.md`: the original brief, hardware rationale and physical test plan.
+- `docs/VALIDATION.md`: what has been checked, and what has not.
+- `cad/README.md`: CAD parameters and printing notes.
