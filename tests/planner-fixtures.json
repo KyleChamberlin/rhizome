@@ -52,7 +52,7 @@
         "total_h": 587.4,
         "capacity_ml": 192.94554994187354,
         "min_soil_h": 65.3,
-        "min_section_h": 51.4,
+        "min_section_h": 39.4,
         "min_reservoir_h": 60.8
       },
       "parts": [
@@ -160,7 +160,7 @@
         "total_h": 352.4,
         "capacity_ml": 88.09944104703168,
         "min_soil_h": 55.8,
-        "min_section_h": 51.4,
+        "min_section_h": 39.4,
         "min_reservoir_h": 52.6
       },
       "parts": [
@@ -265,7 +265,7 @@
         "total_h": 482.4,
         "capacity_ml": 399.10998541039476,
         "min_soil_h": 72.8,
-        "min_section_h": 51.4,
+        "min_section_h": 39.4,
         "min_reservoir_h": 69
       },
       "parts": [
@@ -373,7 +373,7 @@
         "total_h": 587.4,
         "capacity_ml": 192.94554994187354,
         "min_soil_h": 65.3,
-        "min_section_h": 51.4,
+        "min_section_h": 39.4,
         "min_reservoir_h": 60.8
       },
       "parts": [
@@ -481,7 +481,7 @@
         "total_h": 587.4,
         "capacity_ml": 109.88245910885989,
         "min_soil_h": 57.8,
-        "min_section_h": 51.4,
+        "min_section_h": 39.4,
         "min_reservoir_h": 52.6
       },
       "parts": [
@@ -589,7 +589,7 @@
         "total_h": 587.4,
         "capacity_ml": 192.94554994187354,
         "min_soil_h": 65.3,
-        "min_section_h": 51.4,
+        "min_section_h": 39.4,
         "min_reservoir_h": 60.8
       },
       "parts": [
@@ -697,7 +697,7 @@
         "total_h": 522.4,
         "capacity_ml": 192.94554994187354,
         "min_soil_h": 65.3,
-        "min_section_h": 51.4,
+        "min_section_h": 39.4,
         "min_reservoir_h": 60.8
       },
       "parts": [
@@ -805,7 +805,7 @@
         "total_h": 532.4,
         "capacity_ml": 47.631181750077644,
         "min_soil_h": 65.3,
-        "min_section_h": 51.4,
+        "min_section_h": 39.4,
         "min_reservoir_h": 60.8
       },
       "parts": [
@@ -913,7 +913,7 @@
         "total_h": 587.4,
         "capacity_ml": 192.94554994187354,
         "min_soil_h": 65.3,
-        "min_section_h": 51.4,
+        "min_section_h": 39.4,
         "min_reservoir_h": 60.8
       },
       "parts": [
@@ -1024,7 +1024,7 @@
         "total_h": 1127.4,
         "capacity_ml": 192.94554994187354,
         "min_soil_h": 65.3,
-        "min_section_h": 51.4,
+        "min_section_h": 39.4,
         "min_reservoir_h": 60.8
       },
       "parts": [
@@ -1132,7 +1132,7 @@
         "total_h": 587.4,
         "capacity_ml": 192.94554994187354,
         "min_soil_h": 65.3,
-        "min_section_h": 51.4,
+        "min_section_h": 39.4,
         "min_reservoir_h": 60.8
       },
       "parts": [
@@ -1240,7 +1240,7 @@
         "total_h": 677.4,
         "capacity_ml": 192.94554994187354,
         "min_soil_h": 65.3,
-        "min_section_h": 51.4,
+        "min_section_h": 39.4,
         "min_reservoir_h": 60.8
       },
       "parts": [
@@ -1290,6 +1290,112 @@
           "id": "test_female",
           "qty": 1,
           "size": [65, 65, 21],
+          "fits": true
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "pot_bottom_d": 50,
+      "pot_path_min_d": 0,
+      "anchor_d_override": 0,
+      "soil_height": 56,
+      "pole_d": 30,
+      "section_length": 40,
+      "section_count": 1,
+      "reservoir_height": 45,
+      "reinforcement": false,
+      "rod_d": 25.4,
+      "closed_back_deg": 0,
+      "organic_seed": 17,
+      "thread_radial_gap": 0.35,
+      "thread_axial_gap": 0.25,
+      "bark_relief": 1.15,
+      "bed_x": 220,
+      "bed_y": 220,
+      "bed_z": 250
+    },
+    "expected": {
+      "config": {
+        "pot_bottom_d": 50,
+        "pot_path_min_d": 0,
+        "anchor_d_override": 0,
+        "soil_height": 56,
+        "pole_d": 30,
+        "section_length": 40,
+        "section_count": 1,
+        "reservoir_height": 45,
+        "reinforcement": false,
+        "rod_d": 25.4,
+        "closed_back_deg": 0,
+        "organic_seed": 17,
+        "thread_radial_gap": 0.35,
+        "thread_axial_gap": 0.25,
+        "bark_relief": 1.15,
+        "bed_x": 220,
+        "bed_y": 220,
+        "bed_z": 250
+      },
+      "errors": [],
+      "warnings": [
+        "Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion.",
+        "Poles under 48 mm are for test prints, not for holding a plant. Print the fit coupons again at the real diameter.",
+        "The openings in a section this short are too small for roots. Use it for test prints."
+      ],
+      "dimensions": {
+        "anchor_d": 47,
+        "anchor_x": 5,
+        "base_h": 34,
+        "thread_engagement": 18,
+        "guide_seat_depth": 3.85,
+        "total_h": 143.4,
+        "capacity_ml": 7.9089511107580215,
+        "min_soil_h": 55.8,
+        "min_section_h": 39.4,
+        "min_reservoir_h": 41.8
+      },
+      "parts": [
+        {
+          "id": "anchor",
+          "qty": 1,
+          "size": [47, 47, 40],
+          "fits": true
+        },
+        {
+          "id": "base",
+          "qty": 1,
+          "size": [30, 30, 52],
+          "fits": true
+        },
+        {
+          "id": "section",
+          "qty": 1,
+          "size": [30, 30, 58],
+          "fits": true
+        },
+        {
+          "id": "reservoir",
+          "qty": 1,
+          "size": [30, 30, 45],
+          "fits": true
+        },
+        {
+          "id": "lid",
+          "qty": 1,
+          "size": [32.5, 30, 6.8],
+          "fits": true
+        },
+        {
+          "id": "test_male",
+          "qty": 1,
+          "size": [30, 30, 21],
+          "fits": true
+        },
+        {
+          "id": "test_female",
+          "qty": 1,
+          "size": [30, 30, 21],
           "fits": true
         }
       ]

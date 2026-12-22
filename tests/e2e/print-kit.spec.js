@@ -58,6 +58,18 @@ test.describe('Getting a print kit for a new pot', () => {
     expect((await designer.downloadPart('Water reservoir')).size[0]).toBeCloseTo(50, 1);
   });
 
+  test('a small test kit tries out the app and the fit, and says it is not for a plant', async ({ designer }) => {
+    await designer.choosePreset('test');
+    await expect(designer.checks).toContainText('Basic dimensional checks passed');
+    await expect(designer.checks).toContainText('Poles under 48 mm are for test prints, not for holding a plant.');
+    await expect(designer.checks).toContainText('The openings in a section this short are too small for roots.');
+    await designer.generate();
+    const [width, , height] = (await designer.downloadPart('Rooting section')).size;
+    expect(width).toBeCloseTo(30, 1);
+    expect(height).toBeCloseTo(58, 1);
+    expect((await designer.downloadPart('Male fit coupon')).size[0]).toBeCloseTo(30, 1);
+  });
+
   test('a large pole with a closed back can be generated', async ({ designer }) => {
     await designer.choosePreset('large');
     await designer.generate();

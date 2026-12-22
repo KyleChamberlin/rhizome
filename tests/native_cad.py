@@ -26,7 +26,7 @@ def load_solid(path):
 
 
 def check(part, tolerance, wasm_dir, native_dir):
-    out = native_dir / f"{part['id']}.stl"
+    out = native_dir / part["file"]
     command = ["openscad", "--export-format", "binstl", "-o", str(out), *part["args"], str(ROOT / "cad/rhizome.scad")]
     result = subprocess.run(command, check=False, capture_output=True, text=True, timeout=180)
     if result.returncode or "ERROR:" in result.stderr:
@@ -35,18 +35,18 @@ def check(part, tolerance, wasm_dir, native_dir):
     drift = wasm.volume / native.volume - 1
     assert np.allclose(native.extents, part["size"], rtol=0, atol=tolerance), (part, native.extents)
     assert np.allclose(wasm.bounds, native.bounds, rtol=0, atol=tolerance), (part, wasm.bounds, native.bounds)
-    assert abs(drift) < VOLUME_TOLERANCE, f"{part['id']}: WASM volume differs by {drift:.3%}"
+    assert abs(drift) < VOLUME_TOLERANCE, f"{part['file']}: WASM volume differs by {drift:.3%}"
     size = " x ".join(f"{x:.2f}" for x in native.extents)
-    return f"PASS {part['id']:12s} {size} mm, {native.volume / 1000:.2f} cm^3, WASM volume {drift:+.4%}"
+    return f"PASS {out.stem:20s} {size} mm, {native.volume / 1000:.2f} cm^3, WASM volume {drift:+.4%}"
 
 
 with tempfile.TemporaryDirectory(prefix="rhizome-cad-") as tmp:
     wasm_dir, native_dir = pathlib.Path(tmp, "wasm"), pathlib.Path(tmp, "native")
     wasm_dir.mkdir()
     native_dir.mkdir()
-    design = json.loads(
+    designs = json.loads(
         subprocess.check_output(["node", "tests/custom-design.mjs", str(wasm_dir)], cwd=ROOT, text=True)
     )
     with concurrent.futures.ThreadPoolExecutor() as pool:
-        for line in pool.map(lambda part: check(part, design["tolerance"], wasm_dir, native_dir), design["parts"]):
+        for line in pool.map(lambda part: check(part, designs["tolerance"], wasm_dir, native_dir), designs["parts"]):
             print(line, flush=True)

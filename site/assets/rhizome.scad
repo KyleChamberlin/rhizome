@@ -136,7 +136,7 @@ module mesh(p,f) { polyhedron(points=p,faces=[for(q=f) reverse_face(q)],convexit
 function quad(a,b,c,d)=[[a,b,c],[a,c,d]];
 module profile(points,fn=thread_facets) { rotate_extrude($fn=fn,convexity=10) polygon(points); }
 
-assert(pole_d>=48 && pole_d<=120,"pole_d supported range: 48..120 mm");
+assert(pole_d>=30 && pole_d<=120,"pole_d supported range: 30..120 mm; under 48 mm for test prints only");
 assert(thread_turns>=2 && floor(thread_turns)==thread_turns,"Use at least two full thread turns");
 assert(thread_depth>0 && thread_crest_width>0 && thread_pitch>=thread_crest_width+2*thread_depth+0.6,"Thread flanks invalid");
 assert(thread_wall_land-thread_radial_gap>=3.0,"Female thread wall too thin");
@@ -147,7 +147,7 @@ assert(!reinforcement || rod_r+3.2<=male_bore,"Rod too large; reduce rod_d or in
 assert(thread_facets>=48 && thread_z_step>0 && thread_z_step<=0.7,"Thread mesh resolution too coarse");
 assert(part!="anchor" && part!="assembly" || (A>=R+2 && A<=pot_bottom_d/2-anchor_fit_gap && path_R>=R+pole_wall_gap && anchor_plate_h>=4 && anchor_height>=anchor_plate_h+8 && anchor_bias>=0 && anchor_bias<=1),"Pot too narrow or anchor too thin/short");
 assert(part!="base" && part!="assembly" || (base_h>=base_min && base_wall>=3 && base_inner>=minor_r+thread_radial_gap),str("Soil too shallow / base wall too thick. Minimum soil height: ",anchor_height+base_min));
-assert(part!="section" && part!="assembly" || (body_h>=22 && section_wall>=2.2 && section_inner>=minor_r+thread_radial_gap && cell_web>=4 && cell_pitch>=15 && cell_height>=24 && nh>=4 && nv>=4 && nh%2==0 && nv%2==0 && bark_relief>=0 && bark_relief<=2 && closed_back_deg>=0 && closed_back_deg<=180),"Section too short, walls/cells invalid, or samples not even");
+assert(part!="section" && part!="assembly" || (body_h>=10 && section_wall>=2.2 && section_inner>=minor_r+thread_radial_gap && cell_web>=4 && cell_pitch>=15 && cell_height>=24 && nh>=4 && nv>=4 && nh%2==0 && nv%2==0 && bark_relief>=0 && bark_relief<=2 && closed_back_deg>=0 && closed_back_deg<=180),"Section too short, walls/cells invalid, or samples not even");
 assert(part!="reservoir" && part!="lid" && part!="assembly" || (reservoir_height>=res_min && reservoir_wall>=3 && res_inner>=vault_r+1.4 && reservoir_floor>=2.6 && drip_ports>=2 && drip_ports<=6 && drip_port_d>=1.5 && drip_port_d<=3.2),str("Reservoir dimensions invalid. Minimum reservoir height: ",res_min));
 assert(part!="rod_guide" || reinforcement,"Enable reinforcement before exporting a rod guide");
 assert(anchor_hole_d>=3 && anchor_hole_pitch>=anchor_hole_d+5,"Anchor hole spacing too small");

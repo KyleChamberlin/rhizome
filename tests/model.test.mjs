@@ -22,11 +22,21 @@ const get = async (path) => new Uint8Array(await readFile(new URL(path, root)));
 const fixtures = JSON.parse(await readFile(new URL('./planner-fixtures.json', import.meta.url), 'utf8'));
 for (const [i, f] of fixtures.entries())
   test(`planner fixture ${i + 1}`, () => assert.deepEqual(referencePlan(f.input), f.expected));
+test('only sizes too small for a plant are called test prints', () => {
+  const calledTest = (design) =>
+    referencePlan({ ...DEFAULT, reinforcement: false, ...design }).warnings.filter((w) =>
+      /test prints|for roots/.test(w),
+    ).length;
+  assert.equal(calledTest({ pole_d: 48, section_length: 51.4 }), 0);
+  assert.equal(calledTest({ pole_d: 47 }), 1);
+  assert.equal(calledTest({ section_length: 51 }), 1);
+  assert.equal(calledTest({ pole_d: 30, section_length: 40 }), 2);
+});
 test('the smallest sizes the plan names are accepted, and a tenth less is not', () => {
   const roomy = { ...DEFAULT, pot_bottom_d: 300, bed_x: 500, bed_y: 500, bed_z: 500 };
-  for (let pole_d = 48; pole_d <= 120; pole_d++)
-    for (const rod_d of [8, 10.5, 12.7, 20]) {
-      const design = { ...roomy, pole_d, rod_d };
+  for (let pole_d = 30; pole_d <= 120; pole_d++)
+    for (const rod_d of [0, 8, 10.5, 12.7, 20].filter((rod) => rod < pole_d - 27)) {
+      const design = { ...roomy, pole_d, ...(rod_d ? { rod_d } : { reinforcement: false }) };
       const { min_soil_h, min_section_h, min_reservoir_h } = referencePlan(design).dimensions;
       const smallest = { soil_height: min_soil_h, section_length: min_section_h, reservoir_height: min_reservoir_h };
       assert.deepEqual(referencePlan({ ...design, ...smallest }).errors, []);

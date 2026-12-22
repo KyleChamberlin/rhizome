@@ -100,12 +100,12 @@ pub fn plan(c: Config) -> Plan {
     let mut errors = Vec::new();
     let mut warnings = Vec::new();
     let bounds = [
-        ("pot_bottom_d", c.pot_bottom_d, 55., 400.),
+        ("pot_bottom_d", c.pot_bottom_d, 40., 400.),
         ("pot_path_min_d", c.pot_path_min_d, 0., 400.),
         ("anchor_d_override", c.anchor_d_override, 0., 400.),
         ("soil_height", c.soil_height, 40., 400.),
-        ("pole_d", c.pole_d, 48., 120.),
-        ("section_length", c.section_length, 40., 400.),
+        ("pole_d", c.pole_d, 30., 120.),
+        ("section_length", c.section_length, 30., 400.),
         ("section_count", c.section_count, 1., 12.),
         ("reservoir_height", c.reservoir_height, 40., 250.),
         ("rod_d", c.rod_d, 5., 50.),
@@ -148,7 +148,9 @@ pub fn plan(c: Config) -> Plan {
     let guide = if c.reinforcement { rod } else { bore };
     let soil_min = reachable(22. + 18.65 + 4. + (base_inner - guide).max(0.) + 1.2 + 4.);
     let top_collar = 9.0_f64.max(r - 2.8 - bore + 1.3);
-    let section_min = reachable(22. + 20.65 + top_collar - 0.35);
+    let collars = 20.65 + top_collar - 0.35;
+    let section_min = reachable(10. + collars);
+    let rooting_min = reachable(22. + collars);
     let res_min = reachable(24. + vault_h + 8.);
     let capacity =
         ((PI * res_inner.powi(2) * (c.reservoir_height - 24.) - PI * vault.powi(2) * vault_h / 3.) / 1000.).max(0.);
@@ -211,6 +213,12 @@ pub fn plan(c: Config) -> Plan {
     if c.section_count * c.section_length > 600. {
         warnings
             .push("Tall wet assemblies need a physical stability/load test; no safe maximum is established.".into());
+    }
+    if c.pole_d < 48. {
+        warnings.push("Poles under 48 mm are for test prints, not for holding a plant. Print the fit coupons again at the real diameter.".into());
+    }
+    if c.section_length < rooting_min {
+        warnings.push("The openings in a section this short are too small for roots. Use it for test prints.".into());
     }
     let dimensions = Dimensions {
         anchor_d: 2. * a,

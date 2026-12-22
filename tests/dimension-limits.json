@@ -6,8 +6,8 @@
       "reinforcement": false
     },
     "vary": "pole_d",
-    "accepted": 48,
-    "refused": 47.9
+    "accepted": 30,
+    "refused": 29.9
   },
   {
     "limit": "thickest pole",
@@ -113,8 +113,8 @@
     "part": "section",
     "design": {},
     "vary": "section_length",
-    "accepted": 51.4,
-    "refused": 51.2
+    "accepted": 39.4,
+    "refused": 39.2
   },
   {
     "limit": "shortest section of a thick pole",
@@ -126,8 +126,8 @@
       "bed_y": 500
     },
     "vary": "section_length",
-    "accepted": 51.4,
-    "refused": 51.2
+    "accepted": 39.4,
+    "refused": 39.2
   },
   {
     "limit": "deepest bark",
@@ -190,5 +190,37 @@
     "vary": "reservoir_height",
     "accepted": 90.7,
     "refused": 90.6
+  },
+  {
+    "limit": "shortest section of the thinnest pole",
+    "part": "section",
+    "design": {
+      "pole_d": 30,
+      "reinforcement": false
+    },
+    "vary": "section_length",
+    "accepted": 39.4,
+    "refused": 39.2
+  },
+  {
+    "limit": "lowest reservoir on the thinnest pole",
+    "part": "reservoir",
+    "design": {
+      "pole_d": 30,
+      "reinforcement": false
+    },
+    "vary": "reservoir_height",
+    "accepted": 41.8,
+    "refused": 41.7
+  },
+  {
+    "limit": "thickest rod in a thin pole",
+    "part": "lid",
+    "design": {
+      "pole_d": 36
+    },
+    "vary": "rod_d",
+    "accepted": 8.9,
+    "refused": 9.1
   }
 ]

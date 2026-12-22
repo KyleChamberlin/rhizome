@@ -14,7 +14,7 @@ removable wick-fed reservoir. No external CAD libraries are required.
 ## Quick start
 
 1. Install [OpenSCAD](https://openscad.org/downloads.html), version 2021.01 or newer. Open `rhizome.scad` and show the
-   Customizer (Window > Customizer if hidden). The adjacent `rhizome.json` contains three example presets.
+   Customizer (Window > Customizer if hidden). The adjacent `rhizome.json` contains four example presets.
 2. Measure the **inside diameter at the floor of the pot** and the vertical distance from the floor to the planned soil
    line. Set `pot_bottom_d` and `soil_height`. If the opening is narrower than the bottom, set `anchor_d_override` to a
    diameter that fits through the opening. If the pot pinches in above the floor, set `pot_path_min_d` to the minimum
@@ -33,6 +33,13 @@ removable wick-fed reservoir. No external CAD libraries are required.
 
 Pre-exported STL files in `stl/` are the **65 mm default family** only, not customized to your pot. Use the SCAD source
 to regenerate.
+
+### Small test prints
+
+Preset "Test 30 mm - small prints" is the smallest kit: a 30 mm pole with one 40 mm section and no rod. It uses the same
+thread and gaps as a full-size pole, so it shows whether your printer and gap settings give a working joint. It is not
+for holding a plant, and the openings of a section under about 52 mm are too small for roots. Shrinkage grows with
+diameter: print the fit coupons again at the real pole diameter before a full kit.
 
 ## Design architecture
 

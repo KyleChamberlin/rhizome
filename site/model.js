@@ -44,6 +44,16 @@ export const LABELS = Object.freeze({
   test_female: 'Female fit coupon',
 });
 export const PRESETS = Object.freeze({
+  test: {
+    ...DEFAULT,
+    pot_bottom_d: 50,
+    soil_height: 56,
+    pole_d: 30,
+    section_length: 40,
+    section_count: 1,
+    reservoir_height: 45,
+    reinforcement: false,
+  },
   standard: { ...DEFAULT },
   compact: {
     ...DEFAULT,
@@ -97,12 +107,12 @@ export function referencePlan(raw) {
     errors = [],
     warnings = [];
   const bounds = {
-    pot_bottom_d: [55, 400],
+    pot_bottom_d: [40, 400],
     pot_path_min_d: [0, 400],
     anchor_d_override: [0, 400],
     soil_height: [40, 400],
-    pole_d: [48, 120],
-    section_length: [40, 400],
+    pole_d: [30, 120],
+    section_length: [30, 400],
     section_count: [1, 12],
     reservoir_height: [40, 250],
     rod_d: [5, 50],
@@ -132,7 +142,9 @@ export function referencePlan(raw) {
     resInner = r - 3.5;
   const soilMin = reachable(22 + 18.65 + 4 + Math.max(0, baseInner - (c.reinforcement ? rod : bore)) + 1.2 + 4);
   const topCollar = Math.max(9, r - 2.8 - bore + 1.3),
-    sectionMin = reachable(22 + 20.65 + topCollar - 0.35);
+    collars = 20.65 + topCollar - 0.35,
+    sectionMin = reachable(10 + collars),
+    rootingMin = reachable(22 + collars);
   const resMin = reachable(24 + vaultH + 8);
   const capacity = Math.max(
     0,
@@ -169,6 +181,12 @@ export function referencePlan(raw) {
     warnings.push('Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion.');
   if (c.section_count * c.section_length > 600)
     warnings.push('Tall wet assemblies need a physical stability/load test; no safe maximum is established.');
+  if (c.pole_d < 48)
+    warnings.push(
+      'Poles under 48 mm are for test prints, not for holding a plant. Print the fit coupons again at the real diameter.',
+    );
+  if (c.section_length < rootingMin)
+    warnings.push('The openings in a section this short are too small for roots. Use it for test prints.');
   return {
     config: c,
     errors,

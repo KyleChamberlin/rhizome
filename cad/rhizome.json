@@ -9,6 +9,9 @@
     },
     "Large 80 mm - moisture back": {
       "part": "section", "pot_bottom_d": "220", "soil_height": "150", "pole_d": "80", "section_length": "100", "reservoir_height": "130", "reinforcement": "true", "rod_d": "25.4", "closed_back_deg": "135"
+    },
+    "Test 30 mm - small prints": {
+      "part": "section", "pot_bottom_d": "50", "soil_height": "56", "pole_d": "30", "section_length": "40", "reservoir_height": "45", "reinforcement": "false", "closed_back_deg": "0"
     }
   }
 }
