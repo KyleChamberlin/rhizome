@@ -2,7 +2,6 @@
 #MISE description="Move every tool and dependency to its newest release; review, then run check"
 set -euo pipefail
 
-# Stop at this directory, so that configuration in parent directories is left alone.
 MISE_CEILING_PATHS="$(dirname "$PWD")" mise upgrade --bump --no-global
 pnpm update --latest
 cargo update --manifest-path core/Cargo.toml

@@ -62,7 +62,6 @@ export class Viewer {
     this.geometries = new Map();
     this.materials = new Map();
   }
-  // Drawing every frame would keep the processor busy while nothing moves.
   invalidate() {
     this.stale = true;
   }

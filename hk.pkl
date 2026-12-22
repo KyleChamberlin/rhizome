@@ -4,7 +4,6 @@ import "hk:/Builtins.pkl"
 min_hk_version = "2.18.0"
 fail_fast = false
 
-// CAD sources, stock meshes and their mirror are released artefacts, not formatted text.
 local released = List("cad/*.*", "cad/docs/**", "cad/stl/**", "site/assets/**")
 
 steps {
@@ -93,6 +92,5 @@ hooks {
     }
   }
   ["pre-push"] { steps = acceptance }
-  // Not a git hook. pre-push only looks at pushed files, even with --all; `mise run check` needs every file.
   ["acceptance"] { steps = acceptance }
 }

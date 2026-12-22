@@ -2,12 +2,6 @@
 # requires-python = ">=3.15"
 # dependencies = ["networkx", "numpy", "scipy", "trimesh"]
 # ///
-"""Check the browser's WASM CAD engine against native OpenSCAD on a non-stock design.
-
-Native OpenSCAD 2021.01 (CGAL) is an independent oracle for the Manifold-based WASM
-engine. The two triangulate differently, so compare topology, extents and volume,
-never bytes. Passing says nothing about printability or strength.
-"""
 
 import concurrent.futures
 import json

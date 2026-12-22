@@ -8,7 +8,7 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-wasm-bindgen = "=0.2.130"                        # keep equal to the CLI version in mise.toml
+wasm-bindgen = "=0.2.130"
 [profile.release]
 lto = true
 opt-level = "s"

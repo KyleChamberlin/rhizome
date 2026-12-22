@@ -16,9 +16,6 @@ export function checkBinaryStl(bytes) {
       }
   return { triangles: n, size: max.map((x, j) => x - min[j]) };
 }
-// Rounding to STL's 32-bit floats can collapse sliver triangles onto a line or point
-// (OpenSCAD's lid does this). They have no area, and the edges they leave behind cancel,
-// so dropping them keeps the surface closed; keeping them reads as non-manifold.
 export function dropCollapsedTriangles(bytes) {
   const words = (at) => bytes.subarray(at, at + 12).join();
   const count = new DataView(bytes.buffer, bytes.byteOffset).getUint32(80, true);

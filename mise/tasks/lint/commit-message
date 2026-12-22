@@ -6,7 +6,6 @@ set -euo pipefail
 message=$(sed -e '/^# -* >8 -*$/,$d' -e '/^#/d' "${usage_file?}")
 subject=${message%%$'\n'*}
 
-# Written by git, or squashed away before anyone reads them.
 case $subject in "Merge "* | "Revert "* | "fixup! "* | "squash! "* | "amend! "*) exit 0 ;; esac
 
 problems=()

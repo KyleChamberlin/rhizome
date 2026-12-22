@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MIT
-// The Rust domain core mirrors this reference implementation. The JS copy exists
-// only to make the unpacked demo useful and provide cross-language test fixtures.
 export const CAD_VERSION = '0.1.0';
 export const DEFAULT = Object.freeze({
   pot_bottom_d: 180,

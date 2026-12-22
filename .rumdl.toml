@@ -1,6 +1,3 @@
 [global]
-# Vendored hardware documents and their mirror are released artifacts.
 exclude = ["cad", "site/assets"]
-disable = [
-  "MD013", # line length: prose is not hard-wrapped
-]
+disable = ["MD013"]

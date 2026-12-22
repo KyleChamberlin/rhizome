@@ -60,7 +60,6 @@ class Designer {
 }
 
 export const test = base.extend({
-  // Every scenario also fails on an uncaught exception or a request to another host.
   designer: async ({ page, baseURL }, use) => {
     const problems = [];
     page.on('pageerror', (error) => problems.push(`uncaught: ${error}`));

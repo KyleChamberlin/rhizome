@@ -17,7 +17,6 @@ const config = {
 const plan = referencePlan(config);
 if (plan.errors.length) throw Error(plan.errors.join('; '));
 
-// Node cannot fetch file:// URLs, so hand the engine its binary directly.
 const wasm = readFileSync(new URL('openscad.wasm', import.meta.resolve('@lofcz/openscad-wasm')));
 const create = (options) =>
   createOpenSCAD({

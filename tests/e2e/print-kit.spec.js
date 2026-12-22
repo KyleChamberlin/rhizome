@@ -20,7 +20,7 @@ test.describe('Getting a print kit for a new pot', () => {
     expect(anchor.name).toBe('anchor.stl');
     expect(anchor.size[0]).toBeCloseTo(161, 1);
     const section = await designer.downloadPart('Rooting section');
-    expect(section.size[2]).toBeCloseTo(144, 1); // 126 mm installed plus 18 mm of thread
+    expect(section.size[2]).toBeCloseTo(144, 1);
     expect(section.bytes).not.toEqual(await stock('section'));
   });
 

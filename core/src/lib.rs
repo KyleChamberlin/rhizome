@@ -90,7 +90,6 @@ fn label(id: &str) -> &str {
     }
 }
 
-/// OpenSCAD assertions are the final authority for generated geometry.
 pub fn plan(c: Config) -> Plan {
     let mut errors = Vec::new();
     let mut warnings = Vec::new();

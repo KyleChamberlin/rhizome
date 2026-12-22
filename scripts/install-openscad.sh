@@ -1,6 +1,4 @@
 #!/bin/sh
-# mise postinstall for http:openscad. The upstream release is a disk image or an
-# AppImage, neither of which mise unpacks; expose the binary as bin/openscad.
 set -eu
 cd "$MISE_TOOL_INSTALL_PATH"
 mkdir -p bin

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { normalize, PARTS, scadArgs } from './model.js';
 import { checkBinaryStl, dropCollapsedTriangles } from './stl.js';
-// A fresh instance for each export avoids depending on reusable Emscripten globals.
 export async function renderPart(create, source, config, part, onLog = () => {}) {
   if (!PARTS.includes(part)) throw Error('Unknown part');
   const diagnostics = [];

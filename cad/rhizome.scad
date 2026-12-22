@@ -119,7 +119,7 @@ guide_seat_r = male_bore+0.9;
 guide_seat_h = guide_h+0.45;
 res_z0 = collar_bottom;
 vault_r = minor_r+thread_radial_gap;
-vault_slope = 0.92; // radial movement per mm rise; <=1 for closing roof.
+vault_slope = 0.92;
 vault_h = vault_r/vault_slope;
 res_floor_z = res_z0+reservoir_floor;
 res_apex_z = res_floor_z+vault_h;
@@ -132,7 +132,6 @@ function wrap(x,n)=((x%n)+n)%n;
 function angle_dist(a)=abs(wrap(a+180,360)-180);
 function v3(r,a,z)=[r*cos(a),r*sin(a),z];
 function reverse_face(f)=[for(i=[len(f)-1:-1:0]) f[i]];
-// Standard outward winding in helpers; reverse for OpenSCAD convention.
 module mesh(p,f) { polyhedron(points=p,faces=[for(q=f) reverse_face(q)],convexity=12); }
 function quad(a,b,c,d)=[[a,b,c],[a,c,d]];
 module profile(points,fn=thread_facets) { rotate_extrude($fn=fn,convexity=10) polygon(points); }
@@ -155,7 +154,6 @@ assert(anchor_hole_d>=3 && anchor_hole_pitch>=anchor_hole_d+5,"Anchor hole spaci
 assert(anchor_flare>=0 && anchor_fit_gap>=0 && pole_wall_gap>=0,"Invalid anchor clearance or flare");
 assert(cell_pitch>cell_web+4,"Cell pitch must leave room for a root opening");
 
-// Helical radial mesh: trapezoidal ridge with ~45 degree printable flanks.
 function thread_r(a,z,female=false)=
   let(d=abs(wrap(z-thread_pitch*a/360+thread_pitch/2,thread_pitch)-thread_pitch/2),
       w=thread_crest_width/2+(female?thread_axial_gap:0),
@@ -174,7 +172,6 @@ module thread_solid(zlo=-0.25,zhi=T,female=false) {
 module male_solid(z) { translate([0,0,z]) thread_solid(); }
 module female_cut() {
   thread_solid(-E,female_top,true);
-  // Entry chamfer is built into the same mesh to avoid coincident surfaces.
 }
 
 module anchor() {
@@ -190,18 +187,14 @@ module anchor() {
       }
       translate([anchor_x,0,0]) male_solid(anchor_height);
     }
-    // Soil/drainage holes. Preserve continuous ligament around flared boss.
     for(i=[-ceil(A/anchor_hole_pitch):ceil(A/anchor_hole_pitch)],j=[-ceil(A/anchor_hole_pitch):ceil(A/anchor_hole_pitch)])
       let(x=(i+0.5*wrap(j,2))*anchor_hole_pitch,y=j*anchor_hole_pitch*sqrt(3)/2)
       if(norm([x,y])<=A-anchor_hole_d/2-5 && norm([x-anchor_x,y])>=R+anchor_flare+anchor_hole_d/2+3)
         translate([x,y,-E]) cylinder(h=anchor_plate_h+2*E,d=anchor_hole_d,$fn=24);
     translate([anchor_x,0,0]) {
-      // Blind central rod seat; broad conical opening receives water from base.
       profile([[0,3],[sr,3],[sr,anchor_plate_h+0.5],[male_bore,anchor_height],[male_bore,anchor_height+T+E],[0,anchor_height+T+E]]);
-      // Off-axis drains preserve central rod bearing surface.
       for(a=[0,120,240]) {
         translate([drain_r*cos(a),drain_r*sin(a),-E]) cylinder(h=anchor_height+2,d=drain_d,$fn=18);
-        // Underside channels: short 3.5 mm bridges, open to pot perimeter.
         rotate([0,0,a]) hull() {
           translate([drain_r,0,-E]) cylinder(h=1.55,d=drain_d,$fn=16);
           translate([2*A+abs(anchor_x),0,-E]) cylinder(h=1.55,d=drain_d,$fn=16);
@@ -211,7 +204,6 @@ module anchor() {
   }
 }
 
-// Enclosed soil-height tube. Male shoulder is exactly at soil datum.
 module base() {
   difference() {
     union() {
@@ -225,7 +217,6 @@ module base() {
   }
 }
 
-// One indexed manifold mesh: no per-hole CSG booleans. Tile seams share IDs.
 function t_body(z)=clamp((z-body_z0)/body_h);
 function twist(z)=let(t=t_body(z)) min(1,body_h/(R*5.4))*(3.2*sin(360*t)+1.7*sin(720*t));
 function theta(x,z)=(x-0.5)*360/cols+twist(z);
@@ -300,8 +291,6 @@ module rod_guide() {
   }
 }
 
-// Conical underside closes at <45 degrees; matching cone inside chamber sends
-// water toward annular trough. No large internal bridge.
 function res_outer_r(z)=let(t=clamp((z-res_z0)/(reservoir_height-res_z0))) R-1.1*pow(sin(180*t),2)*(0.72+0.28*sin(360*t));
 module port(a) {
   r_in=vault_r+0.65; r_out=male_bore-1.0;
@@ -325,7 +314,6 @@ module lid() {
   lip_r=res_inner-lid_fit_gap;
   difference() {
     union() {
-      // Print top face down; invert to install. Short tapered skirt.
       profile([[0,0],[R-0.5,0],[R,0.5],[R,2.4],[lip_r,2.4],[lip_r,6.1],[lip_r-0.7,6.8],[lip_r-2.2,6.8],[lip_r-2.2,2.4],[0,2.4]]);
       translate([R-2,0,0]) hull() { cylinder(h=2.4,r=2,$fn=24); translate([2.5,0,0]) cylinder(h=2.4,r=2,$fn=24); }
     }

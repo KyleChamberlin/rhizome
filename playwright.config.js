@@ -14,13 +14,11 @@ export default defineConfig({
   use: { ...devices['Desktop Chrome'], trace: 'retain-on-failure' },
   projects: [
     {
-      // The production build, served from a subpath as a static host would.
       name: 'app',
       testIgnore: 'source-preview.spec.js',
       use: { baseURL: 'http://127.0.0.1:4317/rhizome/' },
     },
     {
-      // site/ served as plain files, with no build step.
       name: 'source-preview',
       testMatch: 'source-preview.spec.js',
       use: { baseURL: 'http://127.0.0.1:4318/' },

@@ -39,7 +39,6 @@ test.describe('Seeing the pole before printing it', () => {
       await action();
       return (await draws()) - before;
     };
-    // After a drag the view glides for a few seconds, longer on a busy machine.
     const comesToRest = () =>
       expect.poll(() => drawnWhile(() => page.waitForTimeout(300)), { timeout: 20_000 }).toBe(0);
     const redrawsAfter = async (action) => {
@@ -63,7 +62,6 @@ test.describe('Seeing the pole before printing it', () => {
         const lost = new Promise((resolve) => element.addEventListener('webglcontextlost', resolve, { once: true }));
         context.loseContext();
         await lost;
-        // The browser refuses to restore a context until the event has been fully handled.
         setTimeout(() => context.restoreContext());
       }),
     );

@@ -6,6 +6,5 @@
 set -euo pipefail
 
 cargo build --locked --release --target wasm32-unknown-unknown
-# mise's rust puts ~/.cargo/bin first on PATH, where a global wasm-bindgen would win.
 "$(mise which wasm-bindgen)" --target web --out-dir ../site/vendor/rust \
   target/wasm32-unknown-unknown/release/rhizome_core.wasm
