@@ -12,6 +12,8 @@ steps {
   ["biome"] = (Builtins.biome) {
     glob = List("*.js", "*.mjs", "*.json", "*.css", "*.html")
     exclude = released
+    check = "biome check --error-on-warnings --no-errors-on-unmatched {{files}}"
+    fix = "biome check --write --error-on-warnings --no-errors-on-unmatched {{files}}"
   }
   ["ruff"] = Builtins.ruff
   ["ruff-format"] = Builtins.ruff_format
