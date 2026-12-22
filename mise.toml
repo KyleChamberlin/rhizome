@@ -16,6 +16,7 @@ uv = "0.14.0"
 
 # Quality
 adr-tools = "3.0.0"
+ast-grep = "0.51.4"
 biome = "2.6.12"
 hk = "2.18.0"
 pkl = "0.33.2"
