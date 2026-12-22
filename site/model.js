@@ -178,6 +178,7 @@ export function referencePlan(raw) {
       anchor_x: offset,
       base_h: c.soil_height - 22,
       thread_engagement: 18,
+      guide_seat_depth: 3.85,
       total_h: c.soil_height + c.section_count * c.section_length + c.reservoir_height + 2.4,
       capacity_ml: capacity,
       min_soil_h: soilMin,

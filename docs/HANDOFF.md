@@ -31,6 +31,7 @@ Complete kit, or nothing
 | `site/app.js`                                        | Page state and events                                                     |
 | `site/cad-adapter.js`, `cad-job.js`, `cad-worker.js` | Engine boundary, one part render, the job running in a worker             |
 | `site/stl.js`                                        | Binary STL checks and clean-up                                            |
+| `site/placement.js`                                  | Where each part stands in the 3D view                                     |
 | `site/kit.js`                                        | Contents of a kit; also used to build the stock ZIP                       |
 | `mise/tasks/assets.js`                               | Keeps `site/assets` equal to `cad/`                                       |
 
@@ -45,11 +46,11 @@ user-supplied text must never become raw SCAD syntax. Unknown keys are not passe
 format. No silent migration of incompatible versioned designs.
 
 `Plan` contains normalized config, human-readable errors and warnings, dimensions (`anchor_d`, `anchor_x`, `base_h`,
-`thread_engagement`, `total_h`, `capacity_ml`, minimum dimensions), and `parts` of `{id,qty,size:[x,y,z],fits}`. Rust
-and JS must match within numeric tolerance, including validation at boundaries. SCAD asserts are still authoritative and
-may reject unanticipated combinations. `cadKey` serializes ordered normalized CAD params; it is conservative and may
-cause harmless unnecessary re-renders. Future persistent caches must also include CAD version/source hash and engine
-version.
+`thread_engagement`, `guide_seat_depth`, `total_h`, `capacity_ml`, minimum dimensions), and `parts` of
+`{id,qty,size:[x,y,z],fits}`. Rust and JS must match within numeric tolerance, including validation at boundaries. SCAD
+asserts are still authoritative and may reject unanticipated combinations. `cadKey` serializes ordered normalized CAD
+params; it is conservative and may cause harmless unnecessary re-renders. Future persistent caches must also include CAD
+version/source hash and engine version.
 
 `Worker` receives `{id,config,parts,source}`. Messages are `progress`, `part` (binary `Uint8Array` and bounds metadata),
 `done` or `error`, with matching job ID. Commit the mesh map only when all requested parts are present and validated
