@@ -70,7 +70,7 @@ viewer-only and must not be exported as a merged print.
 | Hardware    | Closed backs may not line up; reservoir flow and leakage are unknown; the rod needs a load test            |
 | Runtime     | A fresh engine per part is safe but slow; the ZIP is built on the main thread                              |
 | Security    | No content security policy for the hosted site                                                             |
-| Publication | The name RHIZOME is not cleared; the publishing workflow runs no tests                                     |
+| Publication | The name RHIZOME is not cleared                                                                            |
 
 ## Backlog
 

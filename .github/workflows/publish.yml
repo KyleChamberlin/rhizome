@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 env:
@@ -17,23 +17,33 @@ env:
   MISE_TASK_RUN_AUTO_INSTALL: "false"
 
 jobs:
-  build:
+  test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - uses: jdx/mise-action@v5.6.2
         with:
-          install_args: node pnpm rust github:wasm-bindgen/wasm-bindgen
+          install_args: >-
+            node pnpm rust github:wasm-bindgen/wasm-bindgen
+            python uv ast-grep pipx:sca2d http:openscad
       - run: pnpm install --frozen-lockfile
-      - run: mise run build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: mise run --jobs 1 test
+      - if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: playwright-report
+          path: playwright-report
+          if-no-files-found: ignore
       - uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: dist
   deploy:
-    needs: build
+    if: github.ref == 'refs/heads/main'
+    needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

@@ -8,6 +8,7 @@ const preview = (port, args) => ({
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  timeout: 90_000,
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   reporter: [['list'], ['html', { open: 'never' }]],

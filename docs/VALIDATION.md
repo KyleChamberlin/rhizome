@@ -1,6 +1,7 @@
 # What has been checked
 
-Rerun everything with `mise run check`. Last run on 2026-12-22, on macOS with Apple silicon.
+Rerun everything with `mise run check`. Last run on 2026-12-22, on macOS with Apple silicon. The tests also run on Linux
+before every release.
 
 | Check                              | Command                            | Covers                                                                                                            |
 | ---------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------- |

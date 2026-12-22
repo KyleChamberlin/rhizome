@@ -36,7 +36,8 @@ mise run update             # move every tool and dependency to its newest relea
 ```
 
 `mise run setup` installs the git hooks. Commits are linted and unit tested; pushes also run the browser specs and
-compare the generated meshes with native OpenSCAD. Every push to `main` is then published to GitHub Pages.
+compare the generated meshes with native OpenSCAD. On `main`, GitHub runs every test again and publishes the site only
+if all pass.
 
 | Path          | Contents                                                                              |
 | ------------- | ------------------------------------------------------------------------------------- |
