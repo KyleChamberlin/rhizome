@@ -44,6 +44,10 @@ steps {
   }
   ["private-keys"] = Builtins.detect_private_key
   ["merge-conflicts"] = Builtins.check_merge_conflict
+  ["comments"] {
+    check = "mise run lint:comments"
+    fix = "mise run lint:comments --tighten && git add comment-baseline.json"
+  }
   ["adrs"] {
     glob = "docs/adr/*.md"
     check = "mise run lint:adrs"
@@ -62,7 +66,7 @@ steps {
     check = "mise run test:core"
   }
   ["test-unit"] {
-    glob = List("site/**", "cad/**", "tests/*.mjs", "tests/*.json", "mise/tasks/**", "package.json", "pnpm-lock.yaml")
+    glob = List("site/**", "cad/**", "tests/*.mjs", "tests/*.json", "mise.toml", "mise/tasks/**", "package.json", "pnpm-lock.yaml")
     allow_binary = true
     check = "mise run test:unit"
   }

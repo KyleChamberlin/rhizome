@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Run every hk check on every file"
+set -euo pipefail
+
+hk check --all

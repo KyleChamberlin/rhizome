@@ -30,6 +30,7 @@ it, review the licence obligations of the bundled OpenSCAD engine, which is GPL-
 mise tasks                  # everything there is to run
 mise run test:unit --watch  # quick feedback on the planner and adapters
 mise run test:e2e --ui      # behaviour specs, interactively
+mise run lint               # every hk check on every file
 mise run check              # all that the git hooks enforce
 mise run update             # move every tool and dependency to its newest release
 ```

@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="Everything the git hooks enforce, on all files"
-#USAGE flag "-q --quick" help="Only the pre-commit checks: format, lint and fast tests"
+#MISE depends=["lint"]
 set -euo pipefail
 
-hk check --all
-if [ "${usage_quick:-false}" != true ]; then hk run acceptance --all; fi
+hk run acceptance --all
