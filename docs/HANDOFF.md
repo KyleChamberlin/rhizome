@@ -60,16 +60,16 @@ viewer-only and must not be exported as a merged print.
 
 ## Known gaps
 
-| Area        | Gap                                                                                                |
-| ----------- | -------------------------------------------------------------------------------------------------- |
-| Audience    | The page assumes printing knowledge ([ADR 3](adr/0003-serve-growers-who-have-never-3d-printed.md)) |
-| Pot         | Nothing asks for the pot mouth, so an anchor may not fit through it                                |
-| Physical    | Nothing has been printed or tested                                                                 |
-| Planner     | Rules exist in Rust, JavaScript and CAD ([ADR 9](adr/0009-plan-in-rust-with-a-javascript-twin.md)) |
-| Hardware    | Closed backs may not line up; reservoir flow and leakage are unknown; the rod needs a load test    |
-| Runtime     | A fresh engine per part is safe but slow; the ZIP is built on the main thread                      |
-| Security    | No content security policy for the hosted site                                                     |
-| Publication | The name RHIZOME is not cleared; the publishing workflow runs no tests                             |
+| Area        | Gap                                                                                                        |
+| ----------- | ---------------------------------------------------------------------------------------------------------- |
+| Audience    | The page assumes printing knowledge ([ADR 3](adr/0003-serve-growers-who-have-never-3d-printed.md))         |
+| Pot         | Nothing asks for the pot mouth, so an anchor may not fit through it                                        |
+| Physical    | Nothing has been printed or tested                                                                         |
+| Planner     | Rules exist three times, held together by tests ([ADR 9](adr/0009-plan-in-rust-with-a-javascript-twin.md)) |
+| Hardware    | Closed backs may not line up; reservoir flow and leakage are unknown; the rod needs a load test            |
+| Runtime     | A fresh engine per part is safe but slow; the ZIP is built on the main thread                              |
+| Security    | No content security policy for the hosted site                                                             |
+| Publication | The name RHIZOME is not cleared; the publishing workflow runs no tests                                     |
 
 ## Backlog
 

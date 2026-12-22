@@ -283,6 +283,25 @@ mod tests {
         assert!(plan(c).errors.iter().any(|s| s.contains("Rooting section")));
     }
     #[test]
+    fn shared_limits() {
+        let limits: serde_json::Value =
+            serde_json::from_str(include_str!("../../tests/dimension-limits.json")).unwrap();
+        for limit in limits.as_array().unwrap() {
+            let errors = |size: &str| {
+                let mut design = limit["design"].clone();
+                design[limit["vary"].as_str().unwrap()] = limit[size].clone();
+                plan(serde_json::from_value(design).unwrap()).errors
+            };
+            assert!(
+                errors("accepted").is_empty(),
+                "{}: {:?}",
+                limit["limit"],
+                errors("accepted")
+            );
+            assert!(!errors("refused").is_empty(), "{}", limit["limit"]);
+        }
+    }
+    #[test]
     fn shared_fixtures() {
         let fixtures: serde_json::Value =
             serde_json::from_str(include_str!("../../tests/planner-fixtures.json")).unwrap();

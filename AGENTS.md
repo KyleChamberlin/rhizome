@@ -40,7 +40,7 @@ user can use a tape measure and has never 3D printed
 - Changing thread shape, pitch, turns or gap rules breaks compatibility with parts already printed. It needs a new CAD
   version, new stock files (`mise run cad:export`), new fixtures and an ADR.
 - The dimension rules exist in `core/src/lib.rs`, `site/model.js` and the CAD file. Change all three together, with
-  `tests/planner-fixtures.json`.
+  `tests/planner-fixtures.json` and `tests/dimension-limits.json`.
 - Nothing has been printed yet. Do not write that a pole is strong, watertight or prints without supports.
 - Keep the hardware licence and notice with the CAD files, and never copy another vendor's model.
 

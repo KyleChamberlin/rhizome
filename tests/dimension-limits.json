@@ -1,0 +1,194 @@
+[
+  {
+    "limit": "thinnest pole",
+    "part": "lid",
+    "design": {
+      "reinforcement": false
+    },
+    "vary": "pole_d",
+    "accepted": 48,
+    "refused": 47.9
+  },
+  {
+    "limit": "thickest pole",
+    "part": "lid",
+    "design": {
+      "pot_bottom_d": 300,
+      "bed_x": 500,
+      "bed_y": 500
+    },
+    "vary": "pole_d",
+    "accepted": 120,
+    "refused": 120.1
+  },
+  {
+    "limit": "thickest rod",
+    "part": "lid",
+    "design": {},
+    "vary": "rod_d",
+    "accepted": 37.9,
+    "refused": 38.1
+  },
+  {
+    "limit": "smallest anchor",
+    "part": "anchor",
+    "design": {},
+    "vary": "anchor_d_override",
+    "accepted": 69,
+    "refused": 68.9
+  },
+  {
+    "limit": "largest anchor",
+    "part": "anchor",
+    "design": {},
+    "vary": "anchor_d_override",
+    "accepted": 177,
+    "refused": 177.1
+  },
+  {
+    "limit": "narrowest path",
+    "part": "anchor",
+    "design": {},
+    "vary": "pot_path_min_d",
+    "accepted": 75,
+    "refused": 74.9
+  },
+  {
+    "limit": "smallest radial thread gap",
+    "part": "lid",
+    "design": {},
+    "vary": "thread_radial_gap",
+    "accepted": 0.15,
+    "refused": 0.14
+  },
+  {
+    "limit": "smallest axial thread gap",
+    "part": "lid",
+    "design": {},
+    "vary": "thread_axial_gap",
+    "accepted": 0.1,
+    "refused": 0.09
+  },
+  {
+    "limit": "largest axial thread gap",
+    "part": "lid",
+    "design": {},
+    "vary": "thread_axial_gap",
+    "accepted": 0.5,
+    "refused": 0.51
+  },
+  {
+    "limit": "shallowest soil",
+    "part": "base",
+    "design": {},
+    "vary": "soil_height",
+    "accepted": 65.3,
+    "refused": 65.2
+  },
+  {
+    "limit": "shallowest soil without a rod",
+    "part": "base",
+    "design": {
+      "reinforcement": false
+    },
+    "vary": "soil_height",
+    "accepted": 55.8,
+    "refused": 55.7
+  },
+  {
+    "limit": "shallowest soil for a thick pole",
+    "part": "base",
+    "design": {
+      "pole_d": 120,
+      "pot_bottom_d": 300,
+      "bed_x": 500,
+      "bed_y": 500
+    },
+    "vary": "soil_height",
+    "accepted": 92.8,
+    "refused": 92.7
+  },
+  {
+    "limit": "shortest section",
+    "part": "section",
+    "design": {},
+    "vary": "section_length",
+    "accepted": 51.4,
+    "refused": 51.2
+  },
+  {
+    "limit": "shortest section of a thick pole",
+    "part": "section",
+    "design": {
+      "pole_d": 120,
+      "pot_bottom_d": 300,
+      "bed_x": 500,
+      "bed_y": 500
+    },
+    "vary": "section_length",
+    "accepted": 51.4,
+    "refused": 51.2
+  },
+  {
+    "limit": "deepest bark",
+    "part": "section",
+    "design": {
+      "section_length": 60
+    },
+    "vary": "bark_relief",
+    "accepted": 2,
+    "refused": 2.01
+  },
+  {
+    "limit": "smallest closed back",
+    "part": "section",
+    "design": {
+      "section_length": 60
+    },
+    "vary": "closed_back_deg",
+    "accepted": 0,
+    "refused": -1
+  },
+  {
+    "limit": "largest closed back",
+    "part": "section",
+    "design": {
+      "section_length": 60
+    },
+    "vary": "closed_back_deg",
+    "accepted": 180,
+    "refused": 181
+  },
+  {
+    "limit": "lowest reservoir",
+    "part": "reservoir",
+    "design": {},
+    "vary": "reservoir_height",
+    "accepted": 60.8,
+    "refused": 60.7
+  },
+  {
+    "limit": "lowest reservoir on a thin pole",
+    "part": "reservoir",
+    "design": {
+      "pole_d": 48,
+      "reinforcement": false
+    },
+    "vary": "reservoir_height",
+    "accepted": 51.6,
+    "refused": 51.5
+  },
+  {
+    "limit": "lowest reservoir on a thick pole",
+    "part": "reservoir",
+    "design": {
+      "pole_d": 120,
+      "pot_bottom_d": 300,
+      "bed_x": 500,
+      "bed_y": 500
+    },
+    "vary": "reservoir_height",
+    "accepted": 90.7,
+    "refused": 90.6
+  }
+]

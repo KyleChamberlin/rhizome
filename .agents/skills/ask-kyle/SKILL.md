@@ -27,7 +27,7 @@ Before you answer:
    in the words of someone who has never 3D printed: `mise run test:e2e --grep "<title>"`. A rule underneath gets a unit
    test, too or instead.
 4. **GREEN.** `write-without-comments` while coding. A dimension rule changes in Rust, JavaScript, the CAD file and
-   `tests/planner-fixtures.json` together. `mise run dev` shows the page.
+   `tests/planner-fixtures.json` and `tests/dimension-limits.json` together. `mise run dev` shows the page.
 5. **Commit** at every GREEN, and again after a refactor: `commit-messages`.
 6. **Hand over** after `mise run check`.
 

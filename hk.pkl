@@ -60,11 +60,11 @@ steps {
     check = "mise run assets check"
   }
   ["clippy"] {
-    glob = List("core/**", "tests/planner-fixtures.json")
+    glob = List("core/**", "tests/planner-fixtures.json", "tests/dimension-limits.json")
     check = "cargo clippy --manifest-path core/Cargo.toml --locked --all-targets -- -D warnings"
   }
   ["test-core"] {
-    glob = List("core/**", "tests/planner-fixtures.json")
+    glob = List("core/**", "tests/planner-fixtures.json", "tests/dimension-limits.json")
     check = "mise run test:core"
   }
   ["test-unit"] {

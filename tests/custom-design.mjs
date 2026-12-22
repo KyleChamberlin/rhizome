@@ -1,8 +1,8 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import createOpenSCAD from '@lofcz/openscad-wasm';
 import { renderPart } from '../site/cad-job.js';
 import { DEFAULT, referencePlan, scadArgs } from '../site/model.js';
+import { createEngine, source } from './cad-engine.mjs';
 
 const out = process.argv[2];
 const config = {
@@ -17,18 +17,8 @@ const config = {
 const plan = referencePlan(config);
 if (plan.errors.length) throw Error(plan.errors.join('; '));
 
-const wasm = readFileSync(new URL('openscad.wasm', import.meta.resolve('@lofcz/openscad-wasm')));
-const create = (options) =>
-  createOpenSCAD({
-    ...options,
-    instantiateWasm(imports, done) {
-      WebAssembly.instantiate(wasm, imports).then(({ instance }) => done(instance));
-      return {};
-    },
-  });
-const source = readFileSync(new URL('../cad/rhizome.scad', import.meta.url), 'utf8');
 for (const { id } of plan.parts) {
-  const { bytes } = await renderPart(create, source, config, id);
+  const { bytes } = await renderPart(createEngine, source, config, id);
   writeFileSync(join(out, `${id}.stl`), bytes);
 }
 console.log(JSON.stringify(plan.parts.map(({ id, size }) => ({ id, size, args: scadArgs(config, id) }))));
