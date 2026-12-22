@@ -1,8 +1,0 @@
-anchor_50.stl            PASS     9870 triangles  [137. 137.  40.] mm  129.39 cm^3  components=1 tiny=0
-anchor_80.stl            PASS    13958 triangles  [217. 217.  40.] mm  299.68 cm^3  components=1 tiny=0
-base_50.stl              PASS    12490 triangles  [50. 50. 86.] mm  53.41 cm^3  components=1 tiny=0
-base_80.stl              PASS    12488 triangles  [ 80.  80. 146.] mm  239.08 cm^3  components=1 tiny=0
-reservoir_50.stl         PASS    11952 triangles  [50. 50. 90.] mm  50.42 cm^3  components=1 tiny=0
-reservoir_80.stl         PASS    11946 triangles  [ 80.  80. 130.] mm  118.54 cm^3  components=1 tiny=0
-section_50.stl           PASS    14338 triangles  [ 50.  50. 103.] mm  44.58 cm^3  components=1 tiny=0
-section_80_closed.stl    PASS    18160 triangles  [ 80.  80. 118.] mm  90.66 cm^3  components=1 tiny=0

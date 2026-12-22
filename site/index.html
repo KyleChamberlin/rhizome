@@ -25,7 +25,7 @@
         ><span>RHIZOME <small>DESIGNER</small></span></a
       >
       <div class="topright">
-        <span id="runtime" class="statuschip">Starting…</span><span class="version">0.2 α · CAD 0.1.0</span>
+        <span id="runtime" class="statuschip">Starting…</span><span class="version">0.2 α · CAD 0.2.0</span>
       </div>
     </header>
     <main>
@@ -59,6 +59,7 @@
             ><span>Starting preset</span
             ><select id="preset">
               <option value="standard">Standard / Ø65 mm</option>
+              <option value="small">Small / Ø40 mm</option>
               <option value="compact">Compact / Ø50 mm</option>
               <option value="large">Large / Ø80 mm · closed back</option>
               <option value="test">Test print / Ø30 mm</option>
@@ -173,7 +174,7 @@
                   ><label class="field"
                     ><span>Radial gap <small>mm</small></span><input
                       type="number"
-                      name="thread_radial_gap"
+                      name="lock_radial_gap"
                       min=".15"
                       max=".8"
                       step=".05"
@@ -181,7 +182,7 @@
                   ><label class="field"
                     ><span>Axial gap <small>mm</small></span><input
                       type="number"
-                      name="thread_axial_gap"
+                      name="lock_axial_gap"
                       min=".1"
                       max=".65"
                       step=".05"
@@ -189,8 +190,7 @@
                   >
                 </div>
                 <p class="hint">
-                  All parts must share the same diameter and thread settings. Print fit coupons before committing to a
-                  full kit.
+                  All parts must share the same diameter and gaps. Print fit coupons before committing to a full kit.
                 </p>
               </details>
             </fieldset>
@@ -267,7 +267,10 @@
             </div>
             <div class="metrics">
               <div><small>ASSEMBLED HEIGHT</small><strong id="totalHeight">—</strong><span>floor to lid</span></div>
-              <div><small>GROSS RESERVOIR</small><strong id="capacity">—</strong><span>approximate volume</span></div>
+              <div>
+                <small>GROSS RESERVOIR</small><strong id="capacity">—</strong
+                ><span id="usable">approximate volume</span>
+              </div>
               <div>
                 <small>ANCHOR DIAMETER</small><strong id="anchorSize">—</strong><span id="offset">off-center boss</span>
               </div>
@@ -313,16 +316,16 @@
             </div>
           </div>
           <details class="panel reference">
-            <summary>Original CAD reference & prototype limitations</summary>
+            <summary>Standard CAD reference & prototype limitations</summary>
             <img
               src="./assets/components.png"
-              alt="Rendered geometry of the original RHIZOME components"
+              alt="Rendered geometry of the standard RHIZOME components"
               loading="lazy"
             >
             <p class="hint">
-              These are the original 65 mm CAD renders, not a live render of edited parameters. Digital mesh validation
-              is complete for the default native export; physical thread fit, wet-load strength, water flow and
-              support-free slicing remain untested.
+              These are renders of the standard 65 mm parts, not of your design. Digital mesh validation is complete for
+              the default native export; physical lock fit and strength, water flow and support-free printing remain
+              untested.
             </p>
           </details>
         </section>

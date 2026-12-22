@@ -26,8 +26,18 @@
     "part": "lid",
     "design": {},
     "vary": "rod_d",
-    "accepted": 37.9,
-    "refused": 38.1
+    "accepted": 35.8,
+    "refused": 36
+  },
+  {
+    "limit": "thickest rod in a small pole",
+    "part": "lid",
+    "design": {
+      "pole_d": 40
+    },
+    "vary": "rod_d",
+    "accepted": 10.8,
+    "refused": 11
   },
   {
     "limit": "smallest anchor",
@@ -54,36 +64,44 @@
     "refused": 74.9
   },
   {
-    "limit": "smallest radial thread gap",
+    "limit": "smallest radial gap",
     "part": "lid",
     "design": {},
-    "vary": "thread_radial_gap",
+    "vary": "lock_radial_gap",
     "accepted": 0.15,
     "refused": 0.14
   },
   {
-    "limit": "smallest axial thread gap",
+    "limit": "largest radial gap",
     "part": "lid",
     "design": {},
-    "vary": "thread_axial_gap",
+    "vary": "lock_radial_gap",
+    "accepted": 0.8,
+    "refused": 0.81
+  },
+  {
+    "limit": "smallest axial gap",
+    "part": "lid",
+    "design": {},
+    "vary": "lock_axial_gap",
     "accepted": 0.1,
     "refused": 0.09
   },
   {
-    "limit": "largest axial thread gap",
+    "limit": "largest axial gap",
     "part": "lid",
     "design": {},
-    "vary": "thread_axial_gap",
-    "accepted": 0.5,
-    "refused": 0.51
+    "vary": "lock_axial_gap",
+    "accepted": 0.65,
+    "refused": 0.66
   },
   {
     "limit": "shallowest soil",
     "part": "base",
     "design": {},
     "vary": "soil_height",
-    "accepted": 65.3,
-    "refused": 65.2
+    "accepted": 67.3,
+    "refused": 67.2
   },
   {
     "limit": "shallowest soil without a rod",
@@ -92,8 +110,8 @@
       "reinforcement": false
     },
     "vary": "soil_height",
-    "accepted": 55.8,
-    "refused": 55.7
+    "accepted": 54.3,
+    "refused": 54.2
   },
   {
     "limit": "shallowest soil for a thick pole",
@@ -105,8 +123,8 @@
       "bed_y": 500
     },
     "vary": "soil_height",
-    "accepted": 92.8,
-    "refused": 92.7
+    "accepted": 94.8,
+    "refused": 94.7
   },
   {
     "limit": "shortest section",
@@ -124,6 +142,17 @@
       "pot_bottom_d": 300,
       "bed_x": 500,
       "bed_y": 500
+    },
+    "vary": "section_length",
+    "accepted": 39.4,
+    "refused": 39.2
+  },
+  {
+    "limit": "shortest section of the thinnest pole",
+    "part": "section",
+    "design": {
+      "pole_d": 30,
+      "reinforcement": false
     },
     "vary": "section_length",
     "accepted": 39.4,
@@ -164,19 +193,19 @@
     "part": "reservoir",
     "design": {},
     "vary": "reservoir_height",
-    "accepted": 60.8,
-    "refused": 60.7
+    "accepted": 61.3,
+    "refused": 61.2
   },
   {
-    "limit": "lowest reservoir on a thin pole",
+    "limit": "lowest reservoir on the thinnest pole",
     "part": "reservoir",
     "design": {
-      "pole_d": 48,
+      "pole_d": 30,
       "reinforcement": false
     },
     "vary": "reservoir_height",
-    "accepted": 51.6,
-    "refused": 51.5
+    "accepted": 42.3,
+    "refused": 42.2
   },
   {
     "limit": "lowest reservoir on a thick pole",
@@ -188,39 +217,7 @@
       "bed_y": 500
     },
     "vary": "reservoir_height",
-    "accepted": 90.7,
-    "refused": 90.6
-  },
-  {
-    "limit": "shortest section of the thinnest pole",
-    "part": "section",
-    "design": {
-      "pole_d": 30,
-      "reinforcement": false
-    },
-    "vary": "section_length",
-    "accepted": 39.4,
-    "refused": 39.2
-  },
-  {
-    "limit": "lowest reservoir on the thinnest pole",
-    "part": "reservoir",
-    "design": {
-      "pole_d": 30,
-      "reinforcement": false
-    },
-    "vary": "reservoir_height",
-    "accepted": 41.8,
-    "refused": 41.7
-  },
-  {
-    "limit": "thickest rod in a thin pole",
-    "part": "lid",
-    "design": {
-      "pole_d": 36
-    },
-    "vary": "rod_d",
-    "accepted": 8.9,
-    "refused": 9.1
+    "accepted": 91.2,
+    "refused": 91.1
   }
 ]

@@ -18,8 +18,8 @@ pub struct Config {
     pub rod_d: f64,
     pub closed_back_deg: f64,
     pub organic_seed: f64,
-    pub thread_radial_gap: f64,
-    pub thread_axial_gap: f64,
+    pub lock_radial_gap: f64,
+    pub lock_axial_gap: f64,
     pub bark_relief: f64,
     pub bed_x: f64,
     pub bed_y: f64,
@@ -40,8 +40,8 @@ impl Default for Config {
             rod_d: 25.4,
             closed_back_deg: 0.,
             organic_seed: 17.,
-            thread_radial_gap: 0.35,
-            thread_axial_gap: 0.25,
+            lock_radial_gap: 0.35,
+            lock_axial_gap: 0.25,
             bark_relief: 1.15,
             bed_x: 220.,
             bed_y: 220.,
@@ -54,10 +54,11 @@ pub struct Dimensions {
     pub anchor_d: f64,
     pub anchor_x: f64,
     pub base_h: f64,
-    pub thread_engagement: f64,
+    pub connector_engagement: f64,
     pub guide_seat_depth: f64,
     pub total_h: f64,
     pub capacity_ml: f64,
+    pub usable_ml: f64,
     pub min_soil_h: f64,
     pub min_section_h: f64,
     pub min_reservoir_h: f64,
@@ -111,8 +112,8 @@ pub fn plan(c: Config) -> Plan {
         ("rod_d", c.rod_d, 5., 50.),
         ("closed_back_deg", c.closed_back_deg, 0., 180.),
         ("organic_seed", c.organic_seed, 0., 999999.),
-        ("thread_radial_gap", c.thread_radial_gap, 0.15, 0.8),
-        ("thread_axial_gap", c.thread_axial_gap, 0.1, 0.65),
+        ("lock_radial_gap", c.lock_radial_gap, 0.15, 0.8),
+        ("lock_axial_gap", c.lock_axial_gap, 0.1, 0.65),
         ("bark_relief", c.bark_relief, 0., 2.),
         ("bed_x", c.bed_x, 60., 500.),
         ("bed_y", c.bed_y, 60., 500.),
@@ -138,26 +139,39 @@ pub fn plan(c: Config) -> Plan {
         c.pot_bottom_d
     }) / 2.;
     let offset = (a - r - 2.).min(path_r - r - 5.).max(0.);
-    let minor = r - 6.4;
-    let bore = minor - 3.3;
+    let pilot = r - 5.2;
+    let bore = pilot - 3.;
+    let socket = pilot + c.lock_radial_gap;
     let rod = c.rod_d / 2. + 0.6;
     let base_inner = r - 3.8;
-    let vault = minor + c.thread_radial_gap;
-    let vault_h = vault / 0.92;
+    let section_inner = r - 2.8;
     let res_inner = r - 3.5;
-    let guide = if c.reinforcement { rod } else { bore };
-    let soil_min = reachable(22. + 18.65 + 4. + (base_inner - guide).max(0.) + 1.2 + 4.);
-    let top_collar = 9.0_f64.max(r - 2.8 - bore + 1.3);
+    let vault = socket + 0.1;
+    let slope = 0.92_f64;
+    let floor_rise = 3. * (1. + 1. / slope.powi(2)).sqrt();
+    let wick_out = bore - 2.4;
+    let wick_in = vault - 1.6;
+    let trough = 18.65 + (vault - wick_out) / slope + 0.7 * (wick_in - wick_out) - 0.6;
+    let cone = vault - (trough - 18.65 - floor_rise) * slope;
+    let (guide, guide_land, ledge) = if c.reinforcement {
+        (rod, 6., bore - 1.2)
+    } else {
+        (bore, 4., bore)
+    };
+    let soil_min = reachable(22. + 18.65 + 4. + (base_inner - guide).max(0.) + 1.2 + guide_land);
+    let top_collar = 9.0_f64.max(section_inner - ledge + 2.4);
     let collars = 20.65 + top_collar - 0.35;
     let section_min = reachable(10. + collars);
     let rooting_min = reachable(22. + collars);
-    let res_min = reachable(24. + vault_h + 8.);
-    let capacity =
-        ((PI * res_inner.powi(2) * (c.reservoir_height - 24.) - PI * vault.powi(2) * vault_h / 3.) / 1000.).max(0.);
+    let res_min = reachable(18.65 + vault / slope + floor_rise + 8.);
+    let chamber_area = PI * res_inner.powi(2);
+    let chamber = (chamber_area * (c.reservoir_height - trough) - PI * cone.powi(3) / slope / 3.) / 1000.;
+    let capacity = chamber.max(0.);
+    let usable = (chamber - chamber_area * 10. / 1000.).max(0.);
     if a < r + 2. || a > c.pot_bottom_d / 2. - 1.5 || path_r < r + 5. {
         errors.push("Anchor/pole does not fit the measured pot and buried path.".into());
     }
-    if c.reinforcement && rod + 3.2 > bore - ROUNDING_MM {
+    if c.reinforcement && rod + 5.75 > bore - ROUNDING_MM {
         errors.push("Rod is too large for this connector; reduce shaft diameter or disable reinforcement.".into());
     }
     if c.soil_height < soil_min {
@@ -168,12 +182,6 @@ pub fn plan(c: Config) -> Plan {
     }
     if c.reservoir_height < res_min {
         errors.push(format!("Reservoir height must be at least {res_min:.1} mm."));
-    }
-    if 6. < 1.1 + 3.6 + 2. * c.thread_axial_gap + 0.3 - 1e-9 {
-        errors.push("Thread axial clearance overlaps adjacent grooves.".into());
-    }
-    if 4.6 - c.thread_radial_gap < 3. || base_inner < vault || r - 2.8 < vault || res_inner < vault + 1.4 {
-        errors.push("Connector/collar wall clearance is too small.".into());
     }
     let part = |id: &'static str, qty: u32, x: f64, y: f64, z: f64| Part {
         id,
@@ -191,7 +199,7 @@ pub fn plan(c: Config) -> Plan {
         part("lid", 1, d + 2.5, d, 6.8),
     ];
     if c.reinforcement {
-        parts.push(part("rod_guide", n, 2. * (bore + 0.65), 2. * (bore + 0.65), 3.4));
+        parts.push(part("rod_guide", n, 2. * (bore - 0.25), 2. * (bore - 0.25), 3.4));
     }
     parts.push(part("test_male", 1, d, d, 21.));
     parts.push(part("test_female", 1, d, d, 21.));
@@ -214,8 +222,8 @@ pub fn plan(c: Config) -> Plan {
         warnings
             .push("Tall wet assemblies need a physical stability/load test; no safe maximum is established.".into());
     }
-    if c.pole_d < 48. {
-        warnings.push("Poles under 48 mm are for test prints, not for holding a plant. Print the fit coupons again at the real diameter.".into());
+    if c.pole_d < 40. {
+        warnings.push("Poles under 40 mm are for test prints, not for holding a plant. Print the fit coupons again at the real diameter.".into());
     }
     if c.section_length < rooting_min {
         warnings.push("The openings in a section this short are too small for roots. Use it for test prints.".into());
@@ -224,10 +232,11 @@ pub fn plan(c: Config) -> Plan {
         anchor_d: 2. * a,
         anchor_x: offset,
         base_h: c.soil_height - 22.,
-        thread_engagement: 18.,
-        guide_seat_depth: 3.85,
+        connector_engagement: 18.,
+        guide_seat_depth: 19.,
         total_h: c.soil_height + c.section_count * c.section_length + c.reservoir_height + 2.4,
         capacity_ml: capacity,
+        usable_ml: usable,
         min_soil_h: soil_min,
         min_section_h: section_min,
         min_reservoir_h: res_min,

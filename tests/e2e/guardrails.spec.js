@@ -4,9 +4,9 @@ test.describe('Being kept away from a kit that will not work', () => {
   test.beforeEach(({ designer }) => designer.open());
 
   for (const [mistake, measurements, advice] of [
-    ['soil too shallow for the base', { 'Soil depth': 50 }, 'Soil depth must be at least 65.3 mm.'],
+    ['soil too shallow for the base', { 'Soil depth': 50 }, 'Soil depth must be at least 67.3 mm.'],
     ['a rod too thick for the pole', { 'Pole diameter': 50 }, 'Rod is too large for this connector'],
-    ['a rod that leaves no room to spare', { 'Measured shaft diameter': 38 }, 'Rod is too large for this connector'],
+    ['a rod that leaves no room to spare', { 'Measured shaft diameter': 35.9 }, 'Rod is too large for this connector'],
     ['a section taller than the printer', { Z: 150 }, 'Rooting section exceeds the printer envelope.'],
     ['a pot too narrow for the pole', { 'Floor diameter': 60 }, 'does not fit the measured pot'],
     ['a missing measurement', { 'Floor diameter': '' }, 'must be a finite number'],

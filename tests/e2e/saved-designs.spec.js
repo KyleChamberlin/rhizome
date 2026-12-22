@@ -20,8 +20,13 @@ test.describe('Coming back to a design later', () => {
     ['is not JSON', 'not a design', 'JSON'],
     ['comes from another CAD version', { schema_version: 1, cad_version: '9.9.9', config: {} }, 'Unsupported design'],
     [
+      'was made for screw-together parts',
+      { schema_version: 1, cad_version: '0.1.0', config: {} },
+      'do not fit twist-lock parts',
+    ],
+    [
       'smuggles CAD code into a number',
-      { schema_version: 1, cad_version: '0.1.0', config: { pole_d: '65;cube(10)' } },
+      { schema_version: 1, cad_version: '0.2.0', config: { pole_d: '65;cube(10)' } },
       'pole_d must be a finite number',
     ],
   ]) {

@@ -4,7 +4,7 @@ Date: 2026-12-22
 
 ## Status
 
-Accepted
+Superseded by [43. Join parts with a keyed twist lock](0043-join-parts-with-a-keyed-twist-lock.md)
 
 ## Context
 

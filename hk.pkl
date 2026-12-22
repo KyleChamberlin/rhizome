@@ -83,7 +83,7 @@ local acceptance = new Mapping<String, Step> {
     check = "mise run test:e2e"
   }
   ["test-cad"] {
-    glob = List("cad/**", "site/*.js", "tests/*cad*", "tests/custom-design.mjs") + dependencies
+    glob = List("cad/**", "site/*.js", "tests/*cad*", "tests/custom-design.mjs", "tests/dimension-limits.json") + dependencies
     allow_binary = true
     check = "mise run test:cad"
   }

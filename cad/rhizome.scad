@@ -42,18 +42,24 @@ closed_back_deg = 0; // [0:15:180]
 bark_relief = 1.15; // [0:0.1:2]
 organic_seed = 17;
 
-/* [Shared connector family] */
+/* [Twist-lock connector] */
 // These dimensions AND pole_d must match for every part in one stack.
-thread_pitch = 6;
-thread_turns = 3;
-thread_depth = 1.8;
-thread_crest_width = 1.1;
+connector_engagement = 18;
+// Degrees from insertion to lock; the upper part turns clockwise.
+lock_turn = 35; // [30:1:40]
+lug_depth = 1.8;
 // Radial gap per side, not diametral clearance. Tune with test parts.
-thread_radial_gap = 0.35;
-thread_axial_gap = 0.25;
-// Material between nominal major radius and outside wall.
-thread_wall_land = 4.6;
-male_bore_wall = 3.3;
+lock_radial_gap = 0.35;
+// Gap under the locked lugs.
+lock_axial_gap = 0.25;
+// How far the tracks pull the shoulders together over the turn.
+cam_draw = 0.8;
+// How far the detent tongue bends while turning.
+detent_click = 0.35;
+// Radial room outside the pilot for lug, gap and socket wall.
+connector_land = 5.2;
+socket_wall_min = 2.4;
+pilot_wall = 3;
 
 /* [Optional reinforcement] */
 // Measure your actual unthreaded shaft; 25.4 mm is only a starting point.
@@ -63,21 +69,26 @@ rod_radial_gap = 0.6;
 // Radial clearance for drop-in guide rings.
 guide_fit_gap = 0.25;
 guide_h = 3.4;
+// Free width for water and moss between guide hub and rim.
+guide_passage = 1.5;
 
 /* [Water reservoir] */
 // Total height ABOVE the section shoulder, including female collar.
 reservoir_height = 105;
 reservoir_wall = 3.5;
+// Measured square to the sloping floor.
 reservoir_floor = 3;
 // For removable wicks, NOT calibrated free-flow orifices.
 drip_port_d = 2.4;
-drip_ports = 3; // [2:1:6]
+drip_ports = 3; // [2:1:4]
 lid_fit_gap = 0.3;
+// Kept empty below the rim when estimating usable volume.
+reservoir_headspace = 10;
 
 /* [Preview and quality] */
 preview_sections = 2;
-thread_facets = 72; // [48,72,96,120]
-thread_z_step = 0.45;
+assembly_view = "assembled"; // [assembled,exploded,cutaway]
+round_facets = 72; // [48,72,96,120]
 cell_horizontal_samples = 8;
 cell_vertical_samples = 8;
 
@@ -87,20 +98,44 @@ R = pole_d/2;
 A = anchor_d_override>0 ? anchor_d_override/2 : pot_bottom_d/2-anchor_fit_gap;
 path_R = (pot_path_min_d>0 ? min(pot_path_min_d,pot_bottom_d) : pot_bottom_d)/2;
 anchor_x = anchor_bias*max(0,min(A-R-2,path_R-R-pole_wall_gap));
-T = thread_pitch*thread_turns;
-major_r = R-thread_wall_land;
-minor_r = major_r-thread_depth;
-male_bore = minor_r-male_bore_wall;
+connector_version = "twist-lock-1";
+T = connector_engagement;
+pilot_r = R-connector_land;
+male_bore = pilot_r-pilot_wall;
+socket_r = pilot_r+lock_radial_gap;
+socket_top = T+0.65;
+collar_bottom = T+3;
+lug_z0 = T-8;
+lug_z1 = T-2;
+lug_headroom = 0.3;
+key_half = 18;
+lug_half = 10;
+lugs = [[0,key_half],[120,lug_half],[240,lug_half]];
+flank = arc_deg(1.1,pilot_r);
+turn_gap = arc_deg(lock_radial_gap,pilot_r);
+cam_slope = cam_draw/lock_turn;
+detent_a = 180;
+detent_r = 1.6;
+detent_axis = socket_r+detent_click-detent_r;
+detent_z0 = T-6;
+detent_z1 = T-1.5;
+tongue_root = T-14;
+tongue_t = 1.8;
+tongue_half = min(18,arc_deg(4.5,pilot_r));
+tongue_slot = 1.2;
+mark_depth = 0.6;
+facet_offset = 1.7;
 rod_r = rod_d/2+rod_radial_gap;
 base_guide_r = reinforcement ? rod_r : male_bore;
 base_h = soil_height-anchor_height;
 base_inner = R-base_wall;
-female_top = T+0.65;
-collar_bottom = T+3;
 base_taper_h = max(0,base_inner-base_guide_r)+1.2;
-base_min = female_top+4+base_taper_h+4;
+base_top_h = reinforcement ? 6 : 4;
+base_min = socket_top+4+base_taper_h+base_top_h;
 section_inner = R-section_wall;
-collar_top_h = max(9, section_inner-male_bore+1.3);
+guide_ledge_r = reinforcement ? male_bore-1.2 : male_bore;
+guide_seat_depth = T+1;
+collar_top_h = max(9,section_inner-guide_ledge_r+2.4);
 body_z0 = collar_bottom-0.35;
 body_z1 = section_length-collar_top_h+0.35;
 body_h = body_z1-body_z0;
@@ -115,17 +150,25 @@ side_pts = rows*cols*(nv-1);
 hole_pts = rows*cols*perim;
 center_pts = rows*cols;
 layer_pts = ring_pts+side_pts+hole_pts+center_pts;
-guide_seat_r = male_bore+0.9;
-guide_seat_h = guide_h+0.45;
-res_z0 = collar_bottom;
-vault_r = minor_r+thread_radial_gap;
 vault_slope = 0.92;
+vault_r = socket_r+0.1;
 vault_h = vault_r/vault_slope;
-res_floor_z = res_z0+reservoir_floor;
-res_apex_z = res_floor_z+vault_h;
+floor_rise = reservoir_floor*sqrt(1+1/pow(vault_slope,2));
+wick_out_r = male_bore-2.4;
+wick_in_r = vault_r-1.6;
+wick_out_z = vault_z(wick_out_r);
+wick_in_z = wick_out_z+0.7*(wick_in_r-wick_out_r);
+trough_z = wick_in_z-0.6;
+cone_r = vault_r-(trough_z-socket_top-floor_rise)*vault_slope;
+res_apex_z = socket_top+vault_h+floor_rise;
 res_inner = R-reservoir_wall;
 res_min = res_apex_z+8;
+chamber_area = PI*res_inner*res_inner;
+chamber_ml = (chamber_area*(reservoir_height-trough_z)-PI*pow(cone_r,3)/vault_slope/3)/1000;
+usable_ml = chamber_ml-chamber_area*reservoir_headspace/1000;
 
+function arc_deg(length,r)=length/r*180/PI;
+function vault_z(r)=socket_top+(vault_r-r)/vault_slope;
 function clamp(x,a=0,b=1)=min(b,max(a,x));
 function mix(a,b,t)=a+(b-a)*t;
 function wrap(x,n)=((x%n)+n)%n;
@@ -134,44 +177,98 @@ function v3(r,a,z)=[r*cos(a),r*sin(a),z];
 function reverse_face(f)=[for(i=[len(f)-1:-1:0]) f[i]];
 module mesh(p,f) { polyhedron(points=p,faces=[for(q=f) reverse_face(q)],convexity=12); }
 function quad(a,b,c,d)=[[a,b,c],[a,c,d]];
-module profile(points,fn=thread_facets) { rotate_extrude($fn=fn,convexity=10) polygon(points); }
+module profile(points,fn=round_facets) { rotate_extrude($fn=fn,convexity=10) polygon(points); }
 
 assert(pole_d>=30 && pole_d<=120,"pole_d supported range: 30..120 mm; under 48 mm for test prints only");
-assert(thread_turns>=2 && floor(thread_turns)==thread_turns,"Use at least two full thread turns");
-assert(thread_depth>0 && thread_crest_width>0 && thread_pitch>=thread_crest_width+2*thread_depth+0.6,"Thread flanks invalid");
-assert(thread_wall_land-thread_radial_gap>=3.0,"Female thread wall too thin");
-assert(male_bore>5 && male_bore_wall>=2.6,"Male thread bore / wall invalid");
-assert(thread_radial_gap>=0.15 && thread_axial_gap>=0.10,"FDM clearance too small; use coupons");
-assert(thread_pitch>=thread_crest_width+2*thread_depth+2*thread_axial_gap+0.3,"Female thread grooves overlap");
-assert(!reinforcement || rod_r+3.2<=male_bore,"Rod too large; reduce rod_d or increase pole_d, or disable reinforcement");
-assert(thread_facets>=48 && thread_z_step>0 && thread_z_step<=0.7,"Thread mesh resolution too coarse");
+assert(lock_turn>=30 && lock_turn<=40,"lock_turn supported range: 30..40 degrees");
+assert(connector_engagement>=16,"Pilot too short to resist bending");
+assert(lug_depth>=1.2 && lug_z1-lug_z0>=2*lug_depth+1,"Lugs too shallow or too thin");
+assert(lock_radial_gap>=0.15 && lock_radial_gap<=0.8,"lock_radial_gap supported range: 0.15..0.8 mm; use coupons");
+assert(lock_axial_gap>=0.10 && lock_axial_gap<=0.65,"lock_axial_gap supported range: 0.10..0.65 mm; use coupons");
+assert(connector_land-lug_depth-lock_radial_gap>=socket_wall_min,"Socket wall behind the tracks too thin; reduce lock_radial_gap or lug_depth");
+assert(male_bore>5 && pilot_wall>=2.6,"Pilot bore or wall too small; increase pole_d");
+assert((key_half-lug_half)*PI/180*pilot_r>=1.5*lock_radial_gap,"Key lug could enter a normal channel; reduce lock_radial_gap");
+assert(detent_click<=0.6,"Detent would overstress its tongue");
+assert(!reinforcement || rod_r+2+guide_passage+2+guide_fit_gap<=male_bore,str("Rod too large; reduce rod_d or increase pole_d, or disable reinforcement. Largest rod: ",2*(male_bore-5.5-guide_fit_gap-rod_radial_gap)));
+assert(round_facets>=48,"Mesh resolution too coarse");
 assert(part!="anchor" && part!="assembly" || (A>=R+2 && A<=pot_bottom_d/2-anchor_fit_gap && path_R>=R+pole_wall_gap && anchor_plate_h>=4 && anchor_height>=anchor_plate_h+8 && anchor_bias>=0 && anchor_bias<=1),"Pot too narrow or anchor too thin/short");
-assert(part!="base" && part!="assembly" || (base_h>=base_min && base_wall>=3 && base_inner>=minor_r+thread_radial_gap),str("Soil too shallow / base wall too thick. Minimum soil height: ",anchor_height+base_min));
-assert(part!="section" && part!="assembly" || (body_h>=10 && section_wall>=2.2 && section_inner>=minor_r+thread_radial_gap && cell_web>=4 && cell_pitch>=15 && cell_height>=24 && nh>=4 && nv>=4 && nh%2==0 && nv%2==0 && bark_relief>=0 && bark_relief<=2 && closed_back_deg>=0 && closed_back_deg<=180),"Section too short, walls/cells invalid, or samples not even");
-assert(part!="reservoir" && part!="lid" && part!="assembly" || (reservoir_height>=res_min && reservoir_wall>=3 && res_inner>=vault_r+1.4 && reservoir_floor>=2.6 && drip_ports>=2 && drip_ports<=6 && drip_port_d>=1.5 && drip_port_d<=3.2),str("Reservoir dimensions invalid. Minimum reservoir height: ",res_min));
+assert(part!="base" && part!="assembly" || (base_h>=base_min && base_wall>=3 && base_inner>=socket_r),str("Soil too shallow / base wall too thick. Minimum soil height: ",anchor_height+base_min));
+assert(part!="section" && part!="assembly" || (body_h>=10 && section_wall>=2.2 && section_inner>=socket_r && cell_web>=4 && cell_pitch>=15 && cell_height>=24 && nh>=4 && nv>=4 && nh%2==0 && nv%2==0 && bark_relief>=0 && bark_relief<=2 && closed_back_deg>=0 && closed_back_deg<=180),"Section too short, walls/cells invalid, or samples not even");
+assert(part!="reservoir" && part!="lid" && part!="assembly" || (reservoir_height>=res_min && reservoir_wall>=3 && res_inner-cone_r>=3 && reservoir_floor>=2.6 && drip_ports>=2 && drip_ports<=4 && drip_port_d>=1.5 && drip_port_d<=3.2 && cone_r>0),str("Reservoir dimensions invalid. Minimum reservoir height: ",res_min));
 assert(part!="rod_guide" || reinforcement,"Enable reinforcement before exporting a rod guide");
 assert(anchor_hole_d>=3 && anchor_hole_pitch>=anchor_hole_d+5,"Anchor hole spacing too small");
 assert(anchor_flare>=0 && anchor_fit_gap>=0 && pole_wall_gap>=0,"Invalid anchor clearance or flare");
 assert(cell_pitch>cell_web+4,"Cell pitch must leave room for a root opening");
 
-function thread_r(a,z,female=false)=
-  let(d=abs(wrap(z-thread_pitch*a/360+thread_pitch/2,thread_pitch)-thread_pitch/2),
-      w=thread_crest_width/2+(female?thread_axial_gap:0),
-      ridge=thread_depth*clamp((w+thread_depth-d)/thread_depth),
-      runout=female?max(0,0.90*(female_top-z)):max(0,0.90*min(z,T-z)),
-      mouth=female?max(0,thread_depth+0.65-(z+E)*(thread_depth+0.65)/(thread_depth+0.75)):0)
-  minor_r+(female?thread_radial_gap:0)+max(mouth,min(ridge,runout));
-module thread_solid(zlo=-0.25,zhi=T,female=false) {
-  n=thread_facets; m=ceil((zhi-zlo)/thread_z_step);
-  p=concat([for(j=[0:m],i=[0:n-1]) let(z=mix(zlo,zhi,j/m),a=360*i/n) v3(thread_r(a,z,female),a,z)],[[0,0,zlo],[0,0,zhi]]);
-  f=concat([for(j=[0:m-1],i=[0:n-1]) each quad(j*n+i,j*n+wrap(i+1,n),(j+1)*n+wrap(i+1,n),(j+1)*n+i)],
-           [for(i=[0:n-1]) [(m+1)*n,wrap(i+1,n),i]],
-           [for(i=[0:n-1]) [(m+1)*n+1,m*n+i,m*n+wrap(i+1,n)]]);
-  mesh(p,f);
+module sweep(rings) {
+  k=len(rings[0][1]);
+  n=len(rings);
+  mesh([for(q=rings) each [for(u=q[1]) v3(u[0],q[0],u[1])]],
+    concat([for(i=[0:n-2],j=[0:k-1]) each quad(i*k+j,(i+1)*k+j,(i+1)*k+wrap(j+1,k),i*k+wrap(j+1,k))],
+      [for(j=[1:k-2]) [0,j,j+1]],
+      [for(j=[1:k-2]) [(n-1)*k,(n-1)*k+j+1,(n-1)*k+j]]));
 }
-module male_solid(z) { translate([0,0,z]) thread_solid(); }
-module female_cut() {
-  thread_solid(-E,female_top,true);
+function arc_steps(from,to)=let(n=ceil((to-from)/2.5)) [for(i=[0:n]) mix(from,to,i/n)];
+function lug_underside(a,offset)=lug_z0+cam_slope*(a-offset);
+function lug_section(a,centre,depth)=[
+  [pilot_r-1,lug_underside(a,centre)-1],[pilot_r+depth,lug_underside(a,centre)+depth],
+  [pilot_r+depth,lug_z1-depth],[pilot_r-1,lug_z1+1]];
+module lug(centre,half) {
+  sweep(concat([[centre-half-flank,lug_section(centre-half-flank,centre,-0.4)]],
+    [for(a=arc_steps(centre-half,centre+half)) [a,lug_section(a,centre,lug_depth)]],
+    [[centre+half+flank,lug_section(centre+half+flank,centre,-0.4)]]));
+}
+function track_section(a,centre,depth)=let(floor_z=lug_underside(a,centre)+lock_radial_gap-lock_axial_gap,roof_z=lug_z1+lug_headroom) [
+  [socket_r-1,floor_z-1],[socket_r+depth,floor_z+depth],
+  [socket_r+depth,roof_z-depth],[socket_r-1,roof_z+1]];
+module track(centre,half) {
+  from=centre-lock_turn-half;
+  to=centre+half+turn_gap;
+  sweep(concat([for(a=arc_steps(from,to)) [a,track_section(a,centre,lug_depth)]],
+    [[to+flank,track_section(to+flank,centre,-0.4)]]));
+}
+function channel_section(depth)=let(roof_z=lug_z1+lug_headroom) [
+  [socket_r-1,-E],[socket_r+depth+0.8+E,-E],[socket_r+depth,0.8],
+  [socket_r+depth,roof_z-depth],[socket_r-1,roof_z+1]];
+module channel(centre,half) {
+  entry=centre-lock_turn;
+  reach=half+turn_gap;
+  sweep(concat([[entry-reach-flank,channel_section(-0.4)]],
+    [for(a=arc_steps(entry-reach,entry+reach)) [a,channel_section(lug_depth)]],
+    [[entry+reach+flank,channel_section(-0.4)]]));
+}
+module ridge(r,z0,z1) {
+  translate([detent_axis,0,z0]) {
+    cylinder(h=1.01,r1=r-1,r2=r,$fn=32);
+    translate([0,0,1]) cylinder(h=z1-z0-2,r=r,$fn=32);
+    translate([0,0,z1-z0-1.01]) cylinder(h=1.01,r1=r,r2=r-1,$fn=32);
+  }
+}
+module mark(z0,z1) {
+  translate([R,0,z0]) rotate([0,0,45]) translate([-mark_depth*sqrt(2)/2,-mark_depth*sqrt(2)/2,0]) cube([2,2,z1-z0]);
+}
+module male_connector(z) {
+  translate([0,0,z]) difference() {
+    union() {
+      profile([[0,-0.25],[pilot_r+0.6,-0.25],[pilot_r+0.6,0],[pilot_r,0.6],[pilot_r,T-1.5],[pilot_r-1,T],[0,T]]);
+      for(l=lugs) lug(l[0],l[1]);
+      rotate([0,0,detent_a]) ridge(detent_r,detent_z0,detent_z1);
+    }
+    for(side=[-1,1]) rotate([0,0,detent_a+side*(tongue_half+arc_deg(tongue_slot/2,pilot_r))])
+      translate([male_bore-2,-tongue_slot/2,tongue_root]) cube([connector_land+pilot_wall+2,tongue_slot,T]);
+    rotate([0,0,detent_a]) intersection() {
+      translate([0,0,tongue_root]) cylinder(h=T,r=pilot_r-tongue_t,$fn=round_facets);
+      translate([0,-pilot_r*sin(tongue_half),tongue_root]) cube([R,2*pilot_r*sin(tongue_half),T]);
+    }
+  }
+}
+module lower_mark(z) { rotate([0,0,detent_a]) mark(z-6,z+E); }
+module socket_cut() {
+  rotate([0,0,facet_offset]) profile([[0,-E],[socket_r+0.8+E,-E],[socket_r,0.8],[socket_r,socket_top],[0,socket_top]]);
+  for(l=lugs) { track(l[0],l[1]); channel(l[0],l[1]); }
+  for(a=[detent_a,detent_a-lock_turn]) rotate([0,0,a]) ridge(detent_r+0.25,-2,detent_z1+0.6);
+  rotate([0,0,detent_a]) mark(-E,6);
+  rotate([0,0,detent_a-lock_turn]) mark(-E,3);
 }
 
 module anchor() {
@@ -182,16 +279,17 @@ module anchor() {
     union() {
       profile([[0,0],[A-0.65,0],[A,0.65],[A,anchor_plate_h-0.65],[A-0.65,anchor_plate_h],[0,anchor_plate_h]],96);
       intersection() {
-        translate([anchor_x,0,anchor_plate_h-0.2]) cylinder(h=anchor_height-anchor_plate_h+0.2,r1=R+anchor_flare,r2=R,$fn=thread_facets);
+        translate([anchor_x,0,anchor_plate_h-0.2]) cylinder(h=anchor_height-anchor_plate_h+0.2,r1=R+anchor_flare,r2=R,$fn=round_facets);
         cylinder(h=anchor_height+E,r=A-0.05,$fn=96);
       }
-      translate([anchor_x,0,0]) male_solid(anchor_height);
+      translate([anchor_x,0,0]) male_connector(anchor_height);
     }
     for(i=[-ceil(A/anchor_hole_pitch):ceil(A/anchor_hole_pitch)],j=[-ceil(A/anchor_hole_pitch):ceil(A/anchor_hole_pitch)])
       let(x=(i+0.5*wrap(j,2))*anchor_hole_pitch,y=j*anchor_hole_pitch*sqrt(3)/2)
       if(norm([x,y])<=A-anchor_hole_d/2-5 && norm([x-anchor_x,y])>=R+anchor_flare+anchor_hole_d/2+3)
         translate([x,y,-E]) cylinder(h=anchor_plate_h+2*E,d=anchor_hole_d,$fn=24);
     translate([anchor_x,0,0]) {
+      lower_mark(anchor_height);
       profile([[0,3],[sr,3],[sr,anchor_plate_h+0.5],[male_bore,anchor_height],[male_bore,anchor_height+T+E],[0,anchor_height+T+E]]);
       for(a=[0,120,240]) {
         translate([drain_r*cos(a),drain_r*sin(a),-E]) cylinder(h=anchor_height+2,d=drain_d,$fn=18);
@@ -207,13 +305,14 @@ module anchor() {
 module base() {
   difference() {
     union() {
-      cylinder(h=base_h,r=R,$fn=thread_facets);
-      male_solid(base_h);
+      cylinder(h=base_h,r=R,$fn=round_facets);
+      male_connector(base_h);
     }
-    female_cut();
-    profile([[0,female_top-E],[minor_r+thread_radial_gap+0.14,female_top-E],
-      [base_inner,female_top+3.5],[base_inner,base_h-3-base_taper_h],
-      [base_guide_r,base_h-3],[base_guide_r,base_h+T+E],[0,base_h+T+E]]);
+    socket_cut();
+    lower_mark(base_h);
+    profile([[0,socket_top-E],[vault_r,socket_top-E],[base_inner,socket_top+3.5],
+      [base_inner,base_h-base_top_h-base_taper_h+0.2],[base_guide_r,base_h-base_top_h],
+      [base_guide_r,base_h-2],[male_bore,base_h+2],[male_bore,base_h+T+E],[0,base_h+T+E]]);
   }
 }
 
@@ -261,53 +360,52 @@ module organic_shell() {
 module lower_collar() {
   difference() {
     cylinder(h=collar_bottom,r=R,$fn=ring_n);
-    female_cut();
-    profile([[0,female_top-E],[minor_r+thread_radial_gap+0.14,female_top-E],[section_inner,collar_bottom-0.5],[section_inner,collar_bottom+E],[0,collar_bottom+E]],ring_n);
+    socket_cut();
+    profile([[0,socket_top-E],[vault_r,socket_top-E],[section_inner,collar_bottom-0.5],[section_inner,collar_bottom+E],[0,collar_bottom+E]],ring_n);
   }
 }
 module upper_collar() {
   difference() {
     union() {
       translate([0,0,section_length-collar_top_h]) cylinder(h=collar_top_h,r=R,$fn=ring_n);
-      male_solid(section_length);
+      male_connector(section_length);
     }
+    lower_mark(section_length);
     profile([[0,section_length-collar_top_h-E],[section_inner,section_length-collar_top_h-E],
-      [section_inner,section_length-collar_top_h+0.45],[male_bore,section_length-0.5],
-      [male_bore,section_length+T-guide_seat_h],[guide_seat_r,section_length+T-guide_seat_h],
-      [guide_seat_r,section_length+T+E],[0,section_length+T+E]],ring_n);
+      [section_inner,section_length-collar_top_h+0.45],[guide_ledge_r,section_length-1.8],
+      [guide_ledge_r,section_length-1],[male_bore,section_length-1],
+      [male_bore,section_length+T+E],[0,section_length+T+E]],ring_n);
   }
 }
 module section() { union() { lower_collar(); organic_shell(); upper_collar(); } }
 
 module rod_guide() {
-  gr=guide_seat_r-guide_fit_gap;
+  gr=male_bore-guide_fit_gap;
   difference() {
     union() {
-      difference() { cylinder(h=guide_h,r=gr,$fn=thread_facets); translate([0,0,-E]) cylinder(h=guide_h+2*E,r=gr-2.0,$fn=thread_facets); }
-      cylinder(h=guide_h,r=rod_r+2.0,$fn=thread_facets);
+      difference() { cylinder(h=guide_h,r=gr,$fn=round_facets); translate([0,0,-E]) cylinder(h=guide_h+2*E,r=gr-2.0,$fn=round_facets); }
+      cylinder(h=guide_h,r=rod_r+2.0,$fn=round_facets);
       for(a=[0,120,240]) rotate([0,0,a]) translate([rod_r, -1.7,0]) cube([gr-rod_r-0.5,3.4,guide_h]);
     }
-    translate([0,0,-E]) cylinder(h=guide_h+2*E,r=rod_r,$fn=thread_facets);
+    translate([0,0,-E]) cylinder(h=guide_h+2*E,r=rod_r,$fn=round_facets);
   }
 }
 
-function res_outer_r(z)=let(t=clamp((z-res_z0)/(reservoir_height-res_z0))) R-1.1*pow(sin(180*t),2)*(0.72+0.28*sin(360*t));
-module port(a) {
-  r_in=vault_r+0.65; r_out=male_bore-1.0;
-  z_in=res_floor_z+2; z_out=res_z0-3.2;
+function res_outer_r(z)=let(t=clamp((z-collar_bottom)/(reservoir_height-collar_bottom))) R-1.1*pow(sin(180*t),2)*(0.72+0.28*sin(360*t));
+module wick_passage(a) {
   rotate([0,0,a]) hull() {
-    translate([r_in,0,z_in]) sphere(d=drip_port_d,$fn=16);
-    translate([r_out,0,z_out]) sphere(d=drip_port_d,$fn=16);
+    translate([wick_in_r,0,wick_in_z]) sphere(d=drip_port_d,$fn=16);
+    translate([wick_out_r-2,0,wick_in_z-0.7*(wick_in_r-wick_out_r+2)]) sphere(d=drip_port_d,$fn=16);
   }
 }
 module reservoir() {
   difference() {
-    profile(concat([[0,0],[R,0],[R,res_z0]],
-      [for(i=[1:32]) let(z=mix(res_z0,reservoir_height,i/32)) [res_outer_r(z),z]],[[0,reservoir_height]]));
-    female_cut();
-    profile([[0,female_top-E],[minor_r+thread_radial_gap+0.14,female_top-E],[vault_r,res_z0],[0,res_z0+vault_h]]);
-    profile([[0,res_apex_z],[vault_r,res_floor_z],[res_inner,res_floor_z],[res_inner,reservoir_height+E],[0,reservoir_height+E]]);
-    for(i=[0:drip_ports-1]) port(360*i/drip_ports+30);
+    profile(concat([[0,0],[R,0],[R,collar_bottom]],
+      [for(i=[1:32]) let(z=mix(collar_bottom,reservoir_height,i/32)) [res_outer_r(z),z]],[[0,reservoir_height]]));
+    socket_cut();
+    profile([[0,socket_top-E],[vault_r,socket_top-E],[vault_r,socket_top],[0,socket_top+vault_h]]);
+    profile([[0,trough_z+cone_r/vault_slope],[cone_r,trough_z],[res_inner,trough_z],[res_inner,reservoir_height+E],[0,reservoir_height+E]]);
+    for(i=[0:drip_ports-1]) wick_passage(360*i/drip_ports+(drip_ports%2==0?180/drip_ports:0));
   }
 }
 module lid() {
@@ -322,28 +420,43 @@ module lid() {
 }
 module test_male() {
   difference() {
-    union() { cylinder(h=3,r=R,$fn=thread_facets); male_solid(3); }
-    translate([0,0,-E]) cylinder(h=T+3+2*E,r=male_bore,$fn=thread_facets);
+    union() { cylinder(h=3,r=R,$fn=round_facets); male_connector(3); }
+    rotate([0,0,detent_a]) mark(1,3+E);
+    translate([0,0,-E]) cylinder(h=T+3+2*E,r=male_bore,$fn=round_facets);
   }
 }
 module test_female() {
   difference() {
-    cylinder(h=collar_bottom,r=R,$fn=thread_facets);
-    female_cut();
-    translate([0,0,female_top-E]) cylinder(h=collar_bottom-female_top+2*E,r=minor_r+thread_radial_gap+0.14,$fn=thread_facets);
+    cylinder(h=collar_bottom,r=R,$fn=round_facets);
+    socket_cut();
+    translate([0,0,socket_top-E]) cylinder(h=collar_bottom-socket_top+2*E,r=vault_r,$fn=round_facets);
   }
 }
+module stacked(level,z) {
+  apart=assembly_view=="exploded" ? 30 : 0;
+  translate([0,0,z+level*apart]) rotate([0,0,apart>0 ? level*lock_turn : 0]) children();
+}
+module full_assembly() {
+  color("#70654e") translate([-anchor_x,0,0]) anchor();
+  stacked(1,anchor_height) color("#82765c") base();
+  for(i=[0:preview_sections-1]) stacked(2+i,soil_height+i*section_length) {
+    color("#758563") section();
+    if(reinforcement) color("#d6ad71") translate([0,0,section_length+T-guide_seat_depth]) rod_guide();
+  }
+  stacked(2+preview_sections,soil_height+preview_sections*section_length) color("#647556") reservoir();
+  stacked(3+preview_sections,soil_height+preview_sections*section_length+reservoir_height+2.4) rotate([180,0,0]) color("#82765c") lid();
+}
 module assembly() {
-  color("#70654e") anchor();
-  translate([anchor_x,0,anchor_height]) color("#82765c") base();
-  for(i=[0:preview_sections-1]) translate([anchor_x,0,soil_height+i*section_length]) color("#758563") section();
-  translate([anchor_x,0,soil_height+preview_sections*section_length]) color("#647556") reservoir();
-  translate([anchor_x,0,soil_height+preview_sections*section_length+reservoir_height+2.4]) rotate([180,0,0]) color("#82765c") lid();
+  translate([anchor_x,0,0]) difference() {
+    full_assembly();
+    if(assembly_view=="cutaway") translate([-2*pot_bottom_d,-4*pot_bottom_d,-1]) cube([4*pot_bottom_d,4*pot_bottom_d,10000]);
+  }
 }
 
-echo(str("RHIZOME: anchor diameter=",2*A," | offset=",anchor_x," | base shoulder height=",base_h," | thread engagement=",T));
+echo(str("RHIZOME: anchor diameter=",2*A," | offset=",anchor_x," | base shoulder height=",base_h," | connector engagement=",T," | guide seat depth=",guide_seat_depth));
 echo(str("Print heights (mm): anchor ",anchor_height+T,", base ",base_h+T,", section ",section_length+T,", reservoir ",reservoir_height));
-echo(str("Lattice: ",cols," columns x ",rows," rows; reservoir gross estimate (mL): ",(PI*res_inner*res_inner*(reservoir_height-res_floor_z)-PI*vault_r*vault_r*vault_h/3)/1000));
+echo(str("Lattice: ",cols," columns x ",rows," rows; reservoir chamber (mL): ",chamber_ml,"; usable (mL): ",usable_ml));
+echo(str("Connector: ",connector_version,", pole ",pole_d," mm; fits no other version, diameter or screw-thread part"));
 if(part=="anchor") anchor();
 else if(part=="base") base();
 else if(part=="section") section();

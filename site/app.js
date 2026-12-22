@@ -2,6 +2,7 @@
 
 import { json, KIT_DOCUMENTS, kitFiles } from './kit.js';
 import {
+  CONNECTOR,
   cadKey,
   DEFAULT,
   designFile,
@@ -128,12 +129,15 @@ function render() {
     ready = complete();
   $('backValue').textContent = `${c.closed_back_deg}°`;
   form.elements.namedItem('rod_d').disabled = !c.reinforcement;
-  $('sectionPrint').textContent = d ? `Print height ${round(c.section_length + 18)} mm · 18 mm thread engagement` : '';
+  $('sectionPrint').textContent = d
+    ? `Print height ${round(c.section_length + 18)} mm · 18 mm slides into the next part`
+    : '';
   $('waterHint').textContent = d
     ? `Minimum height ${round(d.min_reservoir_h, 1)} mm. Three wick passages; plug unused outlets.`
     : 'Three wick passages; plug unused outlets.';
   $('totalHeight').textContent = d ? `${round(d.total_h / 10, 1)} cm` : '—';
   $('capacity').textContent = d ? `${round(d.capacity_ml)} mL` : '—';
+  $('usable').textContent = d ? `about ${round(d.usable_ml)} mL usable` : 'approximate volume';
   $('anchorSize').textContent = d ? `${round(d.anchor_d, 1)} mm` : '—';
   $('offset').textContent = d ? `${round(d.anchor_x, 1)} mm axis offset` : '—';
   const checks = $('checks');
@@ -176,7 +180,7 @@ function render() {
     b.disabled = !ready;
     b.dataset.part = p.id;
     b.addEventListener('click', () => {
-      if (complete()) download(`${p.id}.stl`, meshes.get(p.id));
+      if (complete()) download(`rhizome-${CONNECTOR}-${plan.config.pole_d}mm-${p.id}.stl`, meshes.get(p.id));
     });
     action.append(b);
     tr.append(name, qty, size, action);

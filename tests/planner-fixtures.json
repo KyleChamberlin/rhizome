@@ -13,8 +13,8 @@
       "rod_d": 25.4,
       "closed_back_deg": 0,
       "organic_seed": 17,
-      "thread_radial_gap": 0.35,
-      "thread_axial_gap": 0.25,
+      "lock_radial_gap": 0.35,
+      "lock_axial_gap": 0.25,
       "bark_relief": 1.15,
       "bed_x": 220,
       "bed_y": 220,
@@ -34,8 +34,8 @@
         "rod_d": 25.4,
         "closed_back_deg": 0,
         "organic_seed": 17,
-        "thread_radial_gap": 0.35,
-        "thread_axial_gap": 0.25,
+        "lock_radial_gap": 0.35,
+        "lock_axial_gap": 0.25,
         "bark_relief": 1.15,
         "bed_x": 220,
         "bed_y": 220,
@@ -47,13 +47,14 @@
         "anchor_d": 177,
         "anchor_x": 52.5,
         "base_h": 98,
-        "thread_engagement": 18,
-        "guide_seat_depth": 3.85,
+        "connector_engagement": 18,
+        "guide_seat_depth": 19,
         "total_h": 587.4,
-        "capacity_ml": 192.94554994187354,
-        "min_soil_h": 65.3,
+        "capacity_ml": 189.73976718095955,
+        "usable_ml": 163.3189729642694,
+        "min_soil_h": 67.3,
         "min_section_h": 39.4,
-        "min_reservoir_h": 60.8
+        "min_reservoir_h": 61.3
       },
       "parts": [
         {
@@ -89,7 +90,7 @@
         {
           "id": "rod_guide",
           "qty": 2,
-          "size": [46.9, 46.9, 3.4],
+          "size": [48.1, 48.1, 3.4],
           "fits": true
         },
         {
@@ -121,8 +122,8 @@
       "rod_d": 25.4,
       "closed_back_deg": 0,
       "organic_seed": 17,
-      "thread_radial_gap": 0.35,
-      "thread_axial_gap": 0.25,
+      "lock_radial_gap": 0.35,
+      "lock_axial_gap": 0.25,
       "bark_relief": 1.15,
       "bed_x": 220,
       "bed_y": 220,
@@ -142,8 +143,8 @@
         "rod_d": 25.4,
         "closed_back_deg": 0,
         "organic_seed": 17,
-        "thread_radial_gap": 0.35,
-        "thread_axial_gap": 0.25,
+        "lock_radial_gap": 0.35,
+        "lock_axial_gap": 0.25,
         "bark_relief": 1.15,
         "bed_x": 220,
         "bed_y": 220,
@@ -155,13 +156,14 @@
         "anchor_d": 137,
         "anchor_x": 40,
         "base_h": 68,
-        "thread_engagement": 18,
-        "guide_seat_depth": 3.85,
+        "connector_engagement": 18,
+        "guide_seat_depth": 19,
         "total_h": 352.4,
-        "capacity_ml": 88.09944104703168,
-        "min_soil_h": 55.8,
+        "capacity_ml": 86.00970008085888,
+        "usable_ml": 71.48768803964006,
+        "min_soil_h": 54.3,
         "min_section_h": 39.4,
-        "min_reservoir_h": 52.6
+        "min_reservoir_h": 53.1
       },
       "parts": [
         {
@@ -223,8 +225,8 @@
       "rod_d": 25.4,
       "closed_back_deg": 135,
       "organic_seed": 17,
-      "thread_radial_gap": 0.35,
-      "thread_axial_gap": 0.25,
+      "lock_radial_gap": 0.35,
+      "lock_axial_gap": 0.25,
       "bark_relief": 1.15,
       "bed_x": 220,
       "bed_y": 220,
@@ -244,8 +246,8 @@
         "rod_d": 25.4,
         "closed_back_deg": 135,
         "organic_seed": 17,
-        "thread_radial_gap": 0.35,
-        "thread_axial_gap": 0.25,
+        "lock_radial_gap": 0.35,
+        "lock_axial_gap": 0.25,
         "bark_relief": 1.15,
         "bed_x": 220,
         "bed_y": 220,
@@ -260,13 +262,14 @@
         "anchor_d": 217,
         "anchor_x": 65,
         "base_h": 128,
-        "thread_engagement": 18,
-        "guide_seat_depth": 3.85,
+        "connector_engagement": 18,
+        "guide_seat_depth": 19,
         "total_h": 482.4,
-        "capacity_ml": 399.10998541039476,
-        "min_soil_h": 72.8,
+        "capacity_ml": 394.6135710456153,
+        "usable_ml": 352.75970291816526,
+        "min_soil_h": 74.8,
         "min_section_h": 39.4,
-        "min_reservoir_h": 69
+        "min_reservoir_h": 69.4
       },
       "parts": [
         {
@@ -302,7 +305,7 @@
         {
           "id": "rod_guide",
           "qty": 2,
-          "size": [61.9, 61.9, 3.4],
+          "size": [63.099999999999994, 63.099999999999994, 3.4],
           "fits": true
         },
         {
@@ -334,8 +337,8 @@
       "rod_d": 25.4,
       "closed_back_deg": 0,
       "organic_seed": 17,
-      "thread_radial_gap": 0.35,
-      "thread_axial_gap": 0.25,
+      "lock_radial_gap": 0.35,
+      "lock_axial_gap": 0.25,
       "bark_relief": 1.15,
       "bed_x": 220,
       "bed_y": 220,
@@ -355,8 +358,8 @@
         "rod_d": 25.4,
         "closed_back_deg": 0,
         "organic_seed": 17,
-        "thread_radial_gap": 0.35,
-        "thread_axial_gap": 0.25,
+        "lock_radial_gap": 0.35,
+        "lock_axial_gap": 0.25,
         "bark_relief": 1.15,
         "bed_x": 220,
         "bed_y": 220,
@@ -368,13 +371,14 @@
         "anchor_d": 177,
         "anchor_x": 52.5,
         "base_h": 98,
-        "thread_engagement": 18,
-        "guide_seat_depth": 3.85,
+        "connector_engagement": 18,
+        "guide_seat_depth": 19,
         "total_h": 587.4,
-        "capacity_ml": 192.94554994187354,
-        "min_soil_h": 65.3,
+        "capacity_ml": 189.73976718095955,
+        "usable_ml": 163.3189729642694,
+        "min_soil_h": 67.3,
         "min_section_h": 39.4,
-        "min_reservoir_h": 60.8
+        "min_reservoir_h": 61.3
       },
       "parts": [
         {
@@ -410,7 +414,7 @@
         {
           "id": "rod_guide",
           "qty": 2,
-          "size": [46.9, 46.9, 3.4],
+          "size": [48.1, 48.1, 3.4],
           "fits": true
         },
         {
@@ -442,8 +446,8 @@
       "rod_d": 25.4,
       "closed_back_deg": 0,
       "organic_seed": 17,
-      "thread_radial_gap": 0.35,
-      "thread_axial_gap": 0.25,
+      "lock_radial_gap": 0.35,
+      "lock_axial_gap": 0.25,
       "bark_relief": 1.15,
       "bed_x": 220,
       "bed_y": 220,
@@ -463,8 +467,8 @@
         "rod_d": 25.4,
         "closed_back_deg": 0,
         "organic_seed": 17,
-        "thread_radial_gap": 0.35,
-        "thread_axial_gap": 0.25,
+        "lock_radial_gap": 0.35,
+        "lock_axial_gap": 0.25,
         "bark_relief": 1.15,
         "bed_x": 220,
         "bed_y": 220,
@@ -476,13 +480,14 @@
         "anchor_d": 177,
         "anchor_x": 60,
         "base_h": 98,
-        "thread_engagement": 18,
-        "guide_seat_depth": 3.85,
+        "connector_engagement": 18,
+        "guide_seat_depth": 19,
         "total_h": 587.4,
-        "capacity_ml": 109.88245910885989,
-        "min_soil_h": 57.8,
+        "capacity_ml": 107.7927181426871,
+        "usable_ml": 93.27070610146828,
+        "min_soil_h": 59.8,
         "min_section_h": 39.4,
-        "min_reservoir_h": 52.6
+        "min_reservoir_h": 53.1
       },
       "parts": [
         {
@@ -518,7 +523,7 @@
         {
           "id": "rod_guide",
           "qty": 2,
-          "size": [31.900000000000002, 31.900000000000002, 3.4],
+          "size": [33.1, 33.1, 3.4],
           "fits": true
         },
         {
@@ -550,8 +555,8 @@
       "rod_d": 25.4,
       "closed_back_deg": 0,
       "organic_seed": 17,
-      "thread_radial_gap": 0.35,
-      "thread_axial_gap": 0.25,
+      "lock_radial_gap": 0.35,
+      "lock_axial_gap": 0.25,
       "bark_relief": 1.15,
       "bed_x": 220,
       "bed_y": 220,
@@ -571,8 +576,8 @@
         "rod_d": 25.4,
         "closed_back_deg": 0,
         "organic_seed": 17,
-        "thread_radial_gap": 0.35,
-        "thread_axial_gap": 0.25,
+        "lock_radial_gap": 0.35,
+        "lock_axial_gap": 0.25,
         "bark_relief": 1.15,
         "bed_x": 220,
         "bed_y": 220,
@@ -584,13 +589,14 @@
         "anchor_d": 67,
         "anchor_x": 0,
         "base_h": 98,
-        "thread_engagement": 18,
-        "guide_seat_depth": 3.85,
+        "connector_engagement": 18,
+        "guide_seat_depth": 19,
         "total_h": 587.4,
-        "capacity_ml": 192.94554994187354,
-        "min_soil_h": 65.3,
+        "capacity_ml": 189.73976718095955,
+        "usable_ml": 163.3189729642694,
+        "min_soil_h": 67.3,
         "min_section_h": 39.4,
-        "min_reservoir_h": 60.8
+        "min_reservoir_h": 61.3
       },
       "parts": [
         {
@@ -626,7 +632,7 @@
         {
           "id": "rod_guide",
           "qty": 2,
-          "size": [46.9, 46.9, 3.4],
+          "size": [48.1, 48.1, 3.4],
           "fits": true
         },
         {
@@ -658,8 +664,8 @@
       "rod_d": 25.4,
       "closed_back_deg": 0,
       "organic_seed": 17,
-      "thread_radial_gap": 0.35,
-      "thread_axial_gap": 0.25,
+      "lock_radial_gap": 0.35,
+      "lock_axial_gap": 0.25,
       "bark_relief": 1.15,
       "bed_x": 220,
       "bed_y": 220,
@@ -679,26 +685,27 @@
         "rod_d": 25.4,
         "closed_back_deg": 0,
         "organic_seed": 17,
-        "thread_radial_gap": 0.35,
-        "thread_axial_gap": 0.25,
+        "lock_radial_gap": 0.35,
+        "lock_axial_gap": 0.25,
         "bark_relief": 1.15,
         "bed_x": 220,
         "bed_y": 220,
         "bed_z": 250
       },
-      "errors": ["Soil depth must be at least 65.3 mm."],
+      "errors": ["Soil depth must be at least 67.3 mm."],
       "warnings": ["Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."],
       "dimensions": {
         "anchor_d": 177,
         "anchor_x": 52.5,
         "base_h": 33,
-        "thread_engagement": 18,
-        "guide_seat_depth": 3.85,
+        "connector_engagement": 18,
+        "guide_seat_depth": 19,
         "total_h": 522.4,
-        "capacity_ml": 192.94554994187354,
-        "min_soil_h": 65.3,
+        "capacity_ml": 189.73976718095955,
+        "usable_ml": 163.3189729642694,
+        "min_soil_h": 67.3,
         "min_section_h": 39.4,
-        "min_reservoir_h": 60.8
+        "min_reservoir_h": 61.3
       },
       "parts": [
         {
@@ -734,7 +741,7 @@
         {
           "id": "rod_guide",
           "qty": 2,
-          "size": [46.9, 46.9, 3.4],
+          "size": [48.1, 48.1, 3.4],
           "fits": true
         },
         {
@@ -766,8 +773,8 @@
       "rod_d": 25.4,
       "closed_back_deg": 0,
       "organic_seed": 17,
-      "thread_radial_gap": 0.35,
-      "thread_axial_gap": 0.25,
+      "lock_radial_gap": 0.35,
+      "lock_axial_gap": 0.25,
       "bark_relief": 1.15,
       "bed_x": 220,
       "bed_y": 220,
@@ -787,26 +794,27 @@
         "rod_d": 25.4,
         "closed_back_deg": 0,
         "organic_seed": 17,
-        "thread_radial_gap": 0.35,
-        "thread_axial_gap": 0.25,
+        "lock_radial_gap": 0.35,
+        "lock_axial_gap": 0.25,
         "bark_relief": 1.15,
         "bed_x": 220,
         "bed_y": 220,
         "bed_z": 250
       },
-      "errors": ["Reservoir height must be at least 60.8 mm."],
+      "errors": ["Reservoir height must be at least 61.3 mm."],
       "warnings": ["Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."],
       "dimensions": {
         "anchor_d": 177,
         "anchor_x": 52.5,
         "base_h": 98,
-        "thread_engagement": 18,
-        "guide_seat_depth": 3.85,
+        "connector_engagement": 18,
+        "guide_seat_depth": 19,
         "total_h": 532.4,
-        "capacity_ml": 47.631181750077644,
-        "min_soil_h": 65.3,
+        "capacity_ml": 44.42539898916366,
+        "usable_ml": 18.004604772473503,
+        "min_soil_h": 67.3,
         "min_section_h": 39.4,
-        "min_reservoir_h": 60.8
+        "min_reservoir_h": 61.3
       },
       "parts": [
         {
@@ -842,7 +850,7 @@
         {
           "id": "rod_guide",
           "qty": 2,
-          "size": [46.9, 46.9, 3.4],
+          "size": [48.1, 48.1, 3.4],
           "fits": true
         },
         {
@@ -874,8 +882,8 @@
       "rod_d": 25.4,
       "closed_back_deg": 0,
       "organic_seed": 17,
-      "thread_radial_gap": 0.35,
-      "thread_axial_gap": 0.65,
+      "lock_radial_gap": 0.35,
+      "lock_axial_gap": 0.7,
       "bark_relief": 1.15,
       "bed_x": 220,
       "bed_y": 220,
@@ -895,26 +903,27 @@
         "rod_d": 25.4,
         "closed_back_deg": 0,
         "organic_seed": 17,
-        "thread_radial_gap": 0.35,
-        "thread_axial_gap": 0.65,
+        "lock_radial_gap": 0.35,
+        "lock_axial_gap": 0.7,
         "bark_relief": 1.15,
         "bed_x": 220,
         "bed_y": 220,
         "bed_z": 250
       },
-      "errors": ["Thread axial clearance overlaps adjacent grooves."],
+      "errors": ["lock_axial_gap: enter 0.1–0.65."],
       "warnings": ["Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."],
       "dimensions": {
         "anchor_d": 177,
         "anchor_x": 52.5,
         "base_h": 98,
-        "thread_engagement": 18,
-        "guide_seat_depth": 3.85,
+        "connector_engagement": 18,
+        "guide_seat_depth": 19,
         "total_h": 587.4,
-        "capacity_ml": 192.94554994187354,
-        "min_soil_h": 65.3,
+        "capacity_ml": 189.73976718095955,
+        "usable_ml": 163.3189729642694,
+        "min_soil_h": 67.3,
         "min_section_h": 39.4,
-        "min_reservoir_h": 60.8
+        "min_reservoir_h": 61.3
       },
       "parts": [
         {
@@ -950,7 +959,7 @@
         {
           "id": "rod_guide",
           "qty": 2,
-          "size": [46.9, 46.9, 3.4],
+          "size": [48.1, 48.1, 3.4],
           "fits": true
         },
         {
@@ -982,8 +991,8 @@
       "rod_d": 25.4,
       "closed_back_deg": 0,
       "organic_seed": 17,
-      "thread_radial_gap": 0.35,
-      "thread_axial_gap": 0.25,
+      "lock_radial_gap": 0.35,
+      "lock_axial_gap": 0.25,
       "bark_relief": 1.15,
       "bed_x": 220,
       "bed_y": 220,
@@ -1003,8 +1012,8 @@
         "rod_d": 25.4,
         "closed_back_deg": 0,
         "organic_seed": 17,
-        "thread_radial_gap": 0.35,
-        "thread_axial_gap": 0.25,
+        "lock_radial_gap": 0.35,
+        "lock_axial_gap": 0.25,
         "bark_relief": 1.15,
         "bed_x": 220,
         "bed_y": 220,
@@ -1019,13 +1028,14 @@
         "anchor_d": 177,
         "anchor_x": 52.5,
         "base_h": 98,
-        "thread_engagement": 18,
-        "guide_seat_depth": 3.85,
+        "connector_engagement": 18,
+        "guide_seat_depth": 19,
         "total_h": 1127.4,
-        "capacity_ml": 192.94554994187354,
-        "min_soil_h": 65.3,
+        "capacity_ml": 189.73976718095955,
+        "usable_ml": 163.3189729642694,
+        "min_soil_h": 67.3,
         "min_section_h": 39.4,
-        "min_reservoir_h": 60.8
+        "min_reservoir_h": 61.3
       },
       "parts": [
         {
@@ -1061,7 +1071,7 @@
         {
           "id": "rod_guide",
           "qty": 5,
-          "size": [46.9, 46.9, 3.4],
+          "size": [48.1, 48.1, 3.4],
           "fits": true
         },
         {
@@ -1093,8 +1103,8 @@
       "rod_d": 25.4,
       "closed_back_deg": 0,
       "organic_seed": 17,
-      "thread_radial_gap": 0.35,
-      "thread_axial_gap": 0.25,
+      "lock_radial_gap": 0.35,
+      "lock_axial_gap": 0.25,
       "bark_relief": 1.15,
       "bed_x": 220,
       "bed_y": 220,
@@ -1114,8 +1124,8 @@
         "rod_d": 25.4,
         "closed_back_deg": 0,
         "organic_seed": 17,
-        "thread_radial_gap": 0.35,
-        "thread_axial_gap": 0.25,
+        "lock_radial_gap": 0.35,
+        "lock_axial_gap": 0.25,
         "bark_relief": 1.15,
         "bed_x": 220,
         "bed_y": 220,
@@ -1127,13 +1137,14 @@
         "anchor_d": 160,
         "anchor_x": 40,
         "base_h": 98,
-        "thread_engagement": 18,
-        "guide_seat_depth": 3.85,
+        "connector_engagement": 18,
+        "guide_seat_depth": 19,
         "total_h": 587.4,
-        "capacity_ml": 192.94554994187354,
-        "min_soil_h": 65.3,
+        "capacity_ml": 189.73976718095955,
+        "usable_ml": 163.3189729642694,
+        "min_soil_h": 67.3,
         "min_section_h": 39.4,
-        "min_reservoir_h": 60.8
+        "min_reservoir_h": 61.3
       },
       "parts": [
         {
@@ -1169,7 +1180,7 @@
         {
           "id": "rod_guide",
           "qty": 2,
-          "size": [46.9, 46.9, 3.4],
+          "size": [48.1, 48.1, 3.4],
           "fits": true
         },
         {
@@ -1201,8 +1212,8 @@
       "rod_d": 25.4,
       "closed_back_deg": 0,
       "organic_seed": 17,
-      "thread_radial_gap": 0.35,
-      "thread_axial_gap": 0.25,
+      "lock_radial_gap": 0.35,
+      "lock_axial_gap": 0.25,
       "bark_relief": 1.15,
       "bed_x": 220,
       "bed_y": 220,
@@ -1222,8 +1233,8 @@
         "rod_d": 25.4,
         "closed_back_deg": 0,
         "organic_seed": 17,
-        "thread_radial_gap": 0.35,
-        "thread_axial_gap": 0.25,
+        "lock_radial_gap": 0.35,
+        "lock_axial_gap": 0.25,
         "bark_relief": 1.15,
         "bed_x": 220,
         "bed_y": 220,
@@ -1235,13 +1246,14 @@
         "anchor_d": 177,
         "anchor_x": 52.5,
         "base_h": 98,
-        "thread_engagement": 18,
-        "guide_seat_depth": 3.85,
+        "connector_engagement": 18,
+        "guide_seat_depth": 19,
         "total_h": 677.4,
-        "capacity_ml": 192.94554994187354,
-        "min_soil_h": 65.3,
+        "capacity_ml": 189.73976718095955,
+        "usable_ml": 163.3189729642694,
+        "min_soil_h": 67.3,
         "min_section_h": 39.4,
-        "min_reservoir_h": 60.8
+        "min_reservoir_h": 61.3
       },
       "parts": [
         {
@@ -1277,7 +1289,7 @@
         {
           "id": "rod_guide",
           "qty": 3,
-          "size": [46.9, 46.9, 3.4],
+          "size": [48.1, 48.1, 3.4],
           "fits": true
         },
         {
@@ -1309,8 +1321,8 @@
       "rod_d": 25.4,
       "closed_back_deg": 0,
       "organic_seed": 17,
-      "thread_radial_gap": 0.35,
-      "thread_axial_gap": 0.25,
+      "lock_radial_gap": 0.35,
+      "lock_axial_gap": 0.25,
       "bark_relief": 1.15,
       "bed_x": 220,
       "bed_y": 220,
@@ -1330,8 +1342,8 @@
         "rod_d": 25.4,
         "closed_back_deg": 0,
         "organic_seed": 17,
-        "thread_radial_gap": 0.35,
-        "thread_axial_gap": 0.25,
+        "lock_radial_gap": 0.35,
+        "lock_axial_gap": 0.25,
         "bark_relief": 1.15,
         "bed_x": 220,
         "bed_y": 220,
@@ -1340,20 +1352,21 @@
       "errors": [],
       "warnings": [
         "Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion.",
-        "Poles under 48 mm are for test prints, not for holding a plant. Print the fit coupons again at the real diameter.",
+        "Poles under 40 mm are for test prints, not for holding a plant. Print the fit coupons again at the real diameter.",
         "The openings in a section this short are too small for roots. Use it for test prints."
       ],
       "dimensions": {
         "anchor_d": 47,
         "anchor_x": 5,
         "base_h": 34,
-        "thread_engagement": 18,
-        "guide_seat_depth": 3.85,
+        "connector_engagement": 18,
+        "guide_seat_depth": 19,
         "total_h": 143.4,
-        "capacity_ml": 7.9089511107580215,
-        "min_soil_h": 55.8,
+        "capacity_ml": 7.035681723380141,
+        "usable_ml": 2.8809254390076404,
+        "min_soil_h": 54.3,
         "min_section_h": 39.4,
-        "min_reservoir_h": 41.8
+        "min_reservoir_h": 42.3
       },
       "parts": [
         {
@@ -1396,6 +1409,115 @@
           "id": "test_female",
           "qty": 1,
           "size": [30, 30, 21],
+          "fits": true
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "pot_bottom_d": 120,
+      "pot_path_min_d": 0,
+      "anchor_d_override": 0,
+      "soil_height": 80,
+      "pole_d": 40,
+      "section_length": 100,
+      "section_count": 2,
+      "reservoir_height": 100,
+      "reinforcement": true,
+      "rod_d": 10,
+      "closed_back_deg": 0,
+      "organic_seed": 17,
+      "lock_radial_gap": 0.35,
+      "lock_axial_gap": 0.25,
+      "bark_relief": 1.15,
+      "bed_x": 220,
+      "bed_y": 220,
+      "bed_z": 250
+    },
+    "expected": {
+      "config": {
+        "pot_bottom_d": 120,
+        "pot_path_min_d": 0,
+        "anchor_d_override": 0,
+        "soil_height": 80,
+        "pole_d": 40,
+        "section_length": 100,
+        "section_count": 2,
+        "reservoir_height": 100,
+        "reinforcement": true,
+        "rod_d": 10,
+        "closed_back_deg": 0,
+        "organic_seed": 17,
+        "lock_radial_gap": 0.35,
+        "lock_axial_gap": 0.25,
+        "bark_relief": 1.15,
+        "bed_x": 220,
+        "bed_y": 220,
+        "bed_z": 250
+      },
+      "errors": [],
+      "warnings": ["Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."],
+      "dimensions": {
+        "anchor_d": 117,
+        "anchor_x": 35,
+        "base_h": 58,
+        "connector_engagement": 18,
+        "guide_seat_depth": 19,
+        "total_h": 382.4,
+        "capacity_ml": 60.46995104822782,
+        "usable_ml": 51.91696504882961,
+        "min_soil_h": 62.5,
+        "min_section_h": 39.4,
+        "min_reservoir_h": 47.7
+      },
+      "parts": [
+        {
+          "id": "anchor",
+          "qty": 1,
+          "size": [117, 117, 40],
+          "fits": true
+        },
+        {
+          "id": "base",
+          "qty": 1,
+          "size": [40, 40, 76],
+          "fits": true
+        },
+        {
+          "id": "section",
+          "qty": 2,
+          "size": [40, 40, 118],
+          "fits": true
+        },
+        {
+          "id": "reservoir",
+          "qty": 1,
+          "size": [40, 40, 100],
+          "fits": true
+        },
+        {
+          "id": "lid",
+          "qty": 1,
+          "size": [42.5, 40, 6.8],
+          "fits": true
+        },
+        {
+          "id": "rod_guide",
+          "qty": 2,
+          "size": [23.1, 23.1, 3.4],
+          "fits": true
+        },
+        {
+          "id": "test_male",
+          "qty": 1,
+          "size": [40, 40, 21],
+          "fits": true
+        },
+        {
+          "id": "test_female",
+          "qty": 1,
+          "size": [40, 40, 21],
           "fits": true
         }
       ]

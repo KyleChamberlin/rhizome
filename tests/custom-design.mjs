@@ -17,6 +17,7 @@ const designs = {
     organic_seed: 29,
   },
   smallest: PRESETS.test,
+  small: { ...PRESETS.small, reinforcement: true },
 };
 const parts = [];
 for (const [name, config] of Object.entries(designs)) {

@@ -1,4 +1,4 @@
-RHIZOME modular moss pole, version 0.1.0 (2026-12-20).
+RHIZOME modular moss pole, version 0.2.0 (2026-12-22).
 Original parametric hardware design, source CAD, generated meshes and accompanying
 project documentation are offered under CERN-OHL-P-2.0, unless otherwise noted.
 See LICENSE. Canonical licence: https://spdx.org/licenses/CERN-OHL-P-2.0.html

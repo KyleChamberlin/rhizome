@@ -19,19 +19,20 @@ for (const { limit, part, design, vary, accepted, refused } of limits)
 for (const [name, design] of Object.entries(PRESETS))
   test(`planner and CAD file give the ${name} design the same dimensions`, async () => {
     const { dimensions, parts } = referencePlan(design);
-    const echo = await evaluate(design, 'lid', 'echo(str("guide seat depth=", guide_seat_h));');
+    const echo = await evaluate(design, 'lid');
     const height = (id) => parts.find((part) => part.id === id).size[2];
     for (const [label, planned] of Object.entries({
       'anchor diameter=': dimensions.anchor_d,
       'offset=': dimensions.anchor_x,
       'base shoulder height=': dimensions.base_h,
-      'thread engagement=': dimensions.thread_engagement,
+      'connector engagement=': dimensions.connector_engagement,
       'guide seat depth=': dimensions.guide_seat_depth,
       'anchor ': height('anchor'),
       'base ': height('base'),
       'section ': height('section'),
       'reservoir ': height('reservoir'),
-      '(mL): ': dimensions.capacity_ml,
+      'chamber (mL): ': dimensions.capacity_ml,
+      'usable (mL): ': dimensions.usable_ml,
     })) {
       const stated = echo.split(label).slice(1).map(Number.parseFloat).find(Number.isFinite);
       assert(Math.abs(stated - planned) < 0.001, `${label}${stated}, planned ${planned}`);
@@ -39,7 +40,7 @@ for (const [name, design] of Object.entries(PRESETS))
   });
 
 test('the preview rests the base on the anchor and every rod guide in its seat', async () => {
-  const echo = await evaluate(DEFAULT, 'lid', 'echo(anchor_height, section_length+T-guide_seat_h);');
+  const echo = await evaluate(DEFAULT, 'lid', 'echo(anchor_height, section_length+T-guide_seat_depth);');
   const [shoulder, seat] = echo
     .match(/ECHO: ([\d.]+), ([\d.]+)/)
     .slice(1)

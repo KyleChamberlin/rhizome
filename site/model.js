@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
-export const CAD_VERSION = '0.1.0';
+export const CAD_VERSION = '0.2.0';
+export const CONNECTOR = 'twist-lock-1';
 export const DEFAULT = Object.freeze({
   pot_bottom_d: 180,
   pot_path_min_d: 0,
@@ -13,8 +14,8 @@ export const DEFAULT = Object.freeze({
   rod_d: 25.4,
   closed_back_deg: 0,
   organic_seed: 17,
-  thread_radial_gap: 0.35,
-  thread_axial_gap: 0.25,
+  lock_radial_gap: 0.35,
+  lock_axial_gap: 0.25,
   bark_relief: 1.15,
   bed_x: 220,
   bed_y: 220,
@@ -55,6 +56,16 @@ export const PRESETS = Object.freeze({
     reinforcement: false,
   },
   standard: { ...DEFAULT },
+  small: {
+    ...DEFAULT,
+    pot_bottom_d: 120,
+    soil_height: 80,
+    pole_d: 40,
+    section_length: 100,
+    reservoir_height: 100,
+    reinforcement: false,
+    rod_d: 10,
+  },
   compact: {
     ...DEFAULT,
     pot_bottom_d: 140,
@@ -63,6 +74,7 @@ export const PRESETS = Object.freeze({
     section_length: 85,
     reservoir_height: 90,
     reinforcement: false,
+    rod_d: 16,
   },
   large: {
     ...DEFAULT,
@@ -118,8 +130,8 @@ export function referencePlan(raw) {
     rod_d: [5, 50],
     closed_back_deg: [0, 180],
     organic_seed: [0, 999999],
-    thread_radial_gap: [0.15, 0.8],
-    thread_axial_gap: [0.1, 0.65],
+    lock_radial_gap: [0.15, 0.8],
+    lock_axial_gap: [0.1, 0.65],
     bark_relief: [0, 2],
     bed_x: [60, 500],
     bed_y: [60, 500],
@@ -133,34 +145,39 @@ export function referencePlan(raw) {
     a = c.anchor_d_override > 0 ? c.anchor_d_override / 2 : c.pot_bottom_d / 2 - 1.5;
   const pathR = Math.min(c.pot_path_min_d || c.pot_bottom_d, c.pot_bottom_d) / 2;
   const offset = Math.max(0, Math.min(a - r - 2, pathR - r - 5));
-  const minor = r - 6.4,
-    bore = minor - 3.3,
+  const pilot = r - 5.2,
+    bore = pilot - 3,
+    socket = pilot + c.lock_radial_gap,
     rod = c.rod_d / 2 + 0.6,
-    baseInner = r - 3.8;
-  const vault = minor + c.thread_radial_gap,
-    vaultH = vault / 0.92,
+    baseInner = r - 3.8,
+    sectionInner = r - 2.8,
     resInner = r - 3.5;
-  const soilMin = reachable(22 + 18.65 + 4 + Math.max(0, baseInner - (c.reinforcement ? rod : bore)) + 1.2 + 4);
-  const topCollar = Math.max(9, r - 2.8 - bore + 1.3),
+  const vault = socket + 0.1,
+    slope = 0.92,
+    floorRise = 3 * Math.sqrt(1 + 1 / slope ** 2),
+    wickOut = bore - 2.4,
+    wickIn = vault - 1.6;
+  const trough = 18.65 + (vault - wickOut) / slope + 0.7 * (wickIn - wickOut) - 0.6,
+    cone = vault - (trough - 18.65 - floorRise) * slope;
+  const soilMin = reachable(
+    22 + 18.65 + 4 + Math.max(0, baseInner - (c.reinforcement ? rod : bore)) + 1.2 + (c.reinforcement ? 6 : 4),
+  );
+  const topCollar = Math.max(9, sectionInner - (c.reinforcement ? bore - 1.2 : bore) + 2.4),
     collars = 20.65 + topCollar - 0.35,
     sectionMin = reachable(10 + collars),
     rootingMin = reachable(22 + collars);
-  const resMin = reachable(24 + vaultH + 8);
-  const capacity = Math.max(
-    0,
-    (Math.PI * resInner ** 2 * (c.reservoir_height - 24) - (Math.PI * vault ** 2 * vaultH) / 3) / 1000,
-  );
+  const resMin = reachable(18.65 + vault / slope + floorRise + 8);
+  const chamberArea = Math.PI * resInner ** 2,
+    chamber = (chamberArea * (c.reservoir_height - trough) - (Math.PI * cone ** 3) / slope / 3) / 1000,
+    capacity = Math.max(0, chamber),
+    usable = Math.max(0, chamber - (chamberArea * 10) / 1000);
   if (a < r + 2 || a > c.pot_bottom_d / 2 - 1.5 || pathR < r + 5)
     errors.push('Anchor/pole does not fit the measured pot and buried path.');
-  if (c.reinforcement && rod + 3.2 > bore - ROUNDING_MM)
+  if (c.reinforcement && rod + 5.75 > bore - ROUNDING_MM)
     errors.push('Rod is too large for this connector; reduce shaft diameter or disable reinforcement.');
   if (c.soil_height < soilMin) errors.push(`Soil depth must be at least ${soilMin.toFixed(1)} mm.`);
   if (c.section_length < sectionMin) errors.push(`Section length must be at least ${sectionMin.toFixed(1)} mm.`);
   if (c.reservoir_height < resMin) errors.push(`Reservoir height must be at least ${resMin.toFixed(1)} mm.`);
-  if (6 < 1.1 + 3.6 + 2 * c.thread_axial_gap + 0.3 - 1e-9)
-    errors.push('Thread axial clearance overlaps adjacent grooves.');
-  if (4.6 - c.thread_radial_gap < 3 || baseInner < vault || r - 2.8 < vault || resInner < vault + 1.4)
-    errors.push('Connector/collar wall clearance is too small.');
   const part = (id, qty, x, y, z) => ({ id, qty, size: [x, y, z], fits: x <= c.bed_x && y <= c.bed_y && z <= c.bed_z });
   const d = c.pole_d,
     n = Math.min(12, Math.max(1, Math.round(c.section_count)));
@@ -170,7 +187,7 @@ export function referencePlan(raw) {
     part('section', n, d, d, c.section_length + 18),
     part('reservoir', 1, d, d, c.reservoir_height),
     part('lid', 1, d + 2.5, d, 6.8),
-    ...(c.reinforcement ? [part('rod_guide', n, 2 * (bore + 0.65), 2 * (bore + 0.65), 3.4)] : []),
+    ...(c.reinforcement ? [part('rod_guide', n, 2 * (bore - 0.25), 2 * (bore - 0.25), 3.4)] : []),
     part('test_male', 1, d, d, 21),
     part('test_female', 1, d, d, 21),
   ];
@@ -181,9 +198,9 @@ export function referencePlan(raw) {
     warnings.push('Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion.');
   if (c.section_count * c.section_length > 600)
     warnings.push('Tall wet assemblies need a physical stability/load test; no safe maximum is established.');
-  if (c.pole_d < 48)
+  if (c.pole_d < 40)
     warnings.push(
-      'Poles under 48 mm are for test prints, not for holding a plant. Print the fit coupons again at the real diameter.',
+      'Poles under 40 mm are for test prints, not for holding a plant. Print the fit coupons again at the real diameter.',
     );
   if (c.section_length < rootingMin)
     warnings.push('The openings in a section this short are too small for roots. Use it for test prints.');
@@ -195,10 +212,11 @@ export function referencePlan(raw) {
       anchor_d: 2 * a,
       anchor_x: offset,
       base_h: c.soil_height - 22,
-      thread_engagement: 18,
-      guide_seat_depth: 3.85,
+      connector_engagement: 18,
+      guide_seat_depth: 19,
       total_h: c.soil_height + c.section_count * c.section_length + c.reservoir_height + 2.4,
       capacity_ml: capacity,
+      usable_ml: usable,
       min_soil_h: soilMin,
       min_section_h: sectionMin,
       min_reservoir_h: resMin,
@@ -222,6 +240,10 @@ export function designFile(c) {
   return { schema_version: 1, cad_version: CAD_VERSION, config: normalize(c) };
 }
 export function readDesign(obj) {
+  if (obj?.cad_version === '0.1.0')
+    throw Error(
+      'This design is for the older screw-together parts, which do not fit twist-lock parts. Enter your measurements again.',
+    );
   if (obj?.schema_version !== 1 || obj?.cad_version !== CAD_VERSION) throw Error('Unsupported design or CAD version.');
   if (!obj.config || typeof obj.config !== 'object' || Array.isArray(obj.config))
     throw Error('Missing design configuration.');

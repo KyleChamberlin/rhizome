@@ -17,7 +17,7 @@ test.describe('Getting a print kit for a new pot', () => {
     await designer.generate();
 
     const anchor = await designer.downloadPart('Foundation anchor');
-    expect(anchor.name).toBe('anchor.stl');
+    expect(anchor.name).toBe('rhizome-twist-lock-1-65mm-anchor.stl');
     expect(anchor.size[0]).toBeCloseTo(161, 1);
     const section = await designer.downloadPart('Rooting section');
     expect(section.size[2]).toBeCloseTo(144, 1);
@@ -30,6 +30,7 @@ test.describe('Getting a print kit for a new pot', () => {
 
     const { files, manifest, design } = await designer.downloadKit();
     expect(manifest.units).toBe('mm');
+    expect(manifest.connector).toEqual({ version: 'twist-lock-1', pole_d: 65 });
     expect(Object.fromEntries(manifest.parts.map(({ file, qty }) => [file, qty]))).toEqual({
       'stl/anchor.stl': 1,
       'stl/base.stl': 1,
@@ -51,6 +52,15 @@ test.describe('Getting a print kit for a new pot', () => {
     expect(section.bytes).toEqual(await stock('section'));
   });
 
+  test('a small pole can hold a plant and take a thin rod', async ({ designer }) => {
+    await designer.choosePreset('small');
+    await expect(designer.checks).not.toContainText('test prints');
+    await designer.field('Accommodate a continuous shaft').check();
+    await designer.generate();
+    expect((await designer.downloadPart('Rooting section')).size[0]).toBeCloseTo(40, 1);
+    await expect(designer.part('Rod guide')).toHaveCount(1);
+  });
+
   test('a narrow pole without a rod needs no rod guides', async ({ designer }) => {
     await designer.choosePreset('compact');
     await designer.generate();
@@ -61,7 +71,7 @@ test.describe('Getting a print kit for a new pot', () => {
   test('a small test kit tries out the app and the fit, and says it is not for a plant', async ({ designer }) => {
     await designer.choosePreset('test');
     await expect(designer.checks).toContainText('Basic dimensional checks passed');
-    await expect(designer.checks).toContainText('Poles under 48 mm are for test prints, not for holding a plant.');
+    await expect(designer.checks).toContainText('Poles under 40 mm are for test prints, not for holding a plant.');
     await expect(designer.checks).toContainText('The openings in a section this short are too small for roots.');
     await designer.generate();
     const [width, , height] = (await designer.downloadPart('Rooting section')).size;

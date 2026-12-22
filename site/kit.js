@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { CAD_VERSION, designFile, presetFile } from './model.js';
+import { CAD_VERSION, CONNECTOR, designFile, presetFile } from './model.js';
 export const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 export const KIT_DOCUMENTS = Object.freeze({
   'rhizome.scad': 'rhizome.scad',
@@ -17,9 +17,10 @@ export function kitFiles(plan, meshes, documents) {
     'rhizome.json': json(presetFile(plan.config)),
     'print-manifest.json': json({
       cad_version: CAD_VERSION,
+      connector: { version: CONNECTOR, pole_d: plan.config.pole_d },
       units: 'mm',
       parts: plan.parts.map(({ id, qty, size }) => ({ file: `stl/${id}.stl`, qty, size })),
-      note: 'Print fit coupons first; physical testing required. Do not mix connector families.',
+      note: 'Print fit coupons first; physical testing required. Parts fit only the same connector version and pole diameter, never the older screw-thread parts.',
     }),
   };
 }

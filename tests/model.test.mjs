@@ -27,15 +27,15 @@ test('only sizes too small for a plant are called test prints', () => {
     referencePlan({ ...DEFAULT, reinforcement: false, ...design }).warnings.filter((w) =>
       /test prints|for roots/.test(w),
     ).length;
-  assert.equal(calledTest({ pole_d: 48, section_length: 51.4 }), 0);
-  assert.equal(calledTest({ pole_d: 47 }), 1);
+  assert.equal(calledTest({ pole_d: 40, section_length: 51.4 }), 0);
+  assert.equal(calledTest({ pole_d: 39 }), 1);
   assert.equal(calledTest({ section_length: 51 }), 1);
   assert.equal(calledTest({ pole_d: 30, section_length: 40 }), 2);
 });
 test('the smallest sizes the plan names are accepted, and a tenth less is not', () => {
   const roomy = { ...DEFAULT, pot_bottom_d: 300, bed_x: 500, bed_y: 500, bed_z: 500 };
   for (let pole_d = 30; pole_d <= 120; pole_d++)
-    for (const rod_d of [0, 8, 10.5, 12.7, 20].filter((rod) => rod < pole_d - 27)) {
+    for (const rod_d of [0, 8, 10.5, 12.7, 20].filter((rod) => rod < pole_d - 29.1)) {
       const design = { ...roomy, pole_d, ...(rod_d ? { rod_d } : { reinforcement: false }) };
       const { min_soil_h, min_section_h, min_reservoir_h } = referencePlan(design).dimensions;
       const smallest = { soil_height: min_soil_h, section_length: min_section_h, reservoir_height: min_reservoir_h };
@@ -67,8 +67,8 @@ test('reject malformed and untrusted CAD arguments', () => {
 });
 test('design and native customizer roundtrip', () => {
   assert.deepEqual(readDesign(designFile(PRESETS.compact)), PRESETS.compact);
-  assert.throws(() => readDesign({ schema_version: 2, cad_version: '0.1.0', config: DEFAULT }));
-  assert.throws(() => readDesign({ schema_version: 1, cad_version: '0.1.0' }));
+  assert.throws(() => readDesign({ schema_version: 2, cad_version: '0.2.0', config: DEFAULT }));
+  assert.throws(() => readDesign({ schema_version: 1, cad_version: '0.2.0' }));
   const set = presetFile(PRESETS.compact).parameterSets['RHIZOME web design'];
   assert.equal(set.reinforcement, 'false');
   assert.equal(set.part, 'section');
