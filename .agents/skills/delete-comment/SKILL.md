@@ -1,6 +1,6 @@
 ---
 name: delete-comment
-description: Remove comments from code without losing what they knew. Use when lint:comments fails, when you meet a comment, or when asked to clean comments up.
+description: Remove comments from code without losing what they knew. Use when you meet a comment that is already committed, or when asked to clean comments up. For one you just wrote, use write-without-comments.
 ---
 
 # Delete a comment

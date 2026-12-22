@@ -7,12 +7,13 @@ user can use a tape measure and has never 3D printed ([ADR 3](docs/adr/0003-serv
 
 - Tools come from mise. Run `mise install`, then `mise run setup`. `mise tasks` lists the tasks and
   `mise run <task> --help` their arguments. Do not install tools globally or add npm scripts.
+- Not sure where to start, or whether a decision is Kyle's? Read `.agents/skills/ask-kyle/SKILL.md`.
 - Work in RED, GREEN, refactor. Start from a scenario in `tests/e2e`, phrased as what the grower does and sees. Commit
   at every GREEN and again after a refactor.
 - NEVER use conventional commits. Read `.agents/skills/commit-messages/SKILL.md` before the first commit.
 - NEVER write a comment, doc comments included; `mise run lint:comments` enforces it. Read
-  `.agents/skills/write-without-comments/SKILL.md` before writing code and `.agents/skills/delete-comment/SKILL.md` before
-  removing a comment.
+  `.agents/skills/write-without-comments/SKILL.md` before writing code, and `.agents/skills/delete-comment/SKILL.md` before
+  removing a comment that is already committed.
 - ALWAYS use the newest version of every dependency and tool, looked up at its official release channel, never from memory.
   Read `.agents/skills/newest-versions/SKILL.md` before adding, updating or naming a version.
 - Tasks are scripts in `mise/tasks/`. Declare metadata with `#MISE` and arguments with `#USAGE`; do not parse `$1`.
