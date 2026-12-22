@@ -1,0 +1,460 @@
+// SPDX-License-Identifier: MIT
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { blurredLeaf, glow, randomFrom, windowLight, wood } from './textures.js';
+
+const MOODS = {
+  morning: {
+    top: '#6fc3b8',
+    middle: '#d9ecc4',
+    bottom: '#8db98a',
+    sun: '#ffeabf',
+    sunPower: 3700,
+    sky: '#d8f1ea',
+    soil: '#b98a5c',
+    fill: 1.1,
+    room: 0.5,
+    mote: '#fff6d8',
+    moteSize: 0.5,
+    bloom: 0.12,
+    exposure: 0.95,
+    table: '#ffffff',
+    jungle: '#3f8f63',
+  },
+  golden: {
+    top: '#e8674f',
+    middle: '#ffb45e',
+    bottom: '#8c3b3f',
+    sun: '#ffbd84',
+    sunPower: 4300,
+    sky: '#ffc08f',
+    soil: '#8a4634',
+    fill: 0.75,
+    room: 0.36,
+    mote: '#ffdf9b',
+    moteSize: 0.7,
+    bloom: 0.3,
+    exposure: 1,
+    table: '#ffe2c8',
+    jungle: '#7a3a35',
+  },
+  night: {
+    top: '#070f26',
+    middle: '#1b3a5c',
+    bottom: '#0d1a30',
+    sun: '#8fb4ff',
+    sunPower: 2600,
+    sky: '#4467b0',
+    soil: '#1c2540',
+    fill: 0.7,
+    room: 0.16,
+    mote: '#d9ff7a',
+    moteSize: 1.7,
+    bloom: 0.75,
+    exposure: 1.05,
+    table: '#7186b8',
+    jungle: '#0d2b33',
+  },
+};
+export const MOOD_NAMES = Object.keys(MOODS);
+const LOOKS = [
+  { ratio: 0.5, shadows: 0, effects: false },
+  { ratio: 1.25, shadows: 1024, effects: false },
+  { ratio: 2, shadows: 2048, effects: true },
+];
+const FIELD_OF_VIEW = 32;
+const SLOW_FRAME_MS = 38;
+
+const backdrop = () =>
+  new THREE.Mesh(
+    new THREE.SphereGeometry(900, 48, 32),
+    new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      uniforms: {
+        top: { value: new THREE.Color() },
+        middle: { value: new THREE.Color() },
+        bottom: { value: new THREE.Color() },
+      },
+      vertexShader:
+        'varying vec3 at; void main() { at = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `
+        uniform vec3 top; uniform vec3 middle; uniform vec3 bottom; varying vec3 at;
+        void main() {
+          float h = at.y * 1.6;
+          vec3 shade = h > 0.0 ? mix(middle, top, smoothstep(0.0, 0.75, h)) : mix(middle, bottom, smoothstep(0.0, 0.7, -h));
+          float sun = pow(max(0.0, dot(at, normalize(vec3(-0.55, 0.42, -0.72)))), 14.0);
+          gl_FragColor = vec4(shade + sun * 0.22 * middle, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
+    }),
+  );
+
+const table = () => {
+  const fade = document.createElement('canvas');
+  fade.width = 256;
+  fade.height = 256;
+  const ctx = fade.getContext('2d'),
+    ring = ctx.createRadialGradient(128, 128, 48, 128, 128, 127);
+  ring.addColorStop(0, '#ffffff');
+  ring.addColorStop(1, '#000000');
+  ctx.fillStyle = ring;
+  ctx.fillRect(0, 0, 256, 256);
+  const top = new THREE.Mesh(
+    new THREE.CircleGeometry(170, 96),
+    new THREE.MeshStandardMaterial({
+      map: wood(),
+      roughness: 0.62,
+      alphaMap: new THREE.CanvasTexture(fade),
+      transparent: true,
+    }),
+  );
+  top.rotation.x = -Math.PI / 2;
+  top.position.y = -1.5;
+  top.receiveShadow = true;
+  return top;
+};
+
+const motes = (sprite) => {
+  const count = 170,
+    random = randomFrom(77),
+    seeds = new Float32Array(count * 4),
+    places = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    const turn = random() * 6.283,
+      reach = 8 + random() * 62;
+    places.set([Math.cos(turn) * reach, random() * 85, Math.sin(turn) * reach], i * 3);
+    seeds.set([random() * 6.283, 0.3 + random(), random(), 0.4 + random()], i * 4);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(places, 3));
+  geometry.setAttribute('seed', new THREE.BufferAttribute(seeds, 4));
+  const points = new THREE.Points(
+    geometry,
+    new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: {
+        time: { value: 0 },
+        size: { value: 1 },
+        blink: { value: 0 },
+        tint: { value: new THREE.Color() },
+        sprite: { value: sprite },
+        scale: { value: 1 },
+      },
+      vertexShader: `
+        attribute vec4 seed; uniform float time; uniform float size; uniform float blink; uniform float scale; varying float shine;
+        void main() {
+          vec3 p = position + vec3(sin(time * 0.21 * seed.y + seed.x) * 5.0, sin(time * 0.17 + seed.x * 3.0) * 4.0, cos(time * 0.19 * seed.y + seed.x) * 5.0);
+          shine = mix(0.5, pow(0.5 + 0.5 * sin(time * (1.2 + seed.z * 2.0) + seed.x * 5.0), 3.0) * 1.6, blink);
+          vec4 seen = modelViewMatrix * vec4(p, 1.0);
+          gl_PointSize = size * seed.w * scale / -seen.z;
+          gl_Position = projectionMatrix * seen;
+        }`,
+      fragmentShader: `
+        uniform sampler2D sprite; uniform vec3 tint; varying float shine;
+        void main() { gl_FragColor = vec4(tint * shine, texture2D(sprite, gl_PointCoord).a * shine); }`,
+    }),
+  );
+  points.frustumCulled = false;
+  return points;
+};
+
+const farLights = (sprite) => {
+  const random = randomFrom(51),
+    group = new THREE.Group();
+  for (let i = 0; i < 34; i++) {
+    const light = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: sprite,
+        transparent: true,
+        opacity: 0.05 + random() * 0.14,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      }),
+    );
+    const turn = random() * 6.283;
+    light.position.set(Math.cos(turn) * 260, -30 + random() * 190, Math.sin(turn) * 260);
+    light.renderOrder = -1;
+    light.scale.setScalar(18 + random() * 46);
+    group.add(light);
+  }
+  return group;
+};
+
+const jungle = () => {
+  const random = randomFrom(63),
+    map = blurredLeaf(),
+    group = new THREE.Group();
+  for (let i = 0; i < 74; i++) {
+    const turn = (i / 74) * 6.283 + random() * 0.2,
+      high = i % 3 === 0,
+      size = 60 + random() * 90;
+    const leaf = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map,
+        transparent: true,
+        opacity: 0.35 + random() * 0.5,
+        depthWrite: false,
+        rotation: high ? random() * 1.6 - 0.8 : Math.PI + random() * 2.2 - 1.1,
+      }),
+    );
+    leaf.position.set(Math.cos(turn) * 330, high ? 130 + random() * 60 : -40 + random() * 60, Math.sin(turn) * 330);
+    leaf.scale.set(size, size * 1.25, 1);
+    leaf.renderOrder = -2;
+    group.add(leaf);
+  }
+  return group;
+};
+
+export class Stage {
+  constructor(host, { still }) {
+    this.host = host;
+    this.still = still;
+    this.renderer = new THREE.WebGLRenderer({ powerPreference: 'high-performance', antialias: true });
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.toneMapping = THREE.NeutralToneMapping;
+    this.renderer.localClippingEnabled = true;
+    this.renderer.domElement.setAttribute('aria-hidden', 'true');
+    host.replaceChildren(this.renderer.domElement);
+    this.scene = new THREE.Scene();
+    this.software = this.drawnInSoftware();
+    if (!this.software)
+      this.scene.environment = new THREE.PMREMGenerator(this.renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+    this.camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 1, 2000);
+    const sprite = glow();
+    this.sky = backdrop();
+    this.table = table();
+    this.motes = motes(sprite);
+    this.farLights = farLights(sprite);
+    this.jungle = jungle();
+    this.sun = new THREE.SpotLight('#ffffff', 1, 0, 0.42, 0.55, 1.35);
+    this.sun.position.set(-62, 112, 74);
+    this.sun.target.position.set(0, 14, -4);
+    this.sun.map = windowLight();
+    this.sun.shadow.bias = -0.0006;
+    this.sun.shadow.normalBias = 0.12;
+    this.sun.shadow.radius = 1.6;
+    this.sun.shadow.camera.near = 40;
+    this.sun.shadow.camera.far = 320;
+    this.back = new THREE.DirectionalLight('#ffffff', 0.9);
+    this.back.position.set(46, 58, -70);
+    this.fill = new THREE.HemisphereLight('#ffffff', '#ffffff', 1);
+    this.scene.add(
+      this.sky,
+      this.table,
+      this.jungle,
+      this.motes,
+      this.farLights,
+      this.sun,
+      this.sun.target,
+      this.back,
+      this.fill,
+    );
+    this.composer = new EffectComposer(
+      this.renderer,
+      new THREE.WebGLRenderTarget(4, 4, { samples: 4, type: THREE.HalfFloatType }),
+    );
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.2, 0.7, 1);
+    this.composer.addPass(new RenderPass(this.scene, this.camera));
+    this.composer.addPass(this.bloom);
+    this.composer.addPass(new OutputPass());
+    this.view = { target: new THREE.Vector3(0, 12, 0), distance: 90, turn: -0.35, tilt: 0.2 };
+    this.goal = { target: new THREE.Vector3(0, 12, 0), distance: 90, turn: -0.35, tilt: 0.2, zoom: 1 };
+    this.margins = { left: 0, right: 0, top: 0, bottom: 0 };
+    this.shake = 0;
+    this.tasks = new Set();
+    this.frameListeners = [];
+    this.mood = { ...MOODS.morning };
+    this.setMood('morning', true);
+    this.setLook(this.software ? 0 : 2);
+    this.watchSpeed();
+    this.steer();
+    new ResizeObserver(() => this.resize()).observe(host);
+    this.resize();
+    this.last = performance.now();
+    this.renderer.setAnimationLoop(() => this.frame());
+  }
+  drawnInSoftware() {
+    const gl = this.renderer.getContext(),
+      info = gl.getExtension('WEBGL_debug_renderer_info');
+    return /swiftshader|llvmpipe|software/i.test(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '');
+  }
+  setLook(level) {
+    this.look = level;
+    const { shadows } = LOOKS[level];
+    this.jungle.visible = level > 0;
+    this.farLights.visible = level > 0;
+    this.renderer.shadowMap.enabled = shadows > 0;
+    this.sun.castShadow = shadows > 0;
+    if (shadows) this.sun.shadow.mapSize.set(shadows, shadows);
+    this.sun.shadow.map?.dispose();
+    this.sun.shadow.map = null;
+    this.scene.traverse(({ material }) => {
+      for (const each of [material].flat()) if (each) each.needsUpdate = true;
+    });
+    this.resize();
+  }
+  watchSpeed() {
+    this.timing = { frames: 0, since: performance.now() };
+  }
+  easeOff(now) {
+    this.timing.frames++;
+    if (this.timing.frames < 45) return;
+    const average = (now - this.timing.since) / this.timing.frames;
+    if (average > SLOW_FRAME_MS && average < 1000 && this.look > 0) this.setLook(this.look - 1);
+    this.watchSpeed();
+  }
+  setMood(name, now = false) {
+    this.moodName = name;
+    const to = MOODS[name],
+      from = { ...this.mood };
+    const mix = (key, t) =>
+      typeof to[key] === 'number'
+        ? from[key] + (to[key] - from[key]) * t
+        : `#${new THREE.Color(from[key]).lerp(new THREE.Color(to[key]), t).getHexString()}`;
+    const apply = (t) => {
+      for (const key of Object.keys(to)) this.mood[key] = mix(key, t);
+      const { mood } = this;
+      for (const key of ['top', 'middle', 'bottom']) this.sky.material.uniforms[key].value.set(mood[key]);
+      this.sun.color.set(mood.sun);
+      this.sun.intensity = mood.sunPower;
+      this.back.color.set(mood.sun);
+      this.fill.color.set(mood.sky);
+      this.fill.groundColor.set(mood.soil);
+      this.fill.intensity = mood.fill * (this.software ? 1.8 : 1);
+      this.scene.environmentIntensity = mood.room;
+      this.table.material.color.set(mood.table);
+      for (const { material } of this.jungle.children) material.color.set(mood.jungle);
+      this.motes.material.uniforms.tint.value.set(mood.mote);
+      this.motes.material.uniforms.size.value = mood.moteSize;
+      this.motes.material.uniforms.blink.value = name === 'night' ? t : 1 - t;
+      this.bloom.strength = mood.bloom;
+      this.renderer.toneMappingExposure = mood.exposure;
+    };
+    if (now) apply(1);
+    else this.play(1400, apply);
+  }
+  play(duration, draw, { delay = 0, ease = (t) => t * t * (3 - 2 * t) } = {}) {
+    return new Promise((resolve) => {
+      const task = {
+        start: performance.now() + (this.still ? 0 : delay),
+        duration: this.still ? 1 : duration,
+        draw,
+        ease,
+        resolve,
+      };
+      this.tasks.add(task);
+    });
+  }
+  onFrame(listener) {
+    this.frameListeners.push(listener);
+  }
+  lookAt({ target, width, height, turn, tilt }) {
+    const { clientWidth: w, clientHeight: h } = this.host,
+      { left, right, top, bottom } = this.margins;
+    const freeHeight = Math.max(0.3, (h - top - bottom) / h),
+      freeWidth = Math.max(0.3, (w - left - right) / w),
+      half = Math.tan((FIELD_OF_VIEW * Math.PI) / 360);
+    this.goal.target.copy(target);
+    this.goal.distance = Math.max(height / (2 * half * freeHeight), width / (2 * half * (w / h) * freeWidth));
+    if (turn !== undefined) this.goal.turn = turn;
+    if (tilt !== undefined) this.goal.tilt = tilt;
+  }
+  steer() {
+    const element = this.renderer.domElement;
+    element.addEventListener('pointerdown', (event) => {
+      element.setPointerCapture(event.pointerId);
+      const start = { x: event.clientX, y: event.clientY, turn: this.goal.turn, tilt: this.goal.tilt };
+      const move = (e) => {
+        this.goal.turn = start.turn - (e.clientX - start.x) * 0.006;
+        this.goal.tilt = Math.min(1.25, Math.max(0.02, start.tilt + (e.clientY - start.y) * 0.004));
+      };
+      const end = () => {
+        element.removeEventListener('pointermove', move);
+        element.removeEventListener('pointerup', end);
+        element.removeEventListener('pointercancel', end);
+      };
+      element.addEventListener('pointermove', move);
+      element.addEventListener('pointerup', end);
+      element.addEventListener('pointercancel', end);
+    });
+    element.addEventListener(
+      'wheel',
+      (event) => {
+        event.preventDefault();
+        this.goal.zoom = Math.min(1.8, Math.max(0.45, this.goal.zoom * Math.exp(event.deltaY * 0.0012)));
+      },
+      { passive: false },
+    );
+  }
+  resize() {
+    const { clientWidth: w, clientHeight: h } = this.host;
+    if (!w || !h) return;
+    const ratio = Math.min(LOOKS[this.look].ratio, window.devicePixelRatio || 1);
+    this.renderer.setPixelRatio(ratio);
+    this.renderer.setSize(w, h);
+    this.composer.setPixelRatio(ratio);
+    this.composer.setSize(w, h);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+    this.motes.material.uniforms.scale.value = h * ratio * 1.8;
+    this.onResize?.();
+  }
+  setMargins(margins) {
+    this.margins = margins;
+  }
+  project(point) {
+    const seen = point.clone().project(this.camera),
+      { clientWidth: w, clientHeight: h } = this.host;
+    return { x: (seen.x * 0.5 + 0.5) * w, y: (-seen.y * 0.5 + 0.5) * h };
+  }
+  moveCamera(step) {
+    const { view, goal, camera, host, margins } = this,
+      ease = this.still ? 1 : 1 - Math.exp(-step * 4.2);
+    view.target.lerp(goal.target, ease);
+    view.distance += (goal.distance * goal.zoom - view.distance) * ease;
+    view.turn += (goal.turn - view.turn) * ease;
+    view.tilt += (goal.tilt - view.tilt) * ease;
+    const drift = this.still ? 0 : Math.sin(this.last * 0.00016) * 0.05,
+      flat = Math.cos(view.tilt) * view.distance;
+    camera.position.set(
+      view.target.x + Math.sin(view.turn + drift) * flat,
+      view.target.y + Math.sin(view.tilt) * view.distance,
+      view.target.z + Math.cos(view.turn + drift) * flat,
+    );
+    if (this.shake > 0.001) {
+      camera.position.y += Math.sin(this.last * 0.09) * this.shake;
+      this.shake *= Math.exp(-step * 9);
+    }
+    camera.lookAt(view.target);
+    const { clientWidth: w, clientHeight: h } = host;
+    camera.setViewOffset(w, h, (margins.right - margins.left) / 2, (margins.bottom - margins.top) / 2, w, h);
+    camera.updateMatrixWorld();
+  }
+  frame() {
+    const now = performance.now(),
+      step = Math.min(0.1, (now - this.last) / 1000);
+    this.last = now;
+    for (const task of this.tasks) {
+      if (now < task.start) continue;
+      const t = Math.min(1, (now - task.start) / task.duration);
+      task.draw(task.ease(t));
+      if (t < 1) continue;
+      this.tasks.delete(task);
+      task.resolve();
+    }
+    this.moveCamera(step);
+    if (!this.still) this.motes.material.uniforms.time.value = now / 1000;
+    for (const listener of this.frameListeners) listener(now / 1000, step);
+    if (LOOKS[this.look].effects) this.composer.render(step);
+    else this.renderer.render(this.scene, this.camera);
+    this.easeOff(now);
+  }
+}
