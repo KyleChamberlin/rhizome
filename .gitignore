@@ -4,3 +4,6 @@ core/target/
 site/vendor/rust/
 .DS_Store
 __pycache__/
+test-results/
+playwright-report/
+.ruff_cache/

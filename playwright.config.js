@@ -1,0 +1,33 @@
+import { defineConfig, devices } from '@playwright/test';
+
+const preview = (port, args) => ({
+  command: `pnpm exec vite preview --host 127.0.0.1 --strictPort --bypass-lock --port ${port} ${args}`,
+  url: `http://127.0.0.1:${port}/`,
+  reuseExistingServer: false,
+});
+
+export default defineConfig({
+  testDir: 'tests/e2e',
+  fullyParallel: true,
+  forbidOnly: Boolean(process.env.CI),
+  reporter: [['list'], ['html', { open: 'never' }]],
+  use: { ...devices['Desktop Chrome'], trace: 'retain-on-failure' },
+  projects: [
+    {
+      // The production build, served from a subpath as a static host would.
+      name: 'app',
+      testIgnore: 'source-preview.spec.js',
+      use: { baseURL: 'http://127.0.0.1:4317/rhizome/' },
+    },
+    {
+      // site/ served as plain files, with no build step.
+      name: 'source-preview',
+      testMatch: 'source-preview.spec.js',
+      use: { baseURL: 'http://127.0.0.1:4318/' },
+    },
+  ],
+  webServer: [
+    { ...preview(4317, '--base /rhizome/'), url: 'http://127.0.0.1:4317/rhizome/' },
+    preview(4318, '--outDir .'),
+  ],
+});

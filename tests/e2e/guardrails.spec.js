@@ -1,0 +1,60 @@
+import { expect, test } from './designer.js';
+
+test.describe('Being kept away from a kit that will not work', () => {
+  test.beforeEach(({ designer }) => designer.open());
+
+  for (const [mistake, measurements, advice] of [
+    ['soil too shallow for the base', { 'Soil depth': 50 }, 'Soil depth must be at least 65.3 mm.'],
+    ['a rod too thick for the pole', { 'Pole diameter': 50 }, 'Rod is too large for this connector'],
+    ['a section taller than the printer', { Z: 150 }, 'Rooting section exceeds the printer envelope.'],
+    ['a pot too narrow for the pole', { 'Floor diameter': 60 }, 'does not fit the measured pot'],
+    ['a missing measurement', { 'Floor diameter': '' }, 'must be a finite number'],
+  ]) {
+    test(`${mistake} is explained and cannot be generated`, async ({ designer }) => {
+      await designer.measure(measurements);
+      await expect(designer.checks).toContainText('Design needs attention');
+      await expect(designer.checks).toContainText(advice);
+      await expect(designer.generateButton).toBeDisabled();
+    });
+  }
+
+  test('changing the design withdraws files made for the old one', async ({ designer }) => {
+    await designer.generate();
+    await designer.measure({ 'Floor diameter': 170 });
+    await expect(designer.kitStatus).toHaveText('Not generated');
+    await expect(designer.zipButton).toBeDisabled();
+    await expect(designer.part('Foundation anchor').getByRole('button')).toBeDisabled();
+  });
+
+  test('editing during generation abandons the outdated kit', async ({ designer }) => {
+    await designer.measure({ 'Floor diameter': 170 });
+    await designer.generateButton.click();
+    await expect(designer.kitStatus).toHaveText('Generating');
+    await designer.measure({ 'Floor diameter': 168 });
+    await expect(designer.kitStatus).toHaveText('Not generated');
+    await designer.generate();
+    expect((await designer.downloadPart('Foundation anchor')).size[0]).toBeCloseTo(165, 1);
+  });
+
+  test('generation can be cancelled', async ({ designer, page }) => {
+    await designer.measure({ 'Floor diameter': 170 });
+    await designer.generateButton.click();
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await expect(designer.kitStatus).toHaveText('Not generated');
+    await expect(designer.zipButton).toBeDisabled();
+    await expect(designer.generateButton).toBeEnabled();
+  });
+
+  test('a failure in the CAD engine is reported, releases nothing, and can be retried', async ({ designer, page }) => {
+    await page.route('**/rhizome.scad', (route) => route.fulfill({ body: 'assert(false, "broken source");' }));
+    await designer.measure({ 'Floor diameter': 170 });
+    await designer.generateButton.click();
+    await expect(designer.error).toContainText('broken source', { timeout: 60_000 });
+    await expect(designer.kitStatus).toHaveText('Not generated');
+    await expect(designer.zipButton).toBeDisabled();
+
+    await page.unroute('**/rhizome.scad');
+    await designer.generate();
+    await expect(designer.error).toBeHidden();
+  });
+});
