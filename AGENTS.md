@@ -10,6 +10,9 @@ user can use a tape measure and has never 3D printed ([ADR 3](docs/adr/0003-serv
 - Work in RED, GREEN, refactor. Start from a scenario in `tests/e2e`, phrased as what the grower does and sees. Commit
   at every GREEN and again after a refactor.
 - NEVER use conventional commits. Read `.agents/skills/commit-messages/SKILL.md` before the first commit.
+- NEVER write a comment, doc comments included; `mise run lint:comments` enforces it. Read
+  `.agents/skills/write-without-comments/SKILL.md` before writing code and `.agents/skills/delete-comment/SKILL.md` before
+  removing a comment.
 - Tasks are scripts in `mise/tasks/`. Declare metadata with `#MISE` and arguments with `#USAGE`; do not parse `$1`.
 
 | When                         | Run                                       |
@@ -39,7 +42,8 @@ user can use a tape measure and has never 3D printed ([ADR 3](docs/adr/0003-serv
 ## Decisions and background
 
 Decisions live in `docs/adr`. Read the relevant ones before changing direction. When you make a new one, add a record of at
-most 75 lines with `mise exec -- adr new <title>` and say whether the user asked for it.
+most 75 lines with `mise exec -- adr new <title>` and say whether the user asked for it. Known shortcuts are in
+`docs/issues`.
 
 Read these when the task needs them, not up front:
 

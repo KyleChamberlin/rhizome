@@ -128,6 +128,7 @@ if (excess)
   what the code does    a name
   how it behaves        a test
   why it is this way    a decision record in docs/adr
-  what is wrong with it an issue in docs/issues`);
+  what is wrong with it an issue in docs/issues
+See .agents/skills/write-without-comments/SKILL.md`);
 if (slack) console.error('Fewer comments than allowed. Keep it that way: mise run lint:comments --tighten');
 process.exit(excess || slack ? 1 : 0);

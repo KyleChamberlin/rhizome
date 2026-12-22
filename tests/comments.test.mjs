@@ -67,7 +67,8 @@ test('more comments than allowed fail, name the line and say where the thought b
   assert.equal(status, 1);
   assert.match(stderr, /a\.js: 2 comments, 1 allowed/);
   assert.match(stderr, /a\.js:3: \/\/ two/);
-  for (const place of [/name/, /test/, /docs\/adr/, /docs\/issues/]) assert.match(stderr, place);
+  for (const place of [/name/, /test/, /docs\/adr/, /docs\/issues/, /write-without-comments\/SKILL\.md/])
+    assert.match(stderr, place);
 });
 
 test('fewer comments than allowed fail until the baseline is tightened', async (t) => {
