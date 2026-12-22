@@ -68,6 +68,7 @@ const LOOKS = [
 ];
 const FIELD_OF_VIEW = 32;
 const SLOW_FRAME_MS = 38;
+const SOFTWARE_FRAME_MS = 100;
 
 const backdrop = () =>
   new THREE.Mesh(
@@ -439,8 +440,9 @@ export class Stage {
     camera.updateMatrixWorld();
   }
   frame() {
-    const now = performance.now(),
-      step = Math.min(0.1, (now - this.last) / 1000);
+    const now = performance.now();
+    if (this.software && now - this.last < SOFTWARE_FRAME_MS) return;
+    const step = Math.min(0.1, (now - this.last) / 1000);
     this.last = now;
     for (const task of this.tasks) {
       if (now < task.start) continue;

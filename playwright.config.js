@@ -16,7 +16,13 @@ export default defineConfig({
   projects: [
     {
       name: 'app',
-      testIgnore: 'source-preview.spec.js',
+      testIgnore: ['source-preview.spec.js', 'beta.spec.js'],
+      use: { baseURL: 'http://127.0.0.1:4317/rhizome/' },
+    },
+    {
+      name: 'beta',
+      testMatch: 'beta.spec.js',
+      workers: 2,
       use: { baseURL: 'http://127.0.0.1:4317/rhizome/' },
     },
     {
