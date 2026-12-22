@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+#MISE description="Hold a commit message to Tim Pope's format; no conventional commits"
+#USAGE arg "<file>" help="File holding the commit message"
+set -euo pipefail
+
+# What git will keep: everything above the scissors line, without comments.
+message=$(sed -e '/^# -* >8 -*$/,$d' -e '/^#/d' "${usage_file?}")
+subject=${message%%$'\n'*}
+
+# Written by git, or squashed away before anyone reads them.
+case $subject in "Merge "* | "Revert "* | "fixup! "* | "squash! "* | "amend! "*) exit 0 ;; esac
+
+problems=()
+if [ -z "$subject" ]; then problems+=("The subject is empty."); fi
+if [[ $subject =~ ^[[:alpha:]]+(\([^\)]*\))?!?:[[:space:]] ]]; then
+  problems+=("No conventional commits: drop the \"${BASH_REMATCH[0]% }\" prefix.")
+fi
+if ((${#subject} > 50)); then problems+=("The subject has ${#subject} characters; the limit is 50."); fi
+if [[ $subject =~ ^[[:lower:]] ]]; then problems+=("Start the subject with a capital letter."); fi
+if [[ $subject == *. ]]; then problems+=("Drop the full stop from the subject."); fi
+
+number=0
+while IFS= read -r line; do
+  number=$((number + 1))
+  if ((number == 2)) && [ -n "$line" ]; then problems+=("Leave line 2 blank, between subject and body."); fi
+  if ((number > 2 && ${#line} > 72)) && [[ $line != *://* ]]; then
+    problems+=("Wrap line $number at 72 characters; it has ${#line}.")
+  fi
+done <<<"$message"
+
+if ((${#problems[@]} > 0)); then
+  printf '%s\n' "${problems[@]}" "See .agents/skills/commit-messages/SKILL.md" >&2
+  exit 1
+fi
