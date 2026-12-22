@@ -2,7 +2,8 @@
 #MISE description="Move every tool and dependency to its newest release; review, then run check"
 set -euo pipefail
 
-mise upgrade --bump --no-global
+# Stop at this directory, so that configuration in parent directories is left alone.
+MISE_CEILING_PATHS="$(dirname "$PWD")" mise upgrade --bump --no-global
 pnpm update --latest
 cargo update --manifest-path core/Cargo.toml
 uv lock --upgrade --script tests/native_cad.py
