@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 import { json, KIT_DOCUMENTS, kitFiles } from './kit.js';
+import { makeKit } from './kit-maker.js';
 import {
   CONNECTOR,
   cadKey,
@@ -14,7 +15,6 @@ import {
   referencePlan,
   stockMatch,
 } from './model.js';
-import { checkBinaryStl, matchesPlan } from './stl.js';
 
 const $ = (id) => document.getElementById(id),
   form = $('form');
@@ -31,8 +31,7 @@ let config = { ...DEFAULT },
   mode = 'assembled',
   meshKey = '',
   meshes = new Map(),
-  active = null,
-  jobNumber = 0;
+  active = null;
 let message = 'Ready to configure.',
   problem = '',
   focus = 'assembly';
@@ -199,8 +198,8 @@ function render() {
   $('save').disabled = !plan;
   $('exportPreset').disabled = !valid;
   $('progress').hidden = !active;
-  $('progress').max = active?.parts.length || 1;
-  $('progress').value = active?.results.size || 0;
+  $('progress').max = active?.total || 1;
+  $('progress').value = active?.done || 0;
   $('generationError').hidden = !problem;
   $('generationError').textContent = problem;
   $('progressText').textContent =
@@ -306,96 +305,46 @@ function drawSchematic() {
   $('schematic').innerHTML = body;
 }
 function stopJob(text = 'Generation cancelled.') {
-  if (active) {
-    active.abort.abort();
-    active.worker?.terminate();
-    active = null;
-  }
+  active?.abort.abort();
+  active = null;
   message = text;
   problem = '';
 }
-function fail(job, e) {
-  if (active !== job) return;
-  job.worker?.terminate();
-  active = null;
-  problem = String(e?.message || e);
-  message = 'No kit exported. Resolve the error and try again.';
-  render();
-}
-function accept(job, id, bytes, metadata) {
-  if (active !== job) return;
-  const part = job.parts.find((p) => p.id === id);
-  if (!part || job.results.has(id)) throw Error('Unexpected or duplicate STL from generator');
-  const check = metadata || checkBinaryStl(bytes);
-  if (!matchesPlan(check.size, part.size))
-    throw Error(`${LABELS[id]} dimensions differ from plan: ${check.size.map((x) => x.toFixed(2)).join(' × ')} mm.`);
-  job.results.set(id, bytes);
-  message = `${job.results.size} of ${job.parts.length} unique components ready.`;
-  render();
-}
-function finish(job) {
-  if (active !== job) return;
-  if (job.results.size !== job.parts.length) {
-    fail(job, Error('Incomplete part family'));
-    return;
-  }
-  job.worker?.terminate();
-  meshes = job.results;
-  meshKey = cadKey(job.config);
-  active = null;
-  message = 'Matched kit ready. Print the two fit coupons first.';
-  problem = '';
-  render();
-}
 async function generate() {
   if (!plan || plan.errors.length || active) return;
-  const c = normalize(plan.config);
-  if (!stockMatch(c) && (!rustReady || !bundled)) return;
-  const job = {
-    id: ++jobNumber,
-    config: c,
-    parts: plan.parts.map((p) => ({ ...p })),
-    results: new Map(),
-    abort: new AbortController(),
-    worker: null,
-  };
+  const chosen = plan,
+    stock = stockMatch(chosen.config);
+  if (!stock && (!rustReady || !bundled)) return;
+  const job = { abort: new AbortController(), total: chosen.parts.length, done: 0 };
   active = job;
   problem = '';
-  message = stockMatch(c) ? 'Loading exact original STL assets…' : 'Loading CAD engine in a worker…';
+  message = stock ? 'Loading exact original STL assets…' : 'Loading CAD engine in a worker…';
   render();
+  const report = (text) => {
+    message = text;
+    render();
+  };
   try {
-    if (stockMatch(c)) {
-      for (const p of job.parts) {
-        if (active !== job) return;
-        const r = await getAsset(`stl/${p.id}.stl`, job.abort.signal);
-        const bytes = new Uint8Array(await r.arrayBuffer());
-        accept(job, p.id, bytes);
-      }
-      finish(job);
-      return;
-    }
-    const source = await (await getAsset('rhizome.scad', job.abort.signal)).text();
+    const made = await makeKit(chosen, {
+      getAsset,
+      signal: job.abort.signal,
+      onStart: (id) => report(`Generating ${LABELS[id]}…`),
+      onPart: (_id, _bytes, done) => {
+        job.done = done;
+        report(`${done} of ${job.total} unique components ready.`);
+      },
+    });
     if (active !== job) return;
-    const worker = new Worker(new URL('./cad-worker.js', import.meta.url), { type: 'module' });
-    job.worker = worker;
-    worker.onerror = (e) => fail(job, Error(e.message || 'CAD worker failed to initialize'));
-    worker.onmessage = ({ data }) => {
-      if (active !== job || data.id !== job.id) return;
-      try {
-        if (data.type === 'progress') {
-          message = `Generating ${LABELS[data.part]}…`;
-          render();
-        } else if (data.type === 'part') accept(job, data.part, data.bytes, data.metadata);
-        else if (data.type === 'done') finish(job);
-        else if (data.type === 'error') fail(job, Error(data.message));
-      } catch (e) {
-        fail(job, e);
-      }
-    };
-    worker.postMessage({ id: job.id, config: job.config, parts: job.parts.map((p) => p.id), source });
+    meshes = made;
+    meshKey = cadKey(chosen.config);
+    message = 'Matched kit ready. Print the two fit coupons first.';
   } catch (e) {
-    fail(job, e);
+    if (active !== job) return;
+    problem = String(e?.message || e);
+    message = 'No kit exported. Resolve the error and try again.';
   }
+  active = null;
+  render();
 }
 async function downloadZip() {
   if (!complete()) return;
