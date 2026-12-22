@@ -36,7 +36,7 @@ def load_solid(path):
 def check(part, wasm_dir, native_dir):
     out = native_dir / f"{part['id']}.stl"
     command = ["openscad", "--export-format", "binstl", "-o", str(out), *part["args"], str(ROOT / "cad/rhizome.scad")]
-    result = subprocess.run(command, capture_output=True, text=True, timeout=180)
+    result = subprocess.run(command, check=False, capture_output=True, text=True, timeout=180)
     if result.returncode or "ERROR:" in result.stderr:
         raise RuntimeError(result.stderr)
     native, wasm = load_solid(out), load_solid(wasm_dir / out.name)

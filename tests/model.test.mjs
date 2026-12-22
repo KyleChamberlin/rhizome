@@ -51,7 +51,7 @@ for (const p of referencePlan(DEFAULT).parts)
     const b = await get(`site/assets/stl/${p.id}.stl`);
     const meta = checkBinaryStl(b);
     assert(meta.triangles > 0);
-    meta.size.forEach((x, i) => assert(Math.abs(x - p.size[i]) < 0.6, `${p.id} ${x} != ${p.size[i]}`));
+    for (const [i, x] of meta.size.entries()) assert(Math.abs(x - p.size[i]) < 0.6, `${p.id} ${x} != ${p.size[i]}`);
   });
 test('invalid STL rejected', async () => {
   const b = await get('site/assets/stl/section.stl');
@@ -75,9 +75,9 @@ test('collapsed triangles are dropped without disturbing the rest', () => {
     const b = new Uint8Array(84 + 50 * faces.length),
       v = new DataView(b.buffer);
     v.setUint32(80, faces.length, true);
-    faces.forEach((f, i) =>
-      f.forEach((c, j) => corner[c].forEach((x, k) => v.setFloat32(96 + i * 50 + j * 12 + k * 4, x, true))),
-    );
+    for (const [i, f] of faces.entries())
+      for (const [j, c] of f.entries())
+        for (const [k, x] of corner[c].entries()) v.setFloat32(96 + i * 50 + j * 12 + k * 4, x, true);
     return b;
   };
   assert.deepEqual(
@@ -90,7 +90,7 @@ test('collapsed triangles are dropped without disturbing the rest', () => {
 test('CAD adapter uses current parameters, exact binary bytes and documented CLI', async () => {
   const b = await get('site/assets/stl/section.stl');
   let args, source;
-  const fake = async (options) => ({
+  const fake = async () => ({
     FS: {
       writeFile: (name, s) => {
         assert.equal(name, '/input.scad');

@@ -226,6 +226,7 @@ function updateView() {
     try {
       viewer.show(plan, meshes, mode, focus);
     } catch (e) {
+      console.error('3D viewer failed; falling back to the schematic.', e);
       viewer.dispose();
       viewer = null;
       updateView();

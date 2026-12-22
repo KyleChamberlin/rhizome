@@ -11,8 +11,8 @@
   <body>
     <header class="top">
       <a class="brand" href="./"
-        ><span class="mark" aria-hidden="true"
-          ><svg viewBox="0 0 36 36">
+        ><span class="mark"
+          ><svg viewBox="0 0 36 36" aria-hidden="true">
             <path
               d="M18 32V11m0 10C7 21 4 14 4 6c8 0 14 5 14 15Zm0-4C18 9 24 4 32 4c0 8-6 13-14 13Z"
               fill="none"
@@ -36,8 +36,8 @@
           <p class="subtitle">Fit your pot. Configure the rooting surface. Print a matched, modular kit.</p>
         </div>
         <div class="intro-actions">
-          <button id="import" class="secondary">Open design</button
-          ><button id="save" class="secondary">Save design</button><input
+          <button type="button" id="import" class="secondary">Open design</button
+          ><button type="button" id="save" class="secondary">Save design</button><input
             type="file"
             accept=".json,application/json"
             id="file"
@@ -53,7 +53,7 @@
               <p class="eyebrow">01 / CONFIGURE</p>
               <h2>Your design</h2>
             </div>
-            <button class="textbutton" id="reset">Reset</button>
+            <button type="button" class="textbutton" id="reset">Reset</button>
           </div>
           <label class="field full"
             ><span>Starting preset</span
@@ -244,8 +244,8 @@
                 <h2>Assembly</h2>
               </div>
               <div class="switch" role="group" aria-label="Assembly mode">
-                <button id="assembled" class="selected" aria-pressed="true">Assembled</button
-                ><button id="exploded" aria-pressed="false">Exploded</button>
+                <button type="button" id="assembled" class="selected" aria-pressed="true">Assembled</button
+                ><button type="button" id="exploded" aria-pressed="false">Exploded</button>
               </div>
             </div>
             <div class="viewport">
@@ -256,7 +256,9 @@
                 <label for="focus" class="sr-only">Inspect component</label
                 ><select id="focus">
                   <option value="assembly">Full assembly</option>
-                </select><button id="fit" aria-label="Fit model to view" title="Fit view" disabled>Fit</button>
+                </select><button type="button" id="fit" aria-label="Fit model to view" title="Fit view" disabled>
+                  Fit
+                </button>
               </div>
             </div>
             <div class="viewcaption" id="viewCaption">
@@ -298,12 +300,12 @@
               <progress id="progress" max="1" value="0" hidden></progress>
               <div id="generationError" class="error" role="alert" hidden></div>
               <div class="actions">
-                <button class="primary" id="generate">Generate print kit</button
-                ><button class="secondary" id="cancel" hidden>Cancel</button
-                ><button class="secondary" id="zip" disabled>Download ZIP</button>
+                <button type="button" class="primary" id="generate">Generate print kit</button
+                ><button type="button" class="secondary" id="cancel" hidden>Cancel</button
+                ><button type="button" class="secondary" id="zip" disabled>Download ZIP</button>
               </div>
               <div class="minor-actions">
-                <button class="textbutton" id="exportPreset">OpenSCAD preset</button
+                <button type="button" class="textbutton" id="exportPreset">OpenSCAD preset</button
                 ><a href="./assets/rhizome.scad" download>CAD source</a
                 ><a href="./assets/HARDWARE-README.md" target="_blank" rel="noopener">Print & assembly guide</a>
               </div>
