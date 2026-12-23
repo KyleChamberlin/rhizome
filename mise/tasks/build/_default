@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #MISE description="Build the static site into dist/"
-#MISE depends=["build:core", "assets check"]
+#MISE depends=["build:core", "build:engine", "assets check"]
 set -euo pipefail
 
 pnpm exec vite build
 cp -R site/assets/. dist/assets/
+cp site/vendor/openscad/COPYING dist/assets/OPENSCAD-COPYING.txt

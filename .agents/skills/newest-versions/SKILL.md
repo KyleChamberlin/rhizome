@@ -41,6 +41,8 @@ tell the user what breaks. Do not settle for an older one on your own.
 `mise run update` moves nearly everything. Look these up yourself, because it does not move them:
 
 - OpenSCAD in `mise.toml`: the version and the three download addresses.
+- The CAD engine in `mise.toml`: version, address and checksum, and the link in `site/index.html`. A new release also
+  needs its `COPYING` in `site/vendor/openscad`.
 - A new major version of a crate, and `wasm-bindgen` in `core/Cargo.toml`, which must equal the version in `mise.toml`.
 - The actions in `.github/workflows`, pinned to exact releases.
 - Anything released in the last day.

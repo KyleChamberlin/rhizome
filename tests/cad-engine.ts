@@ -1,19 +1,17 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import createOpenSCAD from '@lofcz/openscad-wasm';
 import type { CreateEngine } from '../site/cad-job.ts';
 import { PARTS, scadArgs } from '../site/model.ts';
 import { sure } from '../site/typed.ts';
+import createOpenSCAD from '../site/vendor/openscad/openscad.js';
 
-const wasm = new WebAssembly.Module(
-  readFileSync(new URL('openscad.wasm', import.meta.resolve('@lofcz/openscad-wasm'))),
-);
+const wasm = new WebAssembly.Module(readFileSync(new URL('../site/vendor/openscad/openscad.wasm', import.meta.url)));
 export const source = readFileSync(new URL('../cad/rhizome.scad', import.meta.url), 'utf8');
 
 export const createEngine: CreateEngine = (options) =>
   createOpenSCAD({
     ...options,
-    instantiateWasm(imports: WebAssembly.Imports, done: (instance: WebAssembly.Instance) => void) {
+    instantiateWasm(imports, done) {
       WebAssembly.instantiate(wasm, imports).then(done);
       return {};
     },
@@ -25,7 +23,7 @@ export async function evaluate(config: unknown, part: string, query = '') {
   const engine = await createEngine({ noInitialRun: true, print() {}, printErr() {} });
   engine.FS.writeFile('/input.scad', [source, withoutShapes, query].join('\n'));
   engine.callMain(['/input.scad', '-o', '/out.echo', ...scadArgs(config, part)]);
-  return new TextDecoder().decode(engine.FS.readFile('/out.echo', { encoding: 'binary' }));
+  return new TextDecoder().decode(engine.FS.readFile('/out.echo'));
 }
 
 const SLOT_MM = 1000;
@@ -38,7 +36,7 @@ export async function overlaps(config: unknown, poses: string[], overrides = '')
   engine.FS.writeFile('/input.scad', [source, 'module lid() {}', overrides, ...probes].join('\n'));
   const args = ['/input.scad', '--backend', 'Manifold', '--export-format', 'binstl', '-o', '/out.stl'];
   engine.callMain([...args, ...scadArgs(config, 'lid')]);
-  const view = new DataView(engine.FS.readFile('/out.stl', { encoding: 'binary' }).buffer);
+  const view = new DataView(engine.FS.readFile('/out.stl').buffer);
   const volumes = poses.map(() => -1);
   for (let at = 84; at < view.byteLength; at += 50) {
     const vertex = (corner: number): Point => {

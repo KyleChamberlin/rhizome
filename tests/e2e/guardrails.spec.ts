@@ -102,3 +102,11 @@ test('standard files asked for while the page still loads are not cancelled', as
   await page.goto('./');
   await designer.generate();
 });
+
+test('the licence of the CAD engine comes with the page', async ({ designer, page }) => {
+  await designer.open();
+  const licence = page.getByRole('link', { name: 'GPL-2.0' });
+  const answer = await page.request.get(new URL(sure(await licence.getAttribute('href')), page.url()).href);
+  expect(answer.ok()).toBe(true);
+  expect(await answer.text()).toContain('GNU GENERAL PUBLIC LICENSE');
+});

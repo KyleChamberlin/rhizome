@@ -31,6 +31,7 @@ Complete kit, or nothing    kit-maker.ts, shared by both pages
 | `site/model.ts`                                                                         | Defaults, presets, input normalisation, CAD key and arguments, TypeScript planner       |
 | `site/app.ts`                                                                           | Page state and events                                                                   |
 | `site/cad-adapter.ts`, `cad-job.ts`, `cad-worker.ts`                                    | Engine boundary, one part render, the job running in a worker                           |
+| `site/vendor/openscad`                                                                  | Types and licence of the CAD engine; `mise run build:engine` puts the engine there      |
 | `site/stl.ts`                                                                           | Binary STL checks and clean-up                                                          |
 | `site/placement.ts`                                                                     | Where each part stands in the 3D view                                                   |
 | `site/kit-maker.ts`                                                                     | Stock files or the CAD worker; a checked, complete kit or an error                      |

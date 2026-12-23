@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="Serve the app with hot reload"
-#MISE depends=["build:core"]
+#MISE depends=["build:core", "build:engine"]
 #USAGE flag "-p --port <port>" help="Port to listen on" default="5173"
 #USAGE flag "--lan" help="Also accept connections from other devices, such as a phone"
 set -euo pipefail

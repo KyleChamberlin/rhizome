@@ -2,6 +2,8 @@ node_modules/
 dist/
 core/target/
 site/vendor/rust/
+site/vendor/openscad/openscad.js
+site/vendor/openscad/openscad.wasm
 .DS_Store
 __pycache__/
 test-results/

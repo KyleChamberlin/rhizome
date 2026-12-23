@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="Let water run out of assembled poles"
+#MISE depends=["build:engine"]
 set -euo pipefail
 
 uv run --locked tests/drainage.py

@@ -25,6 +25,11 @@ taplo = "0.10.0"
 ty = "1.5.0"
 typos = "1.53.0"
 
+[tools."http:openscad-wasm"]
+version = "2026.11-RC1"
+url = "https://github.com/openscad/openscad/releases/download/openscad-2026.11-RC1/OpenSCAD-2026.11-RC1-WebAssembly-web.zip"
+checksum = "sha256:fc9ffeed7e48dcd8aed3b0de89f93a7a1b375c22387b6dfeac8987aa73a8f387"
+
 [tools."http:openscad"]
 version = "2021.01"
 postinstall = "sh {{config_root}}/scripts/install-openscad.sh"

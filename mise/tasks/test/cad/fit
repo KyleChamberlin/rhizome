@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="Try the twist lock, the stack and the leaf openings digitally"
+#MISE depends=["build:engine"]
 set -euo pipefail
 
 node --test tests/*.cad.ts

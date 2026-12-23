@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import type { InitOptions } from '@lofcz/openscad-wasm';
 import { type CreateEngine, renderPart } from '../site/cad-job.ts';
 import {
   type Config,
@@ -18,7 +17,8 @@ import {
   stockMatch,
 } from '../site/model.ts';
 import { checkBinaryStl, dropCollapsedTriangles, isClosed, matchesPlan } from '../site/stl.ts';
-import { isFields, sure } from '../site/typed.ts';
+import { sure } from '../site/typed.ts';
+import type { InitOptions } from '../site/vendor/openscad/openscad.js';
 
 const root = new URL('../', import.meta.url);
 const get = async (path: string) => new Uint8Array(await readFile(new URL(path, root)));
@@ -147,20 +147,7 @@ const fakeEngine =
     run: (args: string[], options: InitOptions) => number,
     writeFile: (name: string, data: string | ArrayBufferView) => void = () => {},
   ): CreateEngine =>
-  async (options) => {
-    function readFile(path: string): string | Uint8Array;
-    function readFile(path: string, opts: { encoding: 'utf8' }): string;
-    function readFile(path: string, opts: { encoding: 'binary' }): Uint8Array;
-    function readFile(path: string, opts?: { encoding: 'utf8' | 'binary' }) {
-      const bytes = output(path);
-      return opts?.encoding === 'utf8' ? new TextDecoder().decode(bytes) : bytes;
-    }
-    const unused = () => {};
-    return {
-      FS: { writeFile, readFile, mkdir: unused, rename: unused, rmdir: unused, stat: unused, unlink: unused },
-      callMain: (args) => run(args, options),
-    };
-  };
+  async (options) => ({ FS: { writeFile, readFile: output }, callMain: (args) => run(args, options) });
 for (const [flaw, bytes] of Object.entries({ 'a hole': withHole, 'a flipped face': withFlippedFace }))
   test(`a part with ${flaw} is refused by name`, async () => {
     const engine = fakeEngine(
@@ -209,13 +196,12 @@ test('CAD adapter rejects reported error even with zero return code', async () =
 });
 test('the page links to the source of the CAD engine release it ships', async () => {
   const page = await readFile(new URL('site/index.html', root), 'utf8');
-  const manifest = JSON.parse(await readFile(new URL('package.json', root), 'utf8'));
-  assert(isFields(manifest) && isFields(manifest.dependencies));
-  assert(
-    page.includes(
-      `href="https://github.com/lofcz/openscad-wasm/tree/v${manifest.dependencies['@lofcz/openscad-wasm']}"`,
-    ),
+  const tools = await readFile(new URL('mise.toml', root), 'utf8');
+  const [, version] = sure(
+    tools.match(/\[tools\."http:openscad-wasm"\]\nversion = "([^"]+)"/),
+    'The engine in mise.toml',
   );
+  assert(page.includes(`href="https://github.com/openscad/openscad/releases/tag/openscad-${version}"`));
 });
 test('CAD asset has not diverged from original source', async () =>
   assert.deepEqual(await get('cad/rhizome.scad'), await get('site/assets/rhizome.scad')));

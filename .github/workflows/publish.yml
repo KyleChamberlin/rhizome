@@ -26,7 +26,7 @@ jobs:
           persist-credentials: false
       - uses: jdx/mise-action@v5.6.2
         with:
-          install_args: node pnpm rust github:wasm-bindgen/wasm-bindgen
+          install_args: node pnpm rust github:wasm-bindgen/wasm-bindgen http:openscad-wasm
       - run: pnpm install --frozen-lockfile
       - run: mise run build
       - uses: actions/upload-pages-artifact@v5.0.1
@@ -45,7 +45,7 @@ jobs:
           persist-credentials: false
       - uses: jdx/mise-action@v5.6.2
         with:
-          install_args: node pnpm rust python uv ast-grep pipx:sca2d http:openscad
+          install_args: node pnpm rust python uv ast-grep pipx:sca2d http:openscad http:openscad-wasm
       - run: pnpm install --frozen-lockfile
       - run: mise run "test:$TASK"
         env:

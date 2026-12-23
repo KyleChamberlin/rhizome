@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="TypeScript planner, adapter and asset tests"
+#MISE depends=["build:engine"]
 #USAGE flag "-w --watch" help="Rerun when a file changes"
 set -euo pipefail
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
-import type { InitOptions, OpenSCAD } from '@lofcz/openscad-wasm';
 import { type Config, isPart, LABELS, normalize, type PartId, scadArgs } from './model.ts';
 import { type Bytes, checkBinaryStl, dropCollapsedTriangles, isClosed, type StlFacts } from './stl.ts';
+import type { InitOptions, OpenSCAD } from './vendor/openscad/openscad.js';
 
 export type CreateEngine = (options: InitOptions) => Promise<OpenSCAD>;
 export interface Job {
@@ -42,7 +42,7 @@ export async function renderPart(
   ]);
   if ((code !== 0 && code !== undefined) || diagnostics.some((s) => /^\s*ERROR:/i.test(s)))
     throw Error(`OpenSCAD failed (${code}): ${diagnostics.slice(-6).join('\n')}`);
-  const output = new Uint8Array(instance.FS.readFile('/out.stl', { encoding: 'binary' }));
+  const output = new Uint8Array(instance.FS.readFile('/out.stl'));
   checkBinaryStl(output);
   const bytes = dropCollapsedTriangles(output),
     metadata = checkBinaryStl(bytes);

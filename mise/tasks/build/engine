@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#MISE description="Put the WebAssembly build of OpenSCAD where the page looks for it"
+#MISE sources=["mise.toml"]
+#MISE outputs=["site/vendor/openscad/openscad.js", "site/vendor/openscad/openscad.wasm"]
+set -euo pipefail
+
+engine="$(mise where http:openscad-wasm)"
+install -m 644 "$engine/openscad.js" "$engine/openscad.wasm" site/vendor/openscad/
