@@ -361,6 +361,7 @@ legend {
   padding: 14px;
   font-size: var(--size-strong);
 }
+#layout,
 #assemble,
 #keepPole {
   width: 100%;

@@ -1,0 +1,147 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { strFromU8, unzipSync } from 'fflate';
+import { PRINTERS } from '../site/beta/printers.js';
+import { additions, change, shapeOf, withPrinter } from '../site/beta/shape.js';
+import { DEFAULT, PRESETS, referencePlan } from '../site/model.js';
+import { ORCA_PROFILES } from '../site/orca-profiles.js';
+import { HOW_TO_PRINT } from '../site/plates.js';
+import { GUIDE, LAYOUT } from '../site/print-guide.js';
+import { layOut, wholeKit } from '../site/whole-kit.js';
+
+const all = Object.entries(PRINTERS).flatMap(([brand, models]) =>
+  Object.entries(models).map(([model, size]) => ({ printer: { brand, model }, size })),
+);
+const on = (config, size) => {
+  const { shape, stopped } = withPrinter(shapeOf(config), size, referencePlan);
+  assert.equal(stopped, '');
+  return shape;
+};
+const planOn = (config, size) => referencePlan(on(config, size).config);
+const countOf = (ids) =>
+  Object.fromEntries([...new Set(ids)].map((id) => [id, ids.filter((other) => other === id).length]));
+const wanted = ({ parts }) => Object.fromEntries(parts.map(({ id, qty }) => [id, qty]));
+const stls = new Map(
+  Object.keys(HOW_TO_PRINT).map((id) => [
+    id,
+    new Uint8Array(readFileSync(new URL(`../cad/stl/${id}.stl`, import.meta.url))),
+  ]),
+);
+const neptune = { brand: 'Elegoo', model: 'Neptune 4 Plus' };
+const standard = planOn(DEFAULT, PRINTERS.Elegoo['Neptune 4 Plus']);
+const kit = wholeKit(standard, stls, {}, { printer: neptune, color: '#d9774f' });
+const project = Object.fromEntries(
+  Object.entries(unzipSync(kit[LAYOUT])).map(([name, bytes]) => [name, strFromU8(bytes)]),
+);
+const values = (text, key) =>
+  [...text.matchAll(new RegExp(`key="${key}" value="([^"]*)"`, 'g'))].map(([, value]) => value);
+
+test('on every printer all copies get a place, apart from each other and inside the plate', () => {
+  const tall = change(shapeOf(DEFAULT), 'height', 1500, referencePlan).shape.config;
+  for (const { printer, size } of all)
+    for (const config of [DEFAULT, PRESETS.small, PRESETS.test, tall]) {
+      const plan = planOn(config, size),
+        { plates, area } = layOut(plan, printer),
+        name = `${printer.brand} ${printer.model}`;
+      assert(plates, name);
+      assert.deepEqual(countOf(plates.flatMap(({ items }) => items.map(({ id }) => id))), wanted(plan), name);
+      for (const { items } of plates)
+        for (const [i, { x, y, r }] of items.entries()) {
+          assert(x - r > -0.01 && y - r > -0.01 && x + r < area.width + 0.01 && y + r < area.depth + 0.01, name);
+          for (const other of items.slice(0, i))
+            assert(Math.hypot(x - other.x, y - other.y) >= r + other.r + 3.99, name);
+          if (!area.avoid) continue;
+          const [left, front, right, back] = area.avoid,
+            gap = Math.hypot(x - Math.min(right, Math.max(left, x)), y - Math.min(back, Math.max(front, y)));
+          assert(gap >= r - 0.01, `${name}: in the corner the printer keeps free`);
+        }
+    }
+});
+test('the test rings are alone on the first plate', () => {
+  const [first, ...rest] = layOut(standard, neptune).plates;
+  assert.deepEqual(first.items.map(({ id }) => id).sort(), ['test_female', 'test_male']);
+  assert(rest.every(({ items }) => items.every(({ id }) => !id.startsWith('test_'))));
+});
+test('a bigger printer never needs more plates', () => {
+  const tall = change(shapeOf(DEFAULT), 'height', 700, referencePlan).shape.config,
+    count = (model) => layOut(planOn(tall, PRINTERS.Elegoo[model]), { brand: 'Elegoo', model }).plates.length;
+  assert(count('Neptune 4 Max') <= count('Neptune 4 Plus') && count('Neptune 4 Plus') <= count('Neptune 4 Pro'));
+});
+test('the layout names the printer and leaves its settings to OrcaSlicer', () => {
+  const settings = JSON.parse(project['Metadata/project_settings.config']),
+    { printer, process, filament } = ORCA_PROFILES['Elegoo Neptune 4 Plus'];
+  assert.equal(settings.printer_settings_id, printer);
+  assert.equal(settings.print_settings_id, process);
+  assert.deepEqual(settings.filament_settings_id, [filament]);
+  assert.deepEqual(settings.filament_colour, ['#d9774f']);
+  assert.deepEqual(settings.different_settings_to_system, ['', '', '']);
+  assert(!Object.keys(settings).some((key) => key.includes('gcode')));
+});
+test('the layout is not sliced', () => {
+  assert(!Object.keys(project).some((name) => /gcode|slice_info/.test(name)));
+});
+test('every copy in the layout stands on its own plate in OrcaSlicer', () => {
+  const [wide, deep] = ORCA_PROFILES['Elegoo Neptune 4 Plus'].bed,
+    model = project['3D/3dmodel.model'],
+    settings = project['Metadata/model_settings.config'],
+    build = [...model.matchAll(/<item objectid="(\d+)" transform="1 0 0 0 1 0 0 0 1 ([^ ]+) ([^ ]+) ([^"]+)"/g)],
+    plates = settings.split('<plate>').slice(1),
+    { plates: laid } = layOut(standard, neptune);
+  assert.deepEqual(
+    values(settings, 'plater_name'),
+    laid.map(({ name }) => name),
+  );
+  assert.equal(build.length, 10);
+  let at = 0;
+  for (const [i, plate] of plates.entries()) {
+    const [left, front] = [(i % 2) * wide * 1.2, -Math.floor(i / 2) * deep * 1.2];
+    for (const object of values(plate, 'object_id')) {
+      const [, id, x, y, z] = build[at++];
+      assert.equal(id, object);
+      assert(Number(x) > left && Number(x) < left + wide && Number(y) > front && Number(y) < front + deep);
+      assert.equal(Number(z), 0);
+    }
+  }
+  assert.equal(at, build.length);
+});
+test('no piece in the layout asks for supports', () => {
+  const settings = project['Metadata/model_settings.config'];
+  assert.deepEqual(new Set(values(settings, 'enable_support')), new Set(['0']));
+  assert.equal(values(settings, 'enable_support').length, 8);
+});
+test('the guide tells how many of each piece and shows a picture of it', () => {
+  const guide = kit[GUIDE];
+  for (const { id, qty } of standard.parts) {
+    const row = guide.split('<li><img').find((part) => part.includes(`stl/${id}.stl`));
+    assert(row.includes(`Print ${qty}<`), id);
+    assert(row.includes('data:image/png;base64,iVBOR'), id);
+    assert(row.includes('Which way up'), id);
+  }
+  assert.match(guide, /Elegoo Neptune 4 Plus/);
+  assert.match(guide, /Plate 3\. Tubes and water tank/);
+  assert(!/<script|https?:/.test(guide));
+});
+test('without a printer from the list there is a guide but no layout', () => {
+  for (const printer of [
+    null,
+    { brand: 'Elegoo', model: 'other', size: [220, 220, 250] },
+    { brand: 'Bambu Lab', model: 'H2D' },
+  ]) {
+    const files = wholeKit(referencePlan(DEFAULT), stls, {}, { printer });
+    assert.equal(files[LAYOUT], undefined);
+    assert(!files[GUIDE].includes(LAYOUT));
+    assert.match(files[GUIDE], /stl<\/b> folder/);
+  }
+});
+test('a kit for a pole that grows has only the new pieces and no test rings', () => {
+  const owned = { ...standard.config, section_count: 1 },
+    plan = additions(standard, owned),
+    files = wholeKit(plan, stls, {}, { printer: neptune });
+  assert.deepEqual(
+    countOf(layOut(plan, neptune).plates.flatMap(({ items }) => items.map(({ id }) => id))),
+    wanted(plan),
+  );
+  assert(!files[GUIDE].includes('test rings first'));
+  assert.match(files[GUIDE], /new pieces click in/);
+});

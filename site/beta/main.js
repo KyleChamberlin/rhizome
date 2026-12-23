@@ -3,10 +3,12 @@ import '@fontsource-variable/fraunces/full.css';
 import '@fontsource-variable/fraunces/full-italic.css';
 import { switchTo, takeDesign } from '../experience.js';
 import { download, getAsset, kitDocuments } from '../files.js';
-import { json, kitFiles } from '../kit.js';
+import { json } from '../kit.js';
 import { makeKit } from '../kit-maker.js';
 import { CONNECTOR, cadKey, DEFAULT, designFile, readDesign } from '../model.js';
+import { LAYOUT } from '../print-guide.js';
 import { loadRustPlanner } from '../rust-adapter.js';
+import { layoutFile, layOut as layPieces, wholeKit } from '../whole-kit.js';
 import { archive } from '../zip-adapter.js';
 import { Confetti } from './confetti.js';
 import { Garden } from './garden.js';
@@ -94,6 +96,7 @@ function start(stage, planner) {
   const wanted = () => (owned ? additions(plan, owned.config) : plan);
   const goods = () => (kit ? made : wanted());
   const list = ({ parts }) => parts.map(({ id, qty }) => `${qty} × ${PART_NAMES[id]}`).join(', ');
+  const printing = () => ({ printer, color: garden.pole.color });
   const layOut = () => workshop.prepare(goods(), garden.pole.color, small());
   const accept = (next) => {
     const taller = next.config.section_count !== shape.config.section_count;
@@ -230,6 +233,8 @@ function start(stage, planner) {
       $('ready').hidden = !kit;
       $('printerFields').disabled = making;
       paintPrinter();
+      const laid = kit && layPieces(made, printer);
+      $('layout').hidden = !(laid?.profile && laid.plates);
       $('addNote').hidden = !owned;
       $('ringsNote').hidden = Boolean(owned);
       $('keepPole').textContent = owned ? `Update ${owned.name}` : 'Save this pole for later';
@@ -524,13 +529,21 @@ function start(stage, planner) {
       if (kit === files)
         download(
           owned ? 'rhizome-add-on.zip' : 'rhizome-print-kit.zip',
-          archive(kitFiles(chosen, files, documents)),
+          archive(wholeKit(chosen, files, documents, printing())),
           'application/zip',
         );
     } catch (error) {
       console.error('No download.', error);
       say('The download did not work. Please try again.');
     }
+  });
+  $('layout').addEventListener('click', () => {
+    download(LAYOUT, layoutFile(made, kit, printing()), 'model/3mf');
+    say(
+      owned
+        ? 'Open it in OrcaSlicer. Every new piece is in place.'
+        : 'Open it in OrcaSlicer. Plate 1 has the test rings.',
+    );
   });
   $('assemble').addEventListener('click', async () => {
     built = true;

@@ -2,7 +2,7 @@
 
 import { closeInvitation, invitationClosed, prefersBeta, switchTo, takeDesign, takeNote } from './experience.js';
 import { download, getAsset, kitDocuments } from './files.js';
-import { json, kitFiles } from './kit.js';
+import { json } from './kit.js';
 import { makeKit } from './kit-maker.js';
 import {
   CONNECTOR,
@@ -25,6 +25,7 @@ let planner = referencePlan,
   rustReady = false,
   viewer = null,
   zipArchive = null,
+  wholeKit = null,
   initialized = false;
 let config = { ...DEFAULT },
   plan = null,
@@ -348,7 +349,7 @@ async function downloadZip() {
     }
     const documents = await kitDocuments();
     if (meshKey !== key || !complete() || plan !== snapshot) return;
-    download('rhizome-print-kit.zip', zipArchive(kitFiles(snapshot, selected, documents)), 'application/zip');
+    download('rhizome-print-kit.zip', zipArchive(wholeKit(snapshot, selected, documents)), 'application/zip');
   } catch (e) {
     problem = String(e?.message || e);
   } finally {
@@ -428,8 +429,9 @@ if (bundled) {
     import('./viewer.js').then((m) => {
       viewer = new m.Viewer($('viewer'));
     }),
-    import('./zip-adapter.js').then((m) => {
-      zipArchive = m.archive;
+    Promise.all([import('./zip-adapter.js'), import('./whole-kit.js')]).then(([zip, kit]) => {
+      zipArchive = zip.archive;
+      wholeKit = kit.wholeKit;
     }),
   ]).then(() => {
     initialized = true;

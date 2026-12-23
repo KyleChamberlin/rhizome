@@ -110,3 +110,7 @@ test('the guide names every token and shows the right colours, sizes and times',
   const times = guide.split('\n').find((line) => line.includes('`--quick`'));
   for (const name of ['quick', 'settle']) assert(times.includes(tokens.get(name).replace('s', ' s')), `--${name}`);
 });
+test('the printed guide wears the identity', () => {
+  const values = new Set(tokens.values());
+  for (const [color] of read('site/print-guide.js').matchAll(/#[0-9a-f]{6}\b/g)) assert(values.has(color), color);
+});

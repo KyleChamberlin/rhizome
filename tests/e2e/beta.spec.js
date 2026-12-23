@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { strFromU8, unzipSync } from 'fflate';
 import { checkBinaryStl } from '../../site/stl.js';
 import { test as base, expect } from './designer.js';
 
@@ -360,6 +361,44 @@ test.describe('choosing a printer', () => {
     await beta.goTo('Print');
     await expect(page.getByLabel('Brand')).toHaveValue('other');
     await expect(page.getByLabel('Wide')).toHaveValue('25.6');
+  });
+});
+
+test.describe('getting it onto the printer', () => {
+  test('the kit has a guide with pictures and a layout for the chosen printer', async ({ beta, page }) => {
+    await beta.open();
+    await beta.goTo('Print');
+    await beta.choosePrinter('Elegoo', 'Neptune 4 Plus');
+    await beta.print();
+    const { files } = await beta.downloadKit(),
+      inside = unzipSync(files['rhizome.3mf']);
+    expect(strFromU8(inside['Metadata/project_settings.config'])).toContain('Elegoo Neptune 4 Plus 0.4 nozzle');
+    const [layout] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Layout for OrcaSlicer' }).click(),
+    ]);
+    expect(layout.suggestedFilename()).toBe('rhizome.3mf');
+    await expect(page.locator('#say')).toContainText('Plate 1 has the test rings');
+
+    await page.setContent(strFromU8(files['Start here.html']));
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Print your moss pole');
+    await expect(page.getByRole('img', { name: /^Plate/ })).toHaveCount(3);
+    const section = page.getByRole('listitem').filter({ hasText: 'Climbing section' }).last();
+    await expect(section).toContainText('Print 2');
+    await expect(section).toContainText('Wide end down');
+    const picture = section.getByRole('img');
+    expect(await picture.evaluate((image) => image.decode().then(() => image.naturalWidth))).toBe(240);
+  });
+  test('without a printer from the list there is a guide, but no layout that might not fit', async ({ beta, page }) => {
+    await beta.open();
+    await beta.goTo('Print');
+    await beta.print();
+    await expect(page.getByRole('button', { name: 'Layout for OrcaSlicer' })).toBeHidden();
+    const { files } = await beta.downloadKit();
+    expect(files['rhizome.3mf']).toBeUndefined();
+    expect(strFromU8(files['Start here.html'])).toContain('22 × 22 cm');
+    await beta.choosePrinter('Elegoo', 'Neptune 4 Max');
+    await expect(page.getByRole('button', { name: 'Layout for OrcaSlicer' })).toBeVisible();
   });
 });
 

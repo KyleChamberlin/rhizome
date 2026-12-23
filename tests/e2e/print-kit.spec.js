@@ -42,7 +42,9 @@ test.describe('Getting a print kit for a new pot', () => {
       'stl/test_female.stl': 1,
     });
     for (const { file } of manifest.parts) expect(files[file].length, file).toBeGreaterThan(0);
-    expect(Object.keys(files)).toEqual(expect.arrayContaining(['README.md', 'LICENSE', 'NOTICE', 'rhizome.scad']));
+    expect(Object.keys(files)).toEqual(
+      expect.arrayContaining(['Start here.html', 'README.md', 'LICENSE', 'NOTICE', 'rhizome.scad']),
+    );
     expect(design.config).toMatchObject({ pot_bottom_d: 164, soil_height: 112, section_length: 126 });
   });
 

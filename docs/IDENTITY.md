@@ -113,6 +113,7 @@ Mixed from those, so they fit on any surface:
 
 - The logo is a sprout with two unequal leaves, drawn with one round line in the colour of the text.
 - Pictures are leaves, pots and parts drawn by the app itself. No stock photos, icon sets or emoji.
+- What leaves the app, such as the printed guide, wears the same colours and words.
 - A sign without a word needs a name for screen readers. Prefer the word.
 
 ## Words

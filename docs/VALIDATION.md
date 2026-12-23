@@ -17,6 +17,7 @@ before every release.
 | Stock meshes                    | `mise run cad:export`              | Closed, one body, no degenerate triangles, for the eight standard parts                                                                                                                                  |
 | Twist lock and stack            | `mise run test:cad`                | The way in, the turn, the stop, wrong angles, neighbours, rod and wick outlets; the full sweep is in the [report](../cad/docs/twist-lock-1-validation.md)                                                |
 | Drainage                        | `mise run test:cad`                | Eight assembled poles on a 0.5 mm grid, gaps under 3 mm counted as blocked: all but 0.1 ml flows down and out through the foot, and separately into the soil; every hole under the foot reaches its edge |
+| Print layout                    | `mise run test:unit`               | Four poles on every listed printer: all copies placed, apart and inside the plate, rings first, no supports, no G-code. Opened by hand in OrcaSlicer 2.4.2 for one printer                               |
 
 ## Not checked
 

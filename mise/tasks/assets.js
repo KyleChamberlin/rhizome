@@ -5,8 +5,9 @@
 //USAGE }
 import { readFile, writeFile } from 'node:fs/promises';
 import { strToU8, unzipSync } from 'fflate';
-import { KIT_DOCUMENTS, kitFiles } from '../../site/kit.js';
+import { KIT_DOCUMENTS } from '../../site/kit.js';
 import { DEFAULT, PARTS, referencePlan } from '../../site/model.js';
+import { wholeKit } from '../../site/whole-kit.js';
 import { archive } from '../../site/zip-adapter.js';
 
 const cad = new URL('../../cad/', import.meta.url);
@@ -23,7 +24,7 @@ const mirror = new Map([...meshes].map(([id, bytes]) => [`stl/${id}.stl`, bytes]
 for (const [name, asset] of Object.entries(KIT_DOCUMENTS)) mirror.set(asset, strToU8(documents[name]));
 for (const image of ['assembly.png', 'components.png'])
   mirror.set(image, await readFile(new URL(`docs/${image}`, cad)));
-const kit = kitFiles(referencePlan(DEFAULT), meshes, documents);
+const kit = wholeKit(referencePlan(DEFAULT), meshes, documents);
 
 if (process.env.usage_mode === 'sync') {
   for (const [name, bytes] of mirror) await writeFile(new URL(name, assets), bytes);
