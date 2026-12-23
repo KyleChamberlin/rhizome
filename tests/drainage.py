@@ -1,16 +1,16 @@
-# /// script
-# requires-python = ">=3.15"
-# dependencies = ["numpy", "scipy"]
-# ///
-
 import concurrent.futures
 import json
 import pathlib
 import subprocess
 import tempfile
+from typing import TypedDict, cast
 
 import numpy as np
+from numpy.typing import NDArray
 from scipy import ndimage
+
+type Floats = NDArray[np.float64]
+type Cells = NDArray[np.bool]
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 STEP = 0.5
@@ -21,12 +21,30 @@ NARROWEST = 3
 SOIL_OUTLET = 48
 
 
-def triangles(path):
+class Placed(TypedDict):
+    file: str
+    x: float
+    z: float
+
+
+class Pole(TypedDict):
+    name: str
+    parts: list[Placed]
+    anchor_d: float
+    anchor_x: float
+    pole_d: float
+    soil_height: float
+    pot_bottom_d: float
+    top: float
+    rod_d: float
+
+
+def triangles(path: pathlib.Path) -> Floats:
     layout = np.dtype([("normal", "<f4", 3), ("corners", "<f4", (3, 3)), ("extra", "<u2")])
     return np.frombuffer(path.read_bytes(), layout, offset=84)["corners"].astype(float)
 
 
-def fill(corners, xs, ys, zs):
+def fill(corners: Floats, xs: Floats, ys: Floats, zs: Floats) -> Cells:
     crossings = np.zeros((len(xs), len(ys), len(zs) + 1), np.int16)
     for a, b, c in corners:
         area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
@@ -48,7 +66,7 @@ def fill(corners, xs, ys, zs):
     return np.cumsum(crossings, axis=2)[:, :, :-1] != 0
 
 
-def flows_out(open_cells, outlets):
+def flows_out(open_cells: Cells, outlets: Cells) -> Cells:
     drained = np.zeros_like(open_cells)
     below = np.zeros(open_cells.shape[:2], bool)
     for k in range(open_cells.shape[2]):
@@ -59,11 +77,11 @@ def flows_out(open_cells, outlets):
     return drained
 
 
-def axis(low, high):
+def axis(low: float, high: float) -> Floats:
     return np.arange(low, high, STEP) + OFFSET
 
 
-def check(pole, folder):
+def check(pole: Pole, folder: pathlib.Path) -> tuple[str, list[str]]:
     r, middle = pole["pole_d"] / 2, pole["anchor_x"]
     xs, ys = axis(middle - r - 6, middle + r + 6), axis(-r - 6, r + 6)
     zs = axis(-2, pole["top"])
@@ -76,7 +94,7 @@ def check(pole, folder):
     if pole["rod_d"]:
         solid |= (reach < pole["rod_d"] / 2)[:, :, None] & (zs > 3)[None, None, :]
     wide = ndimage.distance_transform_edt(~solid, sampling=STEP) >= NARROWEST / 2
-    problems = []
+    problems: list[str] = []
 
     inside = wide & (reach < r - 1)[:, :, None]
     floor = np.zeros_like(inside) | (zs < 2)[None, None, :]
@@ -111,10 +129,11 @@ def check(pole, folder):
     return pole["name"], problems
 
 
-def main():
+def main() -> None:
     with tempfile.TemporaryDirectory(prefix="rhizome-water-") as tmp:
         folder = pathlib.Path(tmp)
-        poles = json.loads(subprocess.check_output(["node", "tests/drained-poles.mjs", tmp], cwd=ROOT, text=True))
+        made = subprocess.check_output(["node", "tests/drained-poles.mjs", tmp], cwd=ROOT, text=True)
+        poles = cast("list[Pole]", json.loads(made))
         with concurrent.futures.ProcessPoolExecutor() as pool:
             results = list(pool.map(check, poles, [folder] * len(poles)))
     for name, problems in results:

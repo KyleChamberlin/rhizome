@@ -3,5 +3,6 @@
 set -euo pipefail
 
 pnpm install --frozen-lockfile
+uv sync --locked
 pnpm exec playwright install chromium
 hk install --mise

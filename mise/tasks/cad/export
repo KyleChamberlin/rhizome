@@ -2,7 +2,7 @@
 #MISE description="Re-export the stock meshes from cad/rhizome.scad, validate them and sync the site"
 set -euo pipefail
 
-uv run cad/tools/export.py --out cad/stl
+uv run --locked cad/tools/export.py --out cad/stl
 rm cad/stl/parameters.json
-uv run --with networkx --with numpy --with scipy --with trimesh cad/tools/validate.py
+uv run --locked cad/tools/validate.py
 mise run assets sync

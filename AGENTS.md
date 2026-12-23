@@ -19,6 +19,8 @@ user can use a tape measure and has never 3D printed
   memory. Read `.agents/skills/newest-versions/SKILL.md` before adding, updating or naming a version.
 - Before you change anything a grower sees or hears, read `.agents/skills/visual-identity/SKILL.md`.
 - Markdown is wrapped at 120 characters and its tables line up. `mise run fix` does both; keep table cells short.
+- Python runs with `uv run`, and its packages are in `pyproject.toml`. Every function has types, and data from outside
+  gets a `TypedDict` or a small class where it comes in. `mise run lint:types` checks it.
 - Tasks are scripts in `mise/tasks/`. Declare metadata with `#MISE` and arguments with `#USAGE`; do not parse `$1`.
 
 | When                          | Run                                       |

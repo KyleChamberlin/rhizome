@@ -1,5 +1,5 @@
-#!/usr/bin/env python3
-"""Export a matching part family. Requires Python 3 and OpenSCAD on PATH."""
+#!/usr/bin/env -S uv run
+"""Export a matching part family. Requires uv and OpenSCAD on PATH."""
 
 # SPDX-License-Identifier: CERN-OHL-P-2.0
 import argparse
@@ -7,12 +7,21 @@ import json
 import pathlib
 import re
 import subprocess
+from typing import cast
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PARTS = ["anchor", "base", "section", "reservoir", "lid", "rod_guide", "test_male", "test_female"]
 
 
-def main():
+class Options:
+    preset: str
+    set: list[str]
+    parts: list[str] | None
+    out: pathlib.Path
+    openscad: str
+
+
+def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--preset", default="Default 65 mm")
     p.add_argument(
@@ -25,8 +34,9 @@ def main():
     p.add_argument("--parts", nargs="+", choices=PARTS, default=None)
     p.add_argument("--out", type=pathlib.Path, default=ROOT / "generated")
     p.add_argument("--openscad", default="openscad")
-    args = p.parse_args()
-    presets = json.loads((ROOT / "rhizome.json").read_text())["parameterSets"]
+    args = p.parse_args(namespace=Options())
+    saved = json.loads((ROOT / "rhizome.json").read_text())
+    presets = cast("dict[str, dict[str, str]]", saved["parameterSets"])
     if args.preset not in presets:
         p.error("Unknown preset. Choose from: " + ", ".join(presets))
     settings = dict(presets[args.preset])

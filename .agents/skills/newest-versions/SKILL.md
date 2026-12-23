@@ -27,7 +27,7 @@ this session, at the official source, and pin exactly that.
      newest is less than a day old. Commit the exception it writes to `pnpm-workspace.yaml`.
    - Tools: a line in `mise.toml`. Do not rely on `mise latest`; it can lag behind the release.
    - Rust: `cargo add --manifest-path core/Cargo.toml <name>@<version>`.
-   - Python: the script's `# /// script` block, then `uv lock --upgrade --script <file>`.
+   - Python: `uv add <name>==<version>`.
 
 4. **Check** with `mise run check`.
 

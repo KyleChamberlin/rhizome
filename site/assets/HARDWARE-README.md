@@ -231,10 +231,10 @@ openscad --export-format binstl -o section-120.stl \
   -D 'part="section"' -D 'pole_d=65' -D 'section_length=120' rhizome.scad
 ```
 
-Full matched family using the included Python wrapper (standard library only):
+Full matched family using the included Python wrapper, with [uv](https://docs.astral.sh/uv/):
 
 ```sh
-python3 tools/export.py --set pot_bottom_d=165 --set soil_height=105 \
+uv run tools/export.py --set pot_bottom_d=165 --set soil_height=105 \
   --set section_length=140 --set reservoir_height=110 --out my-pot
 ```
 
@@ -242,8 +242,7 @@ The wrapper records settings in `parameters.json`. To export a single component 
 alternative presets with `--preset "Compact 50 mm - no rod"` or `--preset "Large 80 mm - moisture back"`. The output
 folder is separate from the pre-exported `stl/` files.
 
-Optional mesh verification: `python3 -m pip install trimesh numpy`, then `python3 tools/validate.py stl` (or substitute
-a generated directory).
+Optional mesh verification: `uv run tools/validate.py stl` (or substitute a generated directory).
 
 ## Verification and outstanding work
 

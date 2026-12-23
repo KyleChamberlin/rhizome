@@ -15,6 +15,10 @@ steps {
   }
   ["ruff"] = Builtins.ruff
   ["ruff-format"] = Builtins.ruff_format
+  ["types"] {
+    glob = List("**/*.py", "pyproject.toml", "uv.lock")
+    check = "mise run lint:types"
+  }
   ["rustfmt"] {
     glob = "core/**/*.rs"
     check = "cargo fmt --manifest-path core/Cargo.toml --check"
@@ -83,7 +87,7 @@ local acceptance = new Mapping<String, Step> {
     check = "mise run test:e2e"
   }
   ["test-cad"] {
-    glob = List("cad/**", "site/*.js", "tests/*cad*", "tests/drain*", "tests/custom-design.mjs", "tests/dimension-limits.json") + dependencies
+    glob = List("cad/**", "site/*.js", "tests/*cad*", "tests/drain*", "tests/custom-design.mjs", "tests/dimension-limits.json", "pyproject.toml", "uv.lock") + dependencies
     allow_binary = true
     check = "mise run test:cad"
   }
