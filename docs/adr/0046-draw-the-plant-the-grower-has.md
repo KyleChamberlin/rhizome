@@ -17,7 +17,8 @@ Kyle asked to let people say which plant will climb the pole, and to show that p
   elephant ear philodendron or Verrucosum.
 - Each plant has three ages of leaf. Height on the pole decides the age and the size, so a taller pole grows bigger
   leaves at the top.
-- The choice changes the picture only, and the page says so. It is not in the design file or the kit.
+- (Changed by [ADR 48](0048-cut-the-openings-in-the-shape-of-the-plant.md).) The choice changes the picture only, and
+  the page says so. It is not in the design file or the kit.
 - The browser remembers the last plant.
 
 ## Consequences

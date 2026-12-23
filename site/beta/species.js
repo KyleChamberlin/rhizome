@@ -6,6 +6,7 @@ const HUGE_AT = 110;
 
 export const SPECIES = Object.freeze({
   monstera: {
+    leaf: 1,
     name: 'Monstera',
     latin: 'Monstera deliciosa',
     story: 'Young leaves are whole. The higher it climbs, the bigger and more split they get.',
@@ -22,6 +23,7 @@ export const SPECIES = Object.freeze({
     stem: { color: '#5d8a3e', radius: 0.42 },
   },
   phlebodium: {
+    leaf: 2,
     name: 'Blue star fern',
     latin: 'Phlebodium aureum',
     story: 'A golden, furry rhizome creeps up the pole and sends out blue-green fronds.',
@@ -40,6 +42,7 @@ export const SPECIES = Object.freeze({
     stem: { color: '#b98a3e', radius: 0.75 },
   },
   decursiva: {
+    leaf: 3,
     name: 'Dragon tail',
     latin: 'Rhaphidophora decursiva',
     story: 'It starts with plain narrow leaves and ends with long ones, cut like a feather.',
@@ -56,6 +59,7 @@ export const SPECIES = Object.freeze({
     stem: { color: '#5b8c42', radius: 0.4 },
   },
   siltepecana: {
+    leaf: 4,
     name: 'Silver monstera',
     latin: 'Monstera siltepecana',
     story: 'Silver leaves with dark veins. Higher up they turn greener and get holes.',
@@ -73,6 +77,7 @@ export const SPECIES = Object.freeze({
     stem: { color: '#7d9a74', radius: 0.28 },
   },
   pothos: {
+    leaf: 5,
     name: 'Golden pothos',
     latin: 'Epipremnum aureum',
     story: 'The little hearts from the windowsill turn into giant golden ones once they climb.',
@@ -90,6 +95,7 @@ export const SPECIES = Object.freeze({
     stem: { color: '#8fae4a', radius: 0.38 },
   },
   giganteum: {
+    leaf: 6,
     name: 'Elephant ear philodendron',
     latin: 'Philodendron giganteum',
     story: 'Huge glossy hearts. Give it a tall pole and the top leaves get enormous.',
@@ -106,6 +112,7 @@ export const SPECIES = Object.freeze({
     stem: { color: '#6a9a48', radius: 0.62 },
   },
   verrucosum: {
+    leaf: 7,
     name: 'Verrucosum',
     latin: 'Philodendron verrucosum',
     story: 'Dark velvet hearts with glowing veins, on fuzzy red stalks. Peek underneath: wine red.',

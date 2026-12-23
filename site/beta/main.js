@@ -10,7 +10,8 @@ import { archive } from '../zip-adapter.js';
 import { Confetti } from './confetti.js';
 import { Garden } from './garden.js';
 import { HANDLES, Handles, spots } from './handles.js';
-import { leafPicture } from './leaves.js';
+import { leafPicture, surprisePicture } from './leaves.js';
+import { MIXED } from './openings.js';
 import { FILAMENTS } from './plastic.js';
 import { rememberedPlant, rememberPlant, removePole, savedPoles, savePole } from './saved.js';
 import { additions, change, extend, KNOBS, onPrinter, shapeOf, withPrinter } from './shape.js';
@@ -23,6 +24,8 @@ import { Workshop } from './workshop.js';
 
 const $ = (id) => document.getElementById(id);
 const STEPS = ['plant', 'pot', 'pole', 'print'];
+const PLANTS = Object.keys(SPECIES);
+const SURPRISE = 'surprise';
 const FIXED_ON_A_PRINTED_POLE = ['pole'];
 const FIRST_KNOB = { pot: 'floor', pole: 'height' };
 const MOOD_LABELS = { morning: 'Morning', golden: 'Golden hour', night: 'Night' };
@@ -144,12 +147,19 @@ function start(stage, planner) {
     reframe();
   };
 
+  const openings = () => {
+    const { leaf_shape } = shape.config;
+    if (owned) return 'New sections keep the openings of the ones you have.';
+    if (leaf_shape === MIXED) return 'Every opening in the pole gets a different leaf.';
+    if (!leaf_shape) return 'The openings in this pole have the classic leaf shape.';
+    return 'The openings in the pole get the shape of its leaf.';
+  };
   const PAINT = {
     plant() {
       const { latin, story } = SPECIES[garden.plant.id],
         name = document.createElement('i');
       name.textContent = latin;
-      $('sum').replaceChildren(name, `${story} This changes the picture, not the files.`);
+      $('sum').replaceChildren(name, `${story} ${openings()}`);
     },
     pot() {
       $('sum').textContent =
@@ -349,6 +359,7 @@ function start(stage, planner) {
     plan = planner(shape.config);
     delete $('ownPrinter').dataset.chosen;
     if (look) wear(look);
+    else matchPlant();
     go(add ? 'pole' : step);
   };
   const usePrinter = (size) => {
@@ -365,28 +376,42 @@ function start(stage, planner) {
     frameCamera();
   };
 
-  const choosePlant = (id) => {
+  const showPlant = (id, card = id) => {
     garden.plant.become(id);
     garden.plant.rustle(1);
-    const input = $('plants').querySelector(`[value="${id}"]`),
+    const input = $('plants').querySelector(`[value="${card}"]`),
       row = $('plants').getBoundingClientRect(),
-      card = input.parentElement.getBoundingClientRect();
+      place = input.parentElement.getBoundingClientRect();
     input.checked = true;
-    $('plants').scrollLeft += card.left + card.width / 2 - row.left - row.width / 2;
-    rememberPlant(id);
+    $('plants').scrollLeft += place.left + place.width / 2 - row.left - row.width / 2;
     stale = true;
     refit = true;
   };
-  for (const [id, { name }] of Object.entries(SPECIES)) {
+  const anyPlant = () => PLANTS[Math.floor(Math.random() * PLANTS.length)];
+  const matchPlant = (plant) => {
+    const { leaf_shape } = shape.config,
+      grown = PLANTS.find((id) => SPECIES[id].leaf === leaf_shape) ?? plant ?? garden.plant.id;
+    showPlant(grown, leaf_shape === MIXED ? SURPRISE : grown);
+  };
+  const choosePlant = (card) => {
+    rememberPlant(card);
+    if (!owned) {
+      const leaf_shape = card === SURPRISE ? MIXED : SPECIES[card].leaf;
+      accept({ ...shape, config: { ...shape.config, leaf_shape } });
+    }
+    showPlant(card === SURPRISE ? anyPlant() : card, card);
+  };
+  for (const [i, card] of [...PLANTS, SURPRISE].entries()) {
     const label = document.createElement('label'),
-      input = document.createElement('input');
+      input = document.createElement('input'),
+      name = SPECIES[card]?.name.replace('philodendron', 'philo\u00addendron') ?? 'Surprise me';
     input.type = 'radio';
     input.name = 'plant';
-    input.value = id;
-    label.append(input, leafPicture(id), name.replace('philodendron', 'philo\u00addendron'));
-    input.addEventListener('change', () => {
-      choosePlant(id);
-      sound.pop(Object.keys(SPECIES).indexOf(id));
+    input.value = card;
+    label.append(input, SPECIES[card] ? leafPicture(card) : surprisePicture(), name);
+    input.addEventListener('click', () => {
+      choosePlant(card);
+      sound.pop(i);
     });
     $('plants').append(label);
   }
@@ -494,7 +519,7 @@ function start(stage, planner) {
     glaze: garden.pot.glaze,
   });
   const wear = ({ plant, filament, glaze }) => {
-    if (SPECIES[plant]) choosePlant(plant);
+    matchPlant(PLANTS.find((id) => id === plant));
     const color = Object.entries(FILAMENTS).find(([, each]) => each === filament);
     if (color) {
       garden.pole.paint(filament);
@@ -556,7 +581,12 @@ function start(stage, planner) {
         }
       }),
     );
-    item.append(leafPicture(SPECIES[worn.plant] ? worn.plant : 'monstera'), title, about, actions);
+    item.append(
+      config?.leaf_shape === MIXED ? surprisePicture() : leafPicture(SPECIES[worn.plant] ? worn.plant : 'monstera'),
+      title,
+      about,
+      actions,
+    );
     return item;
   };
   const fillShelf = () => {
@@ -655,7 +685,8 @@ function start(stage, planner) {
       plan = planner(shape.config);
     }
   }
-  choosePlant(Object.keys(SPECIES).find((id) => id === rememberedPlant()) ?? 'monstera');
+  if (shape.config.leaf_shape) matchPlant();
+  else choosePlant(PLANTS.find((id) => id === rememberedPlant()) ?? SURPRISE);
   garden.show(shape, plan);
   go(carried ? 'pot' : 'plant');
   Object.assign(stage.view, {

@@ -226,3 +226,19 @@ export const leafPicture = (id) =>
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(drawLeaf(id, 2), 60 - wide / 2, 4, wide, tall);
   });
+
+export const surprisePicture = () =>
+  canvas(120, 120, (ctx) => {
+    ctx.imageSmoothingQuality = 'high';
+    for (const [id, x, y, turn] of [
+      ['phlebodium', 38, 50, 0.5],
+      ['pothos', 82, 50, -0.5],
+      ['verrucosum', 60, 66, 0],
+    ]) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(turn);
+      ctx.drawImage(drawLeaf(id, 2), -30, -42, 60, 76);
+      ctx.restore();
+    }
+  });

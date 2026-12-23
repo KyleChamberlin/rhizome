@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
+import { lattice, plantOpening } from './openings.js';
+
 const radians = (degrees) => (degrees * Math.PI) / 180;
 const share = (x) => Math.min(1, Math.max(0, x));
 const upright = (geometry) => geometry.rotateX(Math.PI / 2);
@@ -82,16 +84,15 @@ const foot = (r, reach, axis) => {
   return solid(plate, boss, pilot(r, 22).translate(axis, 0, 0));
 };
 
-const shell = ({ pole_d, section_length, closed_back_deg, organic_seed, bark_relief }) => {
-  const r = pole_d / 2,
-    bottom = 20.65,
-    tall = section_length - 9 + 0.35 - bottom,
-    columns = Math.max(5, Math.round((2 * Math.PI * r) / 25)),
-    rows = Math.max(1, Math.round(tall / 45)),
-    pitch = (2 * Math.PI * r) / columns,
-    rowTall = tall / rows,
+const ACROSS = 6;
+const UP = 32;
+
+const shell = (config) => {
+  const { pole_d, closed_back_deg, organic_seed, bark_relief, leaf_shape } = config,
+    r = pole_d / 2,
+    { bottom, tall, columns, rows, pitch, rowTall } = lattice(config),
     sides = 9,
-    around = sides * 4;
+    around = leaf_shape ? 2 * (ACROSS + UP) : sides * 4;
   const wave = (degrees) => Math.sin(radians(degrees));
   const along = (z) => share((z - bottom) / tall);
   const twist = (z) => Math.min(1, tall / (r * 5.4)) * (3.2 * wave(360 * along(z)) + 1.7 * wave(720 * along(z)));
@@ -120,9 +121,8 @@ const shell = ({ pole_d, section_length, closed_back_deg, organic_seed, bark_rel
         wide = Math.min(pitch - 7.3, h * 0.46) * (0.88 + 0.05 * (1 + w)),
         backAngle = Math.abs((((column * 360) / columns + 180) % 360) - 180),
         closed = closed_back_deg > 0 && backAngle < closed_back_deg / 2,
-        edge = [],
-        leaf = [];
-      for (let k = 0; k < around; k++) {
+        { edge, leaf } = leaf_shape ? plantOpening(config, row, column, closed, ACROSS, UP) : { edge: [], leaf: [] };
+      for (let k = 0; k < around && !leaf_shape; k++) {
         const side = Math.floor(k / sides),
           t = (k % sides) / sides,
           [x, y] = [
@@ -156,7 +156,10 @@ const shell = ({ pole_d, section_length, closed_back_deg, organic_seed, bark_rel
       for (let k = 0; k < around; k++) {
         const n = (k + 1) % around;
         for (const [inner, [outerRing, innerRing]] of rings.entries()) {
-          const quad = [outerRing[k], outerRing[n], innerRing[n], innerRing[k]];
+          const quad =
+            leaf_shape && k < ACROSS / 2
+              ? [outerRing[n], innerRing[n], innerRing[k], outerRing[k]]
+              : [outerRing[k], outerRing[n], innerRing[n], innerRing[k]];
           if (inner) quad.reverse();
           index.push(quad[0], quad[1], quad[2], quad[0], quad[2], quad[3]);
           if (closed)
@@ -233,7 +236,7 @@ const SHAPES = {
 const NEEDS = {
   anchor: (c, d) => [c.pole_d, d.anchor_d, d.anchor_x],
   base: (c, d) => [c.pole_d, d.base_h],
-  section: (c) => [c.pole_d, c.section_length, c.closed_back_deg, c.organic_seed, c.bark_relief],
+  section: (c) => [c.pole_d, c.section_length, c.closed_back_deg, c.organic_seed, c.bark_relief, c.leaf_shape],
   reservoir: (c) => [c.pole_d, c.reservoir_height],
   lid: (c) => [c.pole_d],
   rod_guide: (c) => [c.pole_d, c.rod_d],
