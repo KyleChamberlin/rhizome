@@ -80,11 +80,13 @@ reservoir_height = 105;
 reservoir_wall = 3.5;
 // Measured square to the sloping floor.
 reservoir_floor = 3;
-// For removable wicks, NOT calibrated free-flow orifices.
-drip_port_d = 2.4;
-drip_ports = 3; // [2:1:4]
+// A wick hangs over this tube; there is no hole in the wet floor.
+chimney_bore = 6;
+chimney_wall = 2;
+// Room between the inner cone and the wall, to clean the tank.
+trough_w = 5;
 lid_fit_gap = 0.3;
-// Kept empty below the rim when estimating usable volume.
+// From the top of the chimney to the rim, for the wick and the lid.
 reservoir_headspace = 10;
 
 /* [Preview and quality] */
@@ -169,18 +171,18 @@ vault_slope = 0.92;
 vault_r = socket_r+0.1;
 vault_h = vault_r/vault_slope;
 floor_rise = reservoir_floor*sqrt(1+1/pow(vault_slope,2));
-wick_out_r = male_bore-2.4;
-wick_in_r = vault_r-1.6;
-wick_out_z = vault_z(wick_out_r);
-wick_in_z = wick_out_z+0.7*(wick_in_r-wick_out_r);
-trough_z = wick_in_z-0.6;
-cone_r = vault_r-(trough_z-socket_top-floor_rise)*vault_slope;
 res_apex_z = socket_top+vault_h+floor_rise;
 res_inner = R-reservoir_wall;
 res_min = res_apex_z+8;
+cone_r = res_inner-trough_w;
+trough_z = socket_top+floor_rise+(vault_r-cone_r)/vault_slope;
+chimney_r = chimney_bore/2+chimney_wall;
+chimney_foot = trough_z+(cone_r-chimney_r)/vault_slope;
+chimney_top = reservoir_height-reservoir_headspace;
 chamber_area = PI*res_inner*res_inner;
-chamber_ml = (chamber_area*(reservoir_height-trough_z)-PI*pow(cone_r,3)/vault_slope/3)/1000;
-usable_ml = chamber_ml-chamber_area*reservoir_headspace/1000;
+cone_mm3 = PI*(pow(cone_r,3)-pow(chimney_r,3))/vault_slope/3;
+usable_ml = (chamber_area*(chimney_top-trough_z)-cone_mm3-PI*chimney_r*chimney_r*(chimney_top-chimney_foot))/1000;
+chamber_ml = usable_ml+chamber_area*reservoir_headspace/1000;
 
 function arc_deg(length,r)=length/r*180/PI;
 function vault_z(r)=socket_top+(vault_r-r)/vault_slope;
@@ -210,7 +212,7 @@ assert(part!="anchor" && part!="assembly" || (A>=R+2 && A<=pot_bottom_d/2-anchor
 assert(part!="base" && part!="assembly" || (base_h>=base_min && base_wall>=3 && base_inner>=socket_r),str("Soil too shallow / base wall too thick. Minimum soil height: ",anchor_height+base_min));
 assert(part!="section" && part!="assembly" || (body_h>=10 && section_wall>=2.2 && section_inner>=socket_r && cell_web>=4 && cell_pitch>=15 && cell_height>=24 && nh>=4 && nv>=4 && nh%2==0 && nv%2==0 && bark_relief>=0 && bark_relief<=2 && closed_back_deg>=0 && closed_back_deg<=180),"Section too short, walls/cells invalid, or samples not even");
 assert(leaf_shape>=0 && leaf_shape<=8 && leaf_shape==floor(leaf_shape),"leaf_shape supported range: whole numbers 0..8");
-assert(part!="reservoir" && part!="lid" && part!="assembly" || (reservoir_height>=res_min && reservoir_wall>=3 && res_inner-cone_r>=3 && reservoir_floor>=2.6 && drip_ports>=2 && drip_ports<=4 && drip_port_d>=1.5 && drip_port_d<=3.2 && cone_r>0),str("Reservoir dimensions invalid. Minimum reservoir height: ",res_min));
+assert(part!="reservoir" && part!="lid" && part!="assembly" || (reservoir_height>=res_min && reservoir_wall>=3 && trough_w>=3 && reservoir_floor>=2.6 && chimney_bore>=4 && chimney_wall>=1.6 && cone_r>chimney_r && reservoir_headspace>=8),str("Reservoir dimensions invalid. Minimum reservoir height: ",res_min));
 assert(part!="rod_guide" || reinforcement,"Enable reinforcement before exporting a rod guide");
 assert(anchor_hole_d>=3 && anchor_hole_pitch>=anchor_hole_d+5,"Anchor hole spacing too small");
 assert(anchor_flare>=0 && anchor_fit_gap>=0 && pole_wall_gap>=0,"Invalid anchor clearance or flare");
@@ -461,20 +463,16 @@ module rod_guide() {
 }
 
 function res_outer_r(z)=let(t=clamp((z-collar_bottom)/(reservoir_height-collar_bottom))) R-1.1*pow(sin(180*t),2)*(0.72+0.28*sin(360*t));
-module wick_passage(a) {
-  rotate([0,0,a]) hull() {
-    translate([wick_in_r,0,wick_in_z]) sphere(d=drip_port_d,$fn=16);
-    translate([wick_out_r-2,0,wick_in_z-0.7*(wick_in_r-wick_out_r+2)]) sphere(d=drip_port_d,$fn=16);
-  }
-}
 module reservoir() {
   difference() {
     profile(concat([[0,0],[R,0],[R,collar_bottom]],
       [for(i=[1:32]) let(z=mix(collar_bottom,reservoir_height,i/32)) [res_outer_r(z),z]],[[0,reservoir_height]]));
     socket_cut();
-    profile([[0,socket_top-E],[vault_r,socket_top-E],[vault_r,socket_top],[0,socket_top+vault_h]]);
-    profile([[0,trough_z+cone_r/vault_slope],[cone_r,trough_z],[res_inner,trough_z],[res_inner,reservoir_height+E],[0,reservoir_height+E]]);
-    for(i=[0:drip_ports-1]) wick_passage(360*i/drip_ports+(drip_ports%2==0?180/drip_ports:0));
+    profile([[0,socket_top-E],[vault_r,socket_top-E],[vault_r,socket_top],[chimney_bore/2,vault_z(chimney_bore/2)],
+      [chimney_bore/2,chimney_top-chimney_wall/4],[0,chimney_top-chimney_wall/4]]);
+    profile(concat([for(a=[180:-22.5:0]) [(chimney_bore+chimney_wall)/2+chimney_wall/2*cos(a),chimney_top-chimney_wall/2*(1-sin(a))]],
+      [[chimney_r,chimney_foot],[cone_r,trough_z],[res_inner,trough_z],[res_inner,reservoir_height+E],
+       [0,reservoir_height+E],[0,chimney_top-chimney_wall/2]]));
   }
 }
 module lid() {

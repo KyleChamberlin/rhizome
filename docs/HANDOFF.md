@@ -56,7 +56,7 @@ Complete kit, or nothing    kit-maker.js, shared by both pages
 `lock_radial_gap`, `lock_axial_gap`, `bark_relief`, `bed_x`, `bed_y`, `bed_z`. Geometry args exclude quantity and
 printer dimensions. All physical values use mm, except angles/degrees, counts and boolean. Config is normalized against
 a fixed schema; user-supplied text must never become raw SCAD syntax. Unknown keys are not passed to the CAD engine.
-Design JSON is `{schema_version:1,cad_version:"0.4.0",config:{...}}`. The OpenSCAD preset is a separate
+Design JSON is `{schema_version:1,cad_version:"0.5.0",config:{...}}`. The OpenSCAD preset is a separate
 Customizer-compatible JSON format. No silent migration of incompatible versioned designs.
 
 `Plan` contains normalized config, human-readable errors and warnings, dimensions (`anchor_d`, `anchor_x`, `base_h`,
@@ -75,16 +75,16 @@ native orientation; assembled transformations are viewer-only and must not be ex
 
 ## Known gaps
 
-| Area        | Gap                                                                                                            |
-| ----------- | -------------------------------------------------------------------------------------------------------------- |
-| Audience    | The classic page assumes printing knowledge ([ADR 3](adr/0003-serve-growers-who-have-never-3d-printed.md))     |
-| Pot         | Only the beta asks for the pot opening; on the classic page an anchor may not fit through it                   |
-| Physical    | Nothing has been printed or tested                                                                             |
-| Planner     | Rules exist three times, held together by tests ([ADR 9](adr/0009-plan-in-rust-with-a-javascript-twin.md))     |
-| Hardware    | The lock has not been printed; water may creep to the joint past an empty wick hole; the rod needs a load test |
-| Runtime     | A fresh engine per part is safe but slow; the ZIP is built on the main thread                                  |
-| Security    | No content security policy for the hosted site                                                                 |
-| Publication | The name RHIZOME is not cleared                                                                                |
+| Area        | Gap                                                                                                        |
+| ----------- | ---------------------------------------------------------------------------------------------------------- |
+| Audience    | The classic page assumes printing knowledge ([ADR 3](adr/0003-serve-growers-who-have-never-3d-printed.md)) |
+| Pot         | Only the beta asks for the pot opening; on the classic page an anchor may not fit through it               |
+| Physical    | Nothing has been printed or tested                                                                         |
+| Planner     | Rules exist three times, held together by tests ([ADR 9](adr/0009-plan-in-rust-with-a-javascript-twin.md)) |
+| Hardware    | The lock has not been printed; how fast a wick waters the moss is not measured; the rod needs a load test  |
+| Runtime     | A fresh engine per part is safe but slow; the ZIP is built on the main thread                              |
+| Security    | No content security policy for the hosted site                                                             |
+| Publication | The name RHIZOME is not cleared                                                                            |
 
 ## Backlog
 

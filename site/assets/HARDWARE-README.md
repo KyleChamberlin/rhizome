@@ -1,6 +1,6 @@
 # RHIZOME
 
-## Parametric, pot-independent moss pole system · v0.4.0
+## Parametric, pot-independent moss pole system · v0.5.0
 
 An original modular FDM-printable support for Monstera, Philodendron and other aerial-rooting climbers. Parts join with
 a keyed twist lock: push, turn 35 degrees clockwise, click. The buried anchor stands off centre, the shell has
@@ -55,7 +55,7 @@ print the fit coupons again at the real pole diameter before a full kit.
 | Anchor       | Flat perforated disc with flared off-center shoulder and male connector; soil and pot restrain the disc, not a dedicated planter     | 177 mm diameter; 22 mm shoulder, 40 mm max print height; pole axis offset 52.5 mm |
 | Base         | Closed outer tube with thick upper collar, female bottom and male top, central passage for optional rod                              | 98 mm installed height; 116 mm print height                                       |
 | Root section | Continuous shell with leaf-like openings, subtly twisted ribs, optional closed rear band and male/female collars                     | 65 mm maximum body diameter; 180 mm installed height; 198 mm print height         |
-| Reservoir    | Female collar, conical vaulted underside and matching internal raised cone, 3 inclined wick ports, open fill rim                     | 105 mm tall; about 190 mL chamber, 163 mL up to 10 mm below the rim               |
+| Reservoir    | Female collar, conical vaulted underside and matching internal raised cone, a chimney in the middle for the wick, open fill rim      | 105 mm tall; about 186 mL chamber, 160 mL up to the top of the chimney            |
 | Lid          | Removable, vented, friction-fit cover; not a pressure seal                                                                           | 6.8 mm print height; 67.5 mm maximum width due to tab                             |
 | Rod guide    | Drop-in spoke washer on a ledge under the upper connector; transfers side loads to a continuous rod, leaves paths for water and moss | 48.1 mm diameter; 3.4 mm thick                                                    |
 | Fit coupons  | Actual mating connector geometry, for material/printer calibration                                                                   | 65 x 65 x 21 mm each                                                              |
@@ -112,7 +112,8 @@ dimensions.
 where `organic_seed` decides which leaf goes where. Plant leaves stand tip up like a pointed arch. No ceiling is flatter
 than 45 degrees, and at the thinnest level at least as much of the wall is left as in the classic default pole. Both are
 checked in the CAD outline, not on a print. The shape does not touch the joints: sections with different leaves fit each
-other, and parts printed since 0.2.0 still fit. An anchor and base printed before 0.4.0 trap water; print both again.
+other, and parts printed since 0.2.0 still fit. An anchor and base printed before 0.4.0 trap water; print both again. A
+reservoir printed before 0.5.0 has three holes in its wet floor instead of the chimney.
 
 ### Optional continuous reinforcement
 
@@ -134,23 +135,30 @@ reinforcement; the design refuses it rather than thin the connector.
 
 The cap uses an open-top, gently waisted tank. Its dry underside is a cone that closes inward as it rises, so the socket
 needs no flat ceiling. The wet floor above it is a matching cone, 3 mm thick measured square to the slope. It sheds
-water into a ring-shaped trough at the wall. Three passages slope from the trough, through the cone, into the space
-above the moss. They come out inside the bore of the pole, not over the joint. Add synthetic wicking cord to regulate
-the flow. The 2.4 mm ports are **wick passages, not precision drip emitters**. Empty ports can drain the reservoir
-quickly; use tightly fitting wick or removable silicone plugs for unused outlets. Thread a wick through each used port
-from above; keep a short tail contacting the upper moss (avoid tangling on a guide or when turning the cap). Test with
-one wick and plugged remaining ports; increase the number of wicks only as needed. Rinse debris periodically. Fill with
-the cap fitted, and remove/vent the lid to refill.
+water into a ring-shaped trough at the wall.
 
-**Put a wick or a plug in every passage.** Water that seeps past an empty one can creep down the outside of the cone and
-reach the joint. A lip to stop it would have to be printed in mid-air, so there is none. Look for this in the leak test.
+A tube, the **chimney**, stands on the tip of the cone and opens into the space above the moss. Nothing goes through the
+wet floor. Hang a cord over the top of the chimney: one end in the trough, the other down the chimney and onto the moss.
+The cord soaks up water, lifts it over the edge and lets it down slowly. The hole does not regulate the flow; the cord
+does. Without a cord nothing comes out, and there is nothing to plug. If the tank is filled above the chimney, the
+surplus runs into the moss, not over the joint.
 
-The chamber volume is calculated from the actual trough and cone. The usable volume leaves 10 mm free below the rim. At
-65 mm: an 80 mm cap has a chamber of about 124 mL, 105 mm about 190 mL and 130 mm about 256 mL; subtract 26 mL for the
-usable volume. The lowest cap depends on the pole, because the cone gets taller with its diameter: 61.3 mm for a 65 mm
+- **Cord:** a washed, braided nylon or polyester cord, 3 to 4 mm thick. It has to lift the water from the trough to the
+  top of the chimney: 68 mm in the default cap. The bore is 6 mm, so there is room for a second cord.
+- **Length:** down to the trough outside the chimney, and at least 2 cm onto the moss. In the default cap about 20 cm.
+- **Rate:** measure it before use. Wet the cord, hang it in place, fill the cap over a glass and see how much has come
+  through after an hour. Slower: a thinner cord. Faster: a second one. No rate has been measured for this design.
+- **As the level falls** the flow slows down, and in a tall cap the last water may stay. Wicks differ a lot in how high
+  they lift.
+
+Rinse the cap and the cord periodically. Fill with the cap fitted, and remove the lid to refill.
+
+The chamber volume is calculated from the actual trough, cone and chimney. The usable volume ends at the top of the
+chimney, 10 mm below the rim. At 65 mm: an 80 mm cap has a usable volume of about 96 mL, 105 mm about 160 mL and 130 mm
+about 224 mL. The lowest cap depends on the pole, because the cone gets taller with its diameter: 61.3 mm for a 65 mm
 pole and 47.7 mm for 40 mm. A thin pole holds little water; make the cap taller rather than the cone flatter. No
 watering interval is known before flow tests. Excess water may drain down through the base and into the pot; the design
-does not isolate moss drainage from the potting mix. A port, moss or drain may clog; monitor soil moisture and use a
+does not isolate moss drainage from the potting mix. A cord, moss or drain may clog; monitor soil moisture and use a
 draining pot. Test the reservoir separately for layer-seam leakage and actual wick flow over a tray before use. The lid
 is vented and removable, not leakproof or childproof.
 
@@ -241,10 +249,10 @@ checks of the files, not proof of printability or real-world strength.
 
 Before calling the design production-ready: (1) print the fit coupons and calibrate; (2) dry-assemble anchor, base and
 one section, check height and flex; (3) load-test the assembly on a representative pot with damp moss and a filled
-reservoir, including lateral loading and tipping stability; (4) leak-test the cap and confirm each wick path delivers
-water rather than leaking around seams; (5) monitor root access, moss retention, and moisture over time. Revisit joint
-collar height, anchor thickness, rod material and section pattern based on these tests. There is no specified safe
-maximum height or load. Open hardware license is not a third-party patent/trademark clearance.
+reservoir, including lateral loading and tipping stability; (4) leak-test the cap and confirm the wick delivers water
+rather than leaking around seams; (5) monitor root access, moss retention, and moisture over time. Revisit joint collar
+height, anchor thickness, rod material and section pattern based on these tests. There is no specified safe maximum
+height or load. Open hardware license is not a third-party patent/trademark clearance.
 
 ## License and inspiration
 

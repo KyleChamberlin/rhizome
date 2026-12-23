@@ -4,7 +4,8 @@ Date: 2026-12-22
 
 ## Status
 
-Accepted
+Superseded by [ADR 53](0053-water-the-moss-with-a-wick-over-a-chimney.md). The 3 mm floor and the volume of the actual
+chamber remain.
 
 ## Context
 

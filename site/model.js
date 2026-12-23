@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-export const CAD_VERSION = '0.4.0';
-const SAME_LOCK = ['0.2.0', '0.3.0', CAD_VERSION];
+export const CAD_VERSION = '0.5.0';
+const SAME_LOCK = ['0.2.0', '0.3.0', '0.4.0', CAD_VERSION];
 export const CONNECTOR = 'twist-lock-1';
 export const DEFAULT = Object.freeze({
   pot_bottom_d: 180,
@@ -158,10 +158,11 @@ export function referencePlan(raw) {
   const vault = socket + 0.1,
     slope = 0.92,
     floorRise = 3 * Math.sqrt(1 + 1 / slope ** 2),
-    wickOut = bore - 2.4,
-    wickIn = vault - 1.6;
-  const trough = 18.65 + (vault - wickOut) / slope + 0.7 * (wickIn - wickOut) - 0.6,
-    cone = vault - (trough - 18.65 - floorRise) * slope;
+    cone = resInner - 5,
+    chimney = 5;
+  const trough = 18.65 + floorRise + (vault - cone) / slope,
+    chimneyFoot = trough + (cone - chimney) / slope,
+    chimneyTop = c.reservoir_height - 10;
   const soilMin = reachable(
     22 + 18.65 + 4 + Math.max(0, baseInner - (c.reinforcement ? rod : bore)) + 1.2 + (c.reinforcement ? 6 : 4),
   );
@@ -171,9 +172,10 @@ export function referencePlan(raw) {
     rootingMin = reachable(22 + collars);
   const resMin = reachable(18.65 + vault / slope + floorRise + 8);
   const chamberArea = Math.PI * resInner ** 2,
-    chamber = (chamberArea * (c.reservoir_height - trough) - (Math.PI * cone ** 3) / slope / 3) / 1000,
-    capacity = Math.max(0, chamber),
-    usable = Math.max(0, chamber - (chamberArea * 10) / 1000);
+    belowWater =
+      (Math.PI * (cone ** 3 - chimney ** 3)) / slope / 3 + Math.PI * chimney ** 2 * (chimneyTop - chimneyFoot),
+    usable = Math.max(0, (chamberArea * (chimneyTop - trough) - belowWater) / 1000),
+    capacity = usable + (chamberArea * 10) / 1000;
   if (a < r + 2 || a > c.pot_bottom_d / 2 - 1.5 || pathR < r + 5)
     errors.push('Anchor/pole does not fit the measured pot and buried path.');
   if (c.reinforcement && rod + 5.75 > bore - ROUNDING_MM)

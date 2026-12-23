@@ -119,8 +119,8 @@ function render() {
     ? `Print height ${round(c.section_length + 18)} mm · 18 mm slides into the next part`
     : '';
   $('waterHint').textContent = d
-    ? `Minimum height ${round(d.min_reservoir_h, 1)} mm. Three wick passages; plug unused outlets.`
-    : 'Three wick passages; plug unused outlets.';
+    ? `Minimum height ${round(d.min_reservoir_h, 1)} mm. A wick over the chimney waters the moss.`
+    : 'A wick over the chimney waters the moss.';
   $('totalHeight').textContent = d ? `${round(d.total_h / 10, 1)} cm` : '—';
   $('capacity').textContent = d ? `${round(d.capacity_ml)} mL` : '—';
   $('usable').textContent = d ? `about ${round(d.usable_ml)} mL usable` : 'approximate volume';

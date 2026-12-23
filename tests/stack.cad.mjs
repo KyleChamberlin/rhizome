@@ -11,11 +11,10 @@ const stack = {
   'section and reservoir': 'section(); translate([0,0,section_length]) reservoir();',
   'reservoir and lid': 'reservoir(); translate([0,0,reservoir_height+2.4]) rotate([180,0,0]) lid();',
 };
-const wickPassages = 'for(i=[0:drip_ports-1]) wick_passage(360*i/drip_ports);';
-const dryRimOutsideBore =
-  'rotate_extrude($fn=96) polygon([[male_bore,0],[R,0],[R,socket_top],[vault_r,socket_top],[male_bore,vault_z(male_bore)]]);';
-const wickDrop =
-  'for(i=[0:drip_ports-1]) rotate([0,0,360*i/drip_ports]) translate([wick_out_r,0,0]) cylinder(d=drip_port_d,h=socket_top,$fn=16);';
+const water =
+  'polygon([[chimney_r,trough_z+(cone_r-chimney_r)/vault_slope],[cone_r,trough_z],[res_inner,trough_z],[res_inner,chimney_top-1],[chimney_r,chimney_top-1]]);';
+const aroundWater = `rotate_extrude($fn=round_facets) difference() { intersection() { offset(delta=1.7) ${water} square([R,chimney_top-1.5]); } offset(delta=0.05) ${water} }`;
+const wick = 'translate([0,0,-T]) cylinder(r=chimney_r-chimney_wall-0.1,h=reservoir_height+T,$fn=24);';
 
 for (const [name, design] of Object.entries({
   ...PRESETS,
@@ -25,13 +24,16 @@ for (const [name, design] of Object.entries({
   test(`${name}: locked parts touch nowhere they should not`, async () =>
     clear(await overlaps(design, Object.values(stack))));
 
-  test(`${name}: water leaves every wick passage inside the pole`, async () =>
+  test(`${name}: the tank holds its water, and only a wick over the chimney lets it out`, async () => {
     clear(
       await overlaps(design, [
-        `${wickPassages} ${dryRimOutsideBore}`,
-        `union() { ${wickDrop} } translate([0,0,-section_length]) section();`,
+        `reservoir(); rotate_extrude($fn=round_facets) offset(delta=-0.05) ${water}`,
+        `difference() { ${aroundWater} reservoir(); } cube(4*R+2*reservoir_height,center=true);`,
+        `reservoir(); ${wick}`,
+        `translate([0,0,-section_length]) section(); ${wick}`,
       ]),
-    ));
+    );
+  });
 
   if (design.reinforcement)
     test(`${name}: the rod runs through, and guides rest on their ledge clear of the next part`, async () => {
@@ -44,7 +46,6 @@ for (const [name, design] of Object.entries({
           `section(); ${guide}`,
           `${guide} translate([0,0,section_length]) reservoir();`,
           `${rod} translate([0,0,section_length]) reservoir();`,
-          `${rod} translate([0,0,section_length]) union() { ${wickDrop} }`,
         ]),
       );
       blocked(await overlaps(design, [`section(); translate([0,0,-0.2]) ${guide}`]), 'the ledge carries the guide');

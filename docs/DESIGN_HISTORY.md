@@ -138,16 +138,16 @@ stiffness and load transfer, not a certified structural rating.
 ### Reservoir and watering
 
 The current cap is a subtly waisted cylinder with a twist-lock socket, conical underside vault, raised internal cone,
-ring-shaped trough, and three 2.4 inclined wick passages that open inside the pole. The cone avoids a broad flat
-internal roof and reduces the need for supports. Wicks regulate flow; the holes themselves are not precision calibrated
-drip emitters. Plug unused outlets. The removable vented lid prints top-face down, then inverts in use; its tab
-increases the printed envelope to pole diameter + 2.5. Default reservoir height is 105; the chamber holds about 190 mL,
-of which about 163 are usable with 10 mm left free, before wick and flow losses. Water may drain into potting soil; no
-separated catchment is implemented. Verify pot drainage, moss saturation and reservoir leakage separately.
+ring-shaped trough, and a chimney on the cone. A wick hangs over the chimney, so no hole goes through the wet floor. The
+cone avoids a broad flat internal roof and reduces the need for supports. The wick alone regulates the flow; see ADR 53.
+The removable vented lid prints top-face down, then inverts in use; its tab increases the printed envelope to pole
+diameter + 2.5. Default reservoir height is 105; the chamber holds about 186 mL, of which about 160 are usable, up to
+the top of the chimney, before wick and flow losses. Water may drain into potting soil; no separated catchment is
+implemented. Verify pot drainage, moss saturation and reservoir leakage separately.
 
 ## 4. Dimensional contract and examples
 
-For the web MVP, non-exposed CAD constants are fixed to v0.4.0. The SCAD source exposes more controls for advanced
+For the web MVP, non-exposed CAD constants are fixed to v0.5.0. The SCAD source exposes more controls for advanced
 desktop users. Do not change constants in the Rust/JS planner without regenerating the stock family and testing parity.
 
 Let `R = pole_d / 2`, `A = anchor_d_override / 2` when override > 0, otherwise `pot_bottom_d / 2 - 1.5`. Let
@@ -159,8 +159,9 @@ Let `R = pole_d / 2`, `A = anchor_d_override / 2` when override > 0, otherwise `
 - Section printed height = `section_length + T`; total installed gain = `section_count * section_length` in current web
   UI.
 - Assembled floor-to-lid height = `soil_height + section_count * section_length + reservoir_height + 2.4`.
-- The chamber volume is the cylinder of radius `R-3.5` above the trough, less the cone that stands in it. Usable volume
-  leaves 10 free below the rim. The formulas are at the top of `rhizome.scad` (`trough_z`, `cone_r`, `chamber_ml`).
+- The chamber volume is the cylinder of radius `R-3.5` above the trough, less the cone and the chimney that stand in it.
+  Usable volume ends at the top of the chimney, 10 below the rim. The formulas are at the top of `rhizome.scad`
+  (`trough_z`, `cone_r`, `chimney_top`, `chamber_ml`).
 
 | Configuration         | Pot floor | Soil | Pole | Installed section | Reservoir | Rod  | Notes                                                                          |
 | --------------------- | --------: | ---: | ---: | ----------------: | --------: | ---- | ------------------------------------------------------------------------------ |
@@ -208,8 +209,8 @@ tested on the same pot/plant/printer use cases rather than optimized for a rende
    using progressively increased load and a safety margin; compare rod/no-rod. Establish actual failure modes before
    defining any safe height or capacity; do not assume an arbitrary proof load from this document.
 5. Leak-test a printed reservoir separately over a tray, then measure controlled wick delivery over time, outlet
-   clogging, saturation throughout the moss and water accumulation in the pot. Start with one wick and other outlets
-   plugged. Record water fill, wick material/diameter, temperature and moss packing.
+   clogging, saturation throughout the moss and water accumulation in the pot. Start with one wick. Record water fill,
+   wick material/diameter, temperature and moss packing.
 6. Observe the plant over multiple growth and watering cycles. Examine root entry, moisture retention, removal/extension
    difficulty, degradation and real aesthetics. Feed observations back into the CAD, with a decision record in
    `docs/adr`.

@@ -155,10 +155,11 @@ pub fn plan(c: Config) -> Plan {
     let vault = socket + 0.1;
     let slope = 0.92_f64;
     let floor_rise = 3. * (1. + 1. / slope.powi(2)).sqrt();
-    let wick_out = bore - 2.4;
-    let wick_in = vault - 1.6;
-    let trough = 18.65 + (vault - wick_out) / slope + 0.7 * (wick_in - wick_out) - 0.6;
-    let cone = vault - (trough - 18.65 - floor_rise) * slope;
+    let cone = res_inner - 5.;
+    let trough = 18.65 + floor_rise + (vault - cone) / slope;
+    let chimney = 5.0_f64;
+    let chimney_foot = trough + (cone - chimney) / slope;
+    let chimney_top = c.reservoir_height - 10.;
     let (guide, guide_land, ledge) = if c.reinforcement {
         (rod, 6., bore - 1.2)
     } else {
@@ -171,9 +172,10 @@ pub fn plan(c: Config) -> Plan {
     let rooting_min = reachable(22. + collars);
     let res_min = reachable(18.65 + vault / slope + floor_rise + 8.);
     let chamber_area = PI * res_inner.powi(2);
-    let chamber = (chamber_area * (c.reservoir_height - trough) - PI * cone.powi(3) / slope / 3.) / 1000.;
-    let capacity = chamber.max(0.);
-    let usable = (chamber - chamber_area * 10. / 1000.).max(0.);
+    let below_water =
+        PI * (cone.powi(3) - chimney.powi(3)) / slope / 3. + PI * chimney.powi(2) * (chimney_top - chimney_foot);
+    let usable = ((chamber_area * (chimney_top - trough) - below_water) / 1000.).max(0.);
+    let capacity = usable + chamber_area * 10. / 1000.;
     if a < r + 2. || a > c.pot_bottom_d / 2. - 1.5 || path_r < r + 5. {
         errors.push("Anchor/pole does not fit the measured pot and buried path.".into());
     }
