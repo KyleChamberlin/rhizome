@@ -6,13 +6,18 @@ const preview = (port, args) => ({
   reuseExistingServer: false,
 });
 
+const hasGraphicsCard = process.platform === 'darwin' && !process.env.CI;
+const drawing = hasGraphicsCard
+  ? { workers: 4, launchOptions: { args: ['--use-angle=metal', '--enable-gpu'] } }
+  : { workers: 2, launchOptions: {} };
+
 export default defineConfig({
   testDir: 'tests/e2e',
   timeout: 90_000,
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   reporter: [['list'], ['html', { open: 'never' }]],
-  use: { ...devices['Desktop Chrome'], trace: 'retain-on-failure' },
+  use: { ...devices['Desktop Chrome'], trace: 'retain-on-failure', launchOptions: drawing.launchOptions },
   projects: [
     {
       name: 'app',
@@ -22,7 +27,7 @@ export default defineConfig({
     {
       name: 'beta',
       testMatch: 'beta.spec.js',
-      workers: 2,
+      workers: drawing.workers,
       use: { baseURL: 'http://127.0.0.1:4317/rhizome/' },
     },
     {
