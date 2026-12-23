@@ -102,7 +102,7 @@ test.describe('choosing a plant', () => {
     await beta.arrive();
     await expect(page.getByRole('radio', { name: 'Surprise me' })).toBeChecked();
     const before = await page.locator('#scene canvas').screenshot();
-    await page.getByText('Golden pothos').click();
+    await page.locator('#plants').getByText('Golden pothos').click();
     await expect(page.locator('#sum')).toContainText('Epipremnum aureum');
     await expect.poll(async () => before.equals(await page.locator('#scene canvas').screenshot())).toBe(false);
     await beta.arrive();
@@ -113,12 +113,12 @@ test.describe('choosing a plant', () => {
 test.describe('openings shaped like the plant', () => {
   test('the printed openings have the leaf of the chosen plant', async ({ beta, page }) => {
     await beta.arrive();
-    await page.getByText('Golden pothos').click();
+    await page.locator('#plants').getByText('Golden pothos').click();
     await beta.goTo('Print');
     await beta.print();
     expect((await beta.downloadKit()).design.config.leaf_shape).toBe(5);
     await beta.goTo('Plant');
-    await page.getByText('Dragon tail').click();
+    await page.locator('#plants').getByText('Dragon tail').click();
     await expect(page.locator('#badge')).toContainText('Sketch');
     await beta.goTo('Print');
     await expect(page.getByRole('button', { name: 'Download kit' })).toBeHidden();
@@ -134,17 +134,17 @@ test.describe('openings shaped like the plant', () => {
   });
   test('sections added later keep the openings the pole already has', async ({ beta, page }) => {
     await beta.arrive();
-    await page.getByText('Verrucosum').click();
+    await page.locator('#plants').getByText('Verrucosum').click();
     await page.getByRole('button', { name: 'My poles' }).click();
     await page.getByLabel('Name the pole').fill('Desk');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await beta.arrive();
-    await page.getByText('Blue star fern').click();
+    await page.locator('#plants').getByText('Blue star fern').click();
     await page.getByRole('button', { name: 'Printed a pole before?' }).click();
     await page.getByRole('button', { name: 'Add to it: Desk' }).click();
     await beta.goTo('Plant');
     await expect(page.getByRole('radio', { name: 'Verrucosum' })).toBeChecked();
-    await page.getByText('Silver monstera').click();
+    await page.locator('#plants').getByText('Silver monstera').click();
     await expect(page.locator('#sum')).toContainText('keep the openings');
     await beta.goTo('Pole');
     await beta.measure('Climbing height', 54);
@@ -159,11 +159,11 @@ test.describe('choosing a plant on a phone', () => {
   test.use({ viewport: { width: 390, height: 780 }, contextOptions: { reducedMotion: 'reduce' } });
   test('a plant further down the row can be reached, and is in view the next time', async ({ beta, page }) => {
     await beta.arrive();
-    await page.getByText('Verrucosum').click();
+    await page.locator('#plants').getByText('Verrucosum').click();
     await expect(page.locator('#sum')).toContainText('Philodendron verrucosum');
     await beta.arrive();
     await expect(page.getByRole('radio', { name: 'Verrucosum' })).toBeChecked();
-    await expect(page.getByText('Verrucosum', { exact: true })).toBeInViewport({ ratio: 0.9 });
+    await expect(page.locator('#plants').getByText('Verrucosum', { exact: true })).toBeInViewport({ ratio: 0.9 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   });
 });
@@ -368,9 +368,9 @@ test.describe('coming back for more', () => {
   });
   test('an opened pole keeps its plant, and a removed one is gone', async ({ beta, page }) => {
     await beta.arrive();
-    await page.getByText('Dragon tail').click();
+    await page.locator('#plants').getByText('Dragon tail').click();
     await save(page, 'Hall');
-    await page.getByText('Silver monstera').click();
+    await page.locator('#plants').getByText('Silver monstera').click();
     await page.getByRole('button', { name: 'My poles (1)' }).click();
     await page.getByRole('button', { name: 'Open: Hall' }).click();
     await expect(page.getByRole('radio', { name: 'Dragon tail' })).toBeChecked();
