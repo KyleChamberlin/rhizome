@@ -86,3 +86,16 @@ test.describe('Being kept away from a kit that will not work', () => {
     await expect(designer.error).toBeHidden();
   });
 });
+
+test('standard files asked for while the page still loads are not cancelled', async ({ designer, page }) => {
+  await page.route('**/*.wasm', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    await route.continue();
+  });
+  await page.route('**/stl/lid.stl', async (route) => {
+    await expect(page.locator('#runtime')).toHaveText('Rust / WASM ready');
+    await route.continue();
+  });
+  await page.goto('./');
+  await designer.generate();
+});

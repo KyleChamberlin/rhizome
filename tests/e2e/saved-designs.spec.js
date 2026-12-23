@@ -38,6 +38,12 @@ test.describe('Coming back to a design later', () => {
     });
   }
 
+  test('an opened design keeps a closed back the slider would round away', async ({ designer }) => {
+    await designer.openDesign({ schema_version: 1, cad_version: '0.6.0', config: { closed_back_deg: 5 } });
+    const { bytes } = await designer.saveDesign();
+    expect(JSON.parse(new TextDecoder().decode(bytes)).config.closed_back_deg).toBe(5);
+  });
+
   test('reset returns to the standard design', async ({ designer, page }) => {
     await designer.choosePreset('large');
     await page.getByRole('button', { name: 'Reset', exact: true }).click();

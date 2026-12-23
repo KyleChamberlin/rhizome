@@ -26,7 +26,8 @@ let planner = referencePlan,
   viewer = null,
   zipArchive = null,
   wholeKit = null,
-  initialized = false;
+  initialized = false,
+  touched = false;
 let config = { ...DEFAULT },
   plan = null,
   inputError = '',
@@ -61,10 +62,14 @@ function formConfig() {
 function setConfig(c, preset = 'custom') {
   writeForm(normalize(c));
   $('preset').value = preset;
+  touched = true;
   refresh(true);
 }
 function refresh(fromPreset = false) {
-  if (!fromPreset) $('preset').value = 'custom';
+  if (!fromPreset) {
+    $('preset').value = 'custom';
+    touched = true;
+  }
   let next = null;
   try {
     config = formConfig();
@@ -414,7 +419,7 @@ if (bundled) {
   $('betaSwitch').hidden = false;
   $('invitation').hidden = Boolean(note) || invitationClosed();
   for (const id of ['betaSwitch', 'tryBeta'])
-    $(id).addEventListener('click', () => switchTo('beta', { config: plan?.config }));
+    $(id).addEventListener('click', () => switchTo('beta', { config: touched ? plan?.config : null }));
   $('closeInvitation').addEventListener('click', () => {
     closeInvitation();
     $('invitation').hidden = true;
@@ -435,6 +440,7 @@ if (bundled) {
     }),
   ]).then(() => {
     initialized = true;
-    refresh(true);
+    if (active) render();
+    else refresh(true);
   });
 } else initialized = true;
