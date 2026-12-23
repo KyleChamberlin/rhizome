@@ -999,6 +999,9 @@ summary {
   }
 }
 @media (max-width: 350px) {
+  #hat {
+    display: none;
+  }
   header {
     padding-inline: 8px;
   }
@@ -1010,6 +1013,10 @@ summary {
   }
   .right .tag {
     padding-right: 8px;
+  }
+  .tag span {
+    width: min-content;
+    white-space: normal;
   }
 }
 @media (max-height: 500px) and (orientation: landscape) {

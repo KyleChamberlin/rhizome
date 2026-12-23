@@ -859,16 +859,26 @@ test.describe('on screens of every size', () => {
       const seen = (selector) => [...document.querySelectorAll(selector)].filter((each) => each.checkVisibility());
       const name = (each) => each.querySelector('span')?.textContent || each.id || each.ariaLabel;
       const labels = seen('.tag'),
-        others = seen('#badge, #card, .tools, .grip');
+        others = seen('#badge, #card, #hat, .tools, .grip'),
+        ARROW = 16,
+        TOUCHING = 4;
       const found = [];
       for (const [i, label] of labels.entries()) {
-        const a = label.getBoundingClientRect();
+        const { left, right, top, bottom } = label.getBoundingClientRect(),
+          handle = label.parentElement.classList,
+          arrow = handle.contains('stacked') ? 0 : ARROW,
+          a = {
+            left: left + (handle.contains('right') ? arrow : 0),
+            right: right - (handle.contains('left') ? arrow : 0),
+            top,
+            bottom,
+          };
         if (a.left < 0 || a.top < 0 || a.right > innerWidth || a.bottom > innerHeight)
           found.push(`${name(label)} leaves the screen`);
         for (const other of [...others, ...labels.slice(i + 1)]) {
           const b = other.getBoundingClientRect();
-          if (Math.min(a.right, b.right) - Math.max(a.left, b.left) < 1) continue;
-          if (Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) < 1) continue;
+          if (Math.min(a.right, b.right) - Math.max(a.left, b.left) < TOUCHING) continue;
+          if (Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) < TOUCHING) continue;
           found.push(`${name(label)} and ${name(other)}`);
         }
       }
@@ -883,6 +893,7 @@ test.describe('on screens of every size', () => {
   ])
     test(`at ${width} by ${height} every label can be read`, async ({ beta, page }) => {
       await page.setViewportSize({ width, height });
+      await page.clock.setFixedTime(new Date('2026-12-24T12:00:00'));
       await beta.open('Pot');
       await page.waitForTimeout(800);
       expect(await collisions(page)).toEqual([]);

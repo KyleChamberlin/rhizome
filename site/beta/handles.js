@@ -8,7 +8,6 @@ const OVERSHOOT = 25;
 const TAG_GAP = 28;
 const STACKED_IS_SLIMMER = 18;
 const MAY_SHIFT = 16;
-const TAG_TALL = 48;
 const EDGE = 24;
 
 export const HANDLES = Object.freeze({
@@ -185,7 +184,7 @@ export class Handles {
     const seen = this.items
       .filter(({ root }) => !root.hidden)
       .map(({ name, root, about, tag }) => {
-        const wide = tag.offsetWidth,
+        const { offsetWidth: wide, offsetHeight: tall } = tag,
           { x, y } = this.stage.project(spotsNow[name].at),
           room = TAG_GAP + wide + (root.classList.contains('stacked') ? STACKED_IS_SLIMMER : 0),
           stacked = (about.side > 0 ? w - x : x - left) < room - MAY_SHIFT,
@@ -193,22 +192,22 @@ export class Handles {
           inner = stacked ? wide / 2 + 4 : 26,
           outer = stacked ? inner : TAG_GAP + wide,
           [before, after] = about.side > 0 ? [inner, outer] : [outer, inner],
-          above = stacked && !under ? EDGE + TAG_TALL : EDGE,
-          below = under ? EDGE + TAG_TALL : EDGE,
+          above = stacked && !under ? EDGE + tall : EDGE,
+          below = under ? EDGE + tall : EDGE,
           at = {
             x: Math.min(w - after, Math.max(left + before, x)),
             y: Math.min(h - bottom - below, Math.max(top + above, y)),
           },
           start = stacked ? at.x - wide / 2 : about.side > 0 ? at.x + 26 : at.x - TAG_GAP - wide,
-          high = stacked ? at.y + (under ? 26 : -28 - TAG_TALL) : at.y - 29;
-        return { root, tag, stacked, at, start, end: start + wide + 8, high };
+          high = stacked ? at.y + (under ? 26 : -28 - tall) : at.y - 29;
+        return { root, tag, tall, stacked, at, start, end: start + wide + 8, high };
       });
     const placed = [];
-    for (const { root, tag, stacked, at, start, end, high } of seen.toSorted((a, b) => a.high - b.high)) {
+    for (const { root, tag, tall, stacked, at, start, end, high } of seen.toSorted((a, b) => a.high - b.high)) {
       let now = high;
       for (const other of placed)
-        if (start < other.end && end > other.start && now < other.low && now + TAG_TALL > other.high) now = other.low;
-      placed.push({ start, end, high: now, low: now + TAG_TALL + 2 });
+        if (start < other.end && end > other.start && now < other.low && now + tall > other.high) now = other.low;
+      placed.push({ start, end, high: now, low: now + tall + 2 });
       root.classList.toggle('stacked', stacked);
       root.style.translate = `${at.x.toFixed(1)}px ${at.y.toFixed(1)}px`;
       tag.style.translate = now === high ? '' : `${stacked ? '-50%' : '0'} ${(now - high).toFixed(1)}px`;

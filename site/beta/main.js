@@ -177,7 +177,12 @@ function start(stage, planner) {
     stage.setMargins(
       beside
         ? { left: card.right + 10, right: 24, top: 84, bottom: 40 }
-        : { left: 0, right: 0, top: 112, bottom: innerHeight - card.top + 6 },
+        : {
+            left: 0,
+            right: 0,
+            top: $('badge').getBoundingClientRect().bottom + 20,
+            bottom: innerHeight - card.top + 6,
+          },
     );
   };
   stage.onResize = () => {
