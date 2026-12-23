@@ -59,11 +59,11 @@ Complete kit, or nothing    kit-maker.ts, shared by both pages
 `leaf_shape`, `lock_radial_gap`, `lock_axial_gap`, `bark_relief`, `bed_x`, `bed_y`, `bed_z`. Geometry args exclude
 quantity and printer dimensions. All physical values use mm, except angles/degrees, counts and boolean. Config is
 normalized against a fixed schema; user-supplied text must never become raw SCAD syntax. Unknown keys are not passed to
-the CAD engine. Design JSON is `{schema_version:1,cad_version:"0.6.0",config:{...}}`. The OpenSCAD preset is a separate
+the CAD engine. Design JSON is `{schema_version:1,cad_version:"0.7.0",config:{...}}`. The OpenSCAD preset is a separate
 Customizer-compatible JSON format. No silent migration of incompatible versioned designs.
 
 `Plan` contains normalized config, human-readable errors and warnings, dimensions (`anchor_d`, `anchor_x`, `base_h`,
-`connector_engagement`, `guide_seat_depth`, `total_h`, `capacity_ml`, `usable_ml`, minimum dimensions), and `parts` of
+`connector_engagement`, `guide_rest`, `total_h`, `capacity_ml`, `usable_ml`, minimum dimensions), and `parts` of
 `{id,qty,size:[x,y,z],fits}`. Rust and TypeScript must match within numeric tolerance, including validation at
 boundaries. SCAD asserts are still authoritative and may reject unanticipated combinations. `cadKey` serializes ordered
 normalized CAD params; it is conservative and may cause harmless unnecessary re-renders. Future persistent caches must

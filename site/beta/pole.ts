@@ -10,11 +10,12 @@ import { cord, pool } from './watering.ts';
 
 export const LOCK_TURN = (35 * Math.PI) / 180;
 export const CAD_SCALE = 0.1;
+const ENGAGED = 18;
 
 type Filler = THREE.Mesh<THREE.CylinderGeometry, THREE.MeshStandardMaterial>;
 type Stuffing = Filler & { userData: { from: number } };
 export interface Extras {
-  moss: Filler[];
+  moss: Stuffing[];
   filling: Stuffing;
   cap: Stuffing;
   water: THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhysicalMaterial>;
@@ -97,7 +98,13 @@ export class Pole {
     printAll(this.solid);
     const { config, dimensions } = plan,
       r = config.pole_d / 2,
-      moss: Filler[] = [],
+      moss: Stuffing[] = [],
+      stuffing = (reach: number, from: number, to: number): Stuffing => {
+        const made = new THREE.Mesh(new THREE.CylinderGeometry(reach, reach, to - from, 40), this.mossy);
+        made.rotation.x = Math.PI / 2;
+        made.position.z = (from + to) / 2;
+        return Object.assign(made, { userData: { from } });
+      },
       water = new THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhysicalMaterial>(pool(config, 1), this.water),
       wick = new THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>(cord(config, 'resting'), this.cotton);
     this.nodes = placeParts(plan, 0).map(({ id, x, z, flipped }) => {
@@ -110,30 +117,24 @@ export class Pole {
       joint.add(mesh);
       this.group.add(joint);
       if (id === 'section') {
-        const filling = new THREE.Mesh(
-          new THREE.CylinderGeometry(r - 4.6, r - 4.6, config.section_length - 32, 40),
-          this.mossy,
-        );
-        filling.rotation.x = Math.PI / 2;
-        filling.position.z = 22 + (config.section_length - 32) / 2;
+        const filling = stuffing(r - 4.6, 9 - config.section_length, -ENGAGED - 1);
         joint.add(filling);
         moss.push(filling);
       }
       if (id === 'reservoir') joint.add(water, wick);
       return { id, joint, home: joint.position.clone() };
     });
-    const stuffing = (from: number, to: number): Stuffing => {
-      const made = new THREE.Mesh(new THREE.CylinderGeometry(r - 8.4, r - 8.4, to - from, 40), this.mossy);
-      made.rotation.x = Math.PI / 2;
-      made.position.set(dimensions.anchor_x, 0, (from + to) / 2);
+    const buried = (from: number, to: number) => {
+      const made = stuffing(r - 8.4, from, to);
+      made.position.x = dimensions.anchor_x;
       this.group.add(made);
-      return Object.assign(made, { userData: { from } });
+      return made;
     };
     const shoulder = config.soil_height + config.section_count * config.section_length;
     const extras: Extras = {
       moss,
-      filling: stuffing(24, config.soil_height + 16),
-      cap: stuffing(shoulder + 2.6, shoulder + 17),
+      filling: buried(7, config.soil_height - ENGAGED - 1),
+      cap: buried(shoulder - ENGAGED - 1, shoulder - 3),
       water,
       wick,
       stick: null,

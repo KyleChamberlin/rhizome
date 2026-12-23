@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT
 import * as THREE from 'three';
 import type { Config } from '../model.ts';
-import { type Outline, turned } from './sketch.ts';
+import { type Outline, TANK_FLOOR, turned } from './sketch.ts';
 
-const FLOOR = 27.4;
+const FLOOR = TANK_FLOOR + 0.2;
+const RIM = 18;
 const CONE = 0.92;
 const CHIMNEY = 5.1;
 
@@ -11,7 +12,7 @@ export function poolOutline({ pole_d, reservoir_height }: Config, share: number)
   const wall = pole_d / 2 - 3.7,
     cone = pole_d / 2 - 8.4,
     foot = FLOOR + (cone - CHIMNEY) / CONE,
-    top = FLOOR + Math.max(0.01, share) * (reservoir_height - 12 - FLOOR),
+    top = FLOOR + Math.max(0.01, share) * (RIM + reservoir_height - 12 - FLOOR),
     inner = Math.max(CHIMNEY, cone - (top - FLOOR) * CONE);
   return [
     [cone, FLOOR],
@@ -33,9 +34,9 @@ const TAILS = {
     [0, -8],
   ],
   resting: [
-    [10, 18.4],
-    [5, 19],
-    [0.6, 22],
+    [10, 16.8],
+    [5, 17.2],
+    [0.6, 20],
   ],
 } satisfies Record<string, [y: number, z: number][]>;
 export const WICK_STEPS = 90;
@@ -43,7 +44,7 @@ export const WICK_SIDES = 8;
 export const WICK_TOP = 0.5;
 export function cord({ pole_d, reservoir_height }: Config, tail: keyof typeof TAILS) {
   const r = pole_d / 2,
-    top = reservoir_height - 10,
+    top = RIM + reservoir_height - 10,
     foot = FLOOR + (r - 13.5) / CONE,
     half = (points: [y: number, z: number][]) =>
       new THREE.CatmullRomCurve3(

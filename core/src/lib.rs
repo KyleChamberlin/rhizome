@@ -59,7 +59,7 @@ pub struct Dimensions {
     pub anchor_x: f64,
     pub base_h: f64,
     pub connector_engagement: f64,
-    pub guide_seat_depth: f64,
+    pub guide_rest: f64,
     pub total_h: f64,
     pub capacity_ml: f64,
     pub usable_ml: f64,
@@ -150,30 +150,23 @@ pub fn plan(c: Config) -> Plan {
     let offset = c.anchor_bias * (a - r - 2.).min(path_r - r - 5.).max(0.);
     let pilot = r - 5.2;
     let bore = pilot - 3.;
-    let socket = pilot + c.lock_radial_gap;
     let rod = c.rod_d / 2. + 0.6;
-    let base_inner = r - 3.8;
     let section_inner = r - 2.8;
     let res_inner = r - 3.5;
-    let vault = socket + 0.1;
     let slope = 0.92_f64;
     let floor_rise = 3. * (1. + 1. / slope.powi(2)).sqrt();
     let cone = res_inner - 5.;
-    let trough = 18.65 + floor_rise + (vault - cone) / slope;
+    let trough = 0.25 + floor_rise + (bore - cone) / slope;
     let chimney = 5.0_f64;
     let chimney_foot = trough + (cone - chimney) / slope;
     let chimney_top = c.reservoir_height - 10.;
-    let (guide, guide_land, ledge) = if c.reinforcement {
-        (rod, 6., bore - 1.2)
-    } else {
-        (bore, 4., bore)
-    };
-    let soil_min = reachable(22. + 18.65 + 4. + (base_inner - guide).max(0.) + 1.2 + guide_land);
+    let ledge = if c.reinforcement { bore - 1.2 } else { bore };
+    let soil_min = reachable(24. + 18.65 + 13.3);
     let top_collar = 9.0_f64.max(section_inner - ledge + 2.4);
     let collars = 20.65 + top_collar - 0.35;
     let section_min = reachable(10. + collars);
     let rooting_min = reachable(22. + collars);
-    let res_min = reachable(18.65 + vault / slope + floor_rise + 8.);
+    let res_min = reachable(0.25 + bore / slope + floor_rise + 8.).max(40.);
     let chamber_area = PI * res_inner.powi(2);
     let below_water =
         PI * (cone.powi(3) - chimney.powi(3)) / slope / 3. + PI * chimney.powi(2) * (chimney_top - chimney_foot);
@@ -203,14 +196,14 @@ pub fn plan(c: Config) -> Plan {
     let d = c.pole_d;
     let n = c.section_count.round().clamp(1., 12.) as u32;
     let mut parts = vec![
-        part("anchor", 1, 2. * a, 2. * a, 40.),
-        part("base", 1, d, d, c.soil_height - 4.),
+        part("anchor", 1, 2. * a, 2. * a, 24.),
+        part("base", 1, d, d, c.soil_height - 6.),
         part("section", n, d, d, c.section_length + 18.),
-        part("reservoir", 1, d, d, c.reservoir_height),
+        part("reservoir", 1, d, d, c.reservoir_height + 18.),
         part("lid", 1, d + 2.5, d, 6.8),
     ];
     if c.reinforcement {
-        parts.push(part("rod_guide", n, 2. * (bore - 0.25), 2. * (bore - 0.25), 3.4));
+        parts.push(part("rod_guide", n, 2. * (bore - 0.25), 2. * (bore - 0.25), 6.));
     }
     parts.push(part("test_male", 1, d, d, 21.));
     parts.push(part("test_female", 1, d, d, 21.));
@@ -242,9 +235,9 @@ pub fn plan(c: Config) -> Plan {
     let dimensions = Dimensions {
         anchor_d: 2. * a,
         anchor_x: offset,
-        base_h: c.soil_height - 22.,
+        base_h: c.soil_height - 24.,
         connector_engagement: 18.,
-        guide_seat_depth: 19.,
+        guide_rest: 4.85,
         total_h: c.soil_height + c.section_count * c.section_length + c.reservoir_height + 2.4,
         capacity_ml: capacity,
         usable_ml: usable,
@@ -274,7 +267,7 @@ mod tests {
         assert!(p.errors.is_empty(), "{:?}", p.errors);
         assert!((p.dimensions.anchor_d - 177.).abs() < 1e-8);
         assert!((p.dimensions.anchor_x - 52.5).abs() < 1e-8);
-        assert_eq!(p.dimensions.base_h, 98.);
+        assert_eq!(p.dimensions.base_h, 96.);
         assert!((p.dimensions.total_h - 587.4).abs() < 1e-8);
         assert_eq!(
             p.parts.iter().find(|p| p.id == "section").unwrap().size,

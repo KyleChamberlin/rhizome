@@ -209,8 +209,8 @@ const textsOf = (plan: Plan, printer: Printer) => {
 test('no layout is offered for a piece taller than OrcaSlicer lets the printer make', () => {
   const printer = { brand: 'Bambu Lab', model: 'P1S' },
     size = listedSize('Bambu Lab', 'P1S'),
-    { files, brief } = textsOf(planOn({ ...DEFAULT, soil_height: 255 }, size), printer);
-  assert(planOn({ ...DEFAULT, soil_height: 255 }, size).parts.some((part) => part.size[2] > 250));
+    { files, brief } = textsOf(planOn({ ...DEFAULT, soil_height: 257 }, size), printer);
+  assert(planOn({ ...DEFAULT, soil_height: 257 }, size).parts.some((part) => part.size[2] > 250));
   assert.equal(files[LAYOUT], undefined);
   assert.match(brief, /no ready-made project/);
   assert(textsOf(planOn(DEFAULT, size), printer).files[LAYOUT]);

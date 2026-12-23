@@ -38,7 +38,7 @@ test('a handle stops where the design would stop working, and says why', () => {
   const { shape, stopped } = set(start, 'floor', 40);
   assert.equal(shape.config.pot_bottom_d, 75);
   assert.match(stopped, /touch the side of the pot/);
-  assert.match(set(start, 'soil', 10).stopped, /at least 6\.8 cm deep/);
+  assert.match(set(start, 'soil', 10).stopped, /at least 5\.6 cm deep/);
 });
 test('the pole starts near the edge, and can stand in the middle', () => {
   assert.equal(KNOBS.place.read(start), 1);

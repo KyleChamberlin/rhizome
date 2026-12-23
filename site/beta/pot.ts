@@ -9,6 +9,8 @@ import { clay, earth } from './textures.ts';
 const WALL = 0.75;
 const LIP = 2.6;
 const CUT_HALF_ANGLE = 1.2;
+const IN_THE_TUBE = 3;
+const BELOW_THE_RIM = 0.8;
 const GLAZES = ['#c96a45', '#e9dcc3', '#2f5d73', '#7c9a6a', '#e0a63a'] satisfies [string, ...string[]];
 
 export interface PotSize {
@@ -167,15 +169,20 @@ export class Pot {
   }
   setSoil(share: number) {
     this.soilShare = share;
-    const level = sure(this.size, 'The pot size').soil * share,
-      rings = 9,
+    const { soil, axis, pole } = sure(this.size, 'The pot size'),
+      level = soil * share,
+      rings = 28,
       around = 72,
       reach = this.radius(level),
       places: number[] = [],
       uvs: number[] = [],
       index: number[] = [],
+      dip = (x: number, z: number) => {
+        const away = Math.hypot(x, z - axis) - pole;
+        return away < 0 ? IN_THE_TUBE : BELOW_THE_RIM * Math.max(0, 1 - Math.max(0, away - 0.5) / 1.5);
+      },
       lump = (x: number, z: number) =>
-        Math.sin(x * 1.7) * Math.cos(z * 1.3) * 0.16 + Math.sin(x * 0.6 + z * 0.9) * 0.18;
+        Math.sin(x * 1.7) * Math.cos(z * 1.3) * 0.16 + Math.sin(x * 0.6 + z * 0.9) * 0.18 - dip(x, z);
     for (let ring = 0; ring <= rings; ring++)
       for (let i = 0; i <= around; i++) {
         const r = (ring / rings) * reach,

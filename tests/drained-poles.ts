@@ -12,7 +12,7 @@ const poles = {
   'standard with a stick': { ...DEFAULT, ...short },
   'standard without a stick': { ...DEFAULT, ...short, reinforcement: false },
   'thickest stick': { ...DEFAULT, ...short, rod_d: 35.8 },
-  'shallow pot': { ...DEFAULT, ...short, soil_height: 72 },
+  'shallow pot': { ...DEFAULT, ...short, soil_height: 56 },
   small: { ...PRESETS.small, ...short },
   'small with a stick': { ...PRESETS.small, ...short, reinforcement: true },
   smallest: PRESETS.test,
@@ -26,12 +26,12 @@ const rendered = await Promise.all(
   Object.entries(poles).map(async ([name, config], i) => {
     const plan = referencePlan(config);
     if (plan.errors.length) throw Error(`${name}: ${plan.errors.join('; ')}`);
-    const parts: { file: string; x: number; z: number }[] = [];
-    for (const { id, x, z } of placeParts(plan, 0)) {
+    const parts: { file: string; x: number; z: number; flipped: boolean }[] = [];
+    for (const { id, x, z, flipped = false } of placeParts(plan, 0)) {
       if (!['anchor', 'base', 'section', 'rod_guide'].includes(id)) continue;
       const file = `${i}-${id}.stl`;
       writeFileSync(join(out, file), (await renderPart(createEngine, source, config, id)).bytes);
-      parts.push({ file, x, z });
+      parts.push({ file, x, z, flipped });
     }
     const { anchor_d, anchor_x } = plan.dimensions;
     const { pole_d, soil_height, pot_bottom_d, section_length, reinforcement, rod_d } = plan.config;

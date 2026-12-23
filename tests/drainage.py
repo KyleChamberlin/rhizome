@@ -19,12 +19,16 @@ DRAIN_HOLE_R = 5
 PUDDLE_ML = 0.1
 NARROWEST = 3
 SOIL_OUTLET = 48
+PILOT_INSET = 5.2
+WALL = 3.2
+OPENINGS_START = 9
 
 
 class Placed(TypedDict):
     file: str
     x: float
     z: float
+    flipped: bool
 
 
 class Pole(TypedDict):
@@ -42,6 +46,11 @@ class Pole(TypedDict):
 def triangles(path: pathlib.Path) -> Floats:
     layout = np.dtype([("normal", "<f4", 3), ("corners", "<f4", (3, 3)), ("extra", "<u2")])
     return np.frombuffer(path.read_bytes(), layout, offset=84)["corners"].astype(float)
+
+
+def standing(part: Placed, folder: pathlib.Path) -> Floats:
+    corners = triangles(folder / part["file"])
+    return (corners * [1, -1, -1] if part["flipped"] else corners) + [part["x"], 0, part["z"]]
 
 
 def fill(corners: Floats, xs: Floats, ys: Floats, zs: Floats) -> Cells:
@@ -81,6 +90,38 @@ def axis(low: float, high: float) -> Floats:
     return np.arange(low, high, STEP) + OFFSET
 
 
+def runs_down(open_cells: Cells, rain: Cells) -> Cells:
+    wet = np.zeros_like(open_cells)
+    falling = rain
+    for k in range(open_cells.shape[2] - 1, 0, -1):
+        here = open_cells[:, :, k]
+        falling = falling & here
+        held = here & ~open_cells[:, :, k - 1]
+        pools, _ = ndimage.label(held)
+        filled = np.unique(pools[falling & held])
+        pool = np.isin(pools, filled[filled > 0])
+        falling = falling | pool | (ndimage.binary_dilation(pool) & here)
+        wet[:, :, k] = falling
+    return wet
+
+
+def seeps_out(pole: Pole, folder: pathlib.Path) -> bool:
+    r, middle, joint = pole["pole_d"] / 2, pole["anchor_x"], pole["soil_height"]
+    xs, ys, zs = axis(middle - r - 2, middle + r + 2), axis(-r - 2, r + 2), axis(joint - 25, joint + 20.3)
+    x, y = np.meshgrid(xs, ys, indexing="ij")
+    reach = np.hypot(x - middle, y)
+    solid = np.zeros((len(xs), len(ys), len(zs)), bool)
+    for part in pole["parts"]:
+        solid |= fill(standing(part, folder), xs, ys, zs)
+    if pole["rod_d"]:
+        solid |= (reach < pole["rod_d"] / 2)[:, :, None]
+    seam = np.searchsorted(zs, joint)
+    solid[:, :, seam] &= reach < r - PILOT_INSET
+    solid |= (reach > r - WALL)[:, :, None] & (zs > joint + OPENINGS_START)[None, None, :]
+    wet = runs_down(~solid, reach < r - WALL)
+    return bool((wet & (reach > r)[:, :, None]).any())
+
+
 def check(pole: Pole, folder: pathlib.Path) -> tuple[str, list[str]]:
     r, middle = pole["pole_d"] / 2, pole["anchor_x"]
     xs, ys = axis(middle - r - 6, middle + r + 6), axis(-r - 6, r + 6)
@@ -89,7 +130,7 @@ def check(pole: Pole, folder: pathlib.Path) -> tuple[str, list[str]]:
     reach = np.hypot(x - middle, y)
     solid = np.zeros((len(xs), len(ys), len(zs)), bool)
     for part in pole["parts"]:
-        solid |= fill(triangles(folder / part["file"]) + [part["x"], 0, part["z"]], xs, ys, zs)
+        solid |= fill(standing(part, folder), xs, ys, zs)
     solid |= (zs < 0)[None, None, :]
     if pole["rod_d"]:
         solid |= (reach < pole["rod_d"] / 2)[:, :, None] & (zs > 3)[None, None, :]
@@ -113,6 +154,9 @@ def check(pole: Pole, folder: pathlib.Path) -> tuple[str, list[str]]:
     stuck = (left & (zs > SOIL_OUTLET)[None, None, :]).sum() * STEP**3 / 1000
     if stuck > PUDDLE_ML:
         problems.append(f"{stuck:.1f} ml above the soil drains cannot reach the soil")
+
+    if seeps_out(pole, folder):
+        problems.append("water running down the inside gets into the lock and out at the seam")
 
     a = pole["anchor_d"] / 2
     xs = ys = axis(-a - 2, a + 2)

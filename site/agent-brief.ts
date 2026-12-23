@@ -85,6 +85,8 @@ ${layout}
 
 - Import in millimetres, at 100%. **Never scale, mirror or cut a piece.** The joints stop fitting.
 - The files already stand the right way up. Turn off automatic orientation. Turning around the upright axis is fine.
+- The buried tube and the sections are printed the other way up than they stand in the pole. That is right: they are
+  turned over when the pole is put together.
 - Supports off, for every piece. The shapes are made to print without them.
 - 0.4 mm nozzle, layers of 0.2 mm. Take temperatures and speeds from the presets of the printer and the plastic.
 - Use the walls, infill and brim from the table per piece. If the program cannot do that, use the highest number of walls

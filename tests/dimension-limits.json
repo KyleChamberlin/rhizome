@@ -100,8 +100,8 @@
     "part": "base",
     "design": {},
     "vary": "soil_height",
-    "accepted": 67.3,
-    "refused": 67.2
+    "accepted": 56,
+    "refused": 55.9
   },
   {
     "limit": "shallowest soil without a rod",
@@ -110,8 +110,8 @@
       "reinforcement": false
     },
     "vary": "soil_height",
-    "accepted": 54.3,
-    "refused": 54.2
+    "accepted": 56,
+    "refused": 55.9
   },
   {
     "limit": "shallowest soil for a thick pole",
@@ -123,8 +123,8 @@
       "bed_y": 500
     },
     "vary": "soil_height",
-    "accepted": 94.8,
-    "refused": 94.7
+    "accepted": 56,
+    "refused": 55.9
   },
   {
     "limit": "shortest section",
@@ -189,23 +189,14 @@
     "refused": 181
   },
   {
-    "limit": "lowest reservoir",
-    "part": "reservoir",
-    "design": {},
-    "vary": "reservoir_height",
-    "accepted": 61.3,
-    "refused": 61.2
-  },
-  {
-    "limit": "lowest reservoir on the thinnest pole",
+    "limit": "lowest reservoir on an 80 mm pole",
     "part": "reservoir",
     "design": {
-      "pole_d": 30,
-      "reinforcement": false
+      "pole_d": 80
     },
     "vary": "reservoir_height",
-    "accepted": 42.3,
-    "refused": 42.2
+    "accepted": 47.3,
+    "refused": 47.2
   },
   {
     "limit": "lowest reservoir on a thick pole",
@@ -217,8 +208,8 @@
       "bed_y": 500
     },
     "vary": "reservoir_height",
-    "accepted": 91.2,
-    "refused": 91.1
+    "accepted": 69,
+    "refused": 68.9
   },
   {
     "limit": "last leaf shape",

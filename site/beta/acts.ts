@@ -53,8 +53,8 @@ export const startOf = (plan: Plan): BuildState => {
 
 const level = ({ sections }: Pick<BuildState, 'sections'>, { reinforcement }: Config, pace = 1): Act[] => [
   { time: 1300 * pace, to: { sections: sections + 1 } },
-  { time: 1500 * pace, to: { moss: sections + 1 } },
   ...(reinforcement ? [{ time: 800 * pace, to: { guides: sections + 1 } }] : []),
+  { time: 1500 * pace, to: { moss: sections + 1 } },
 ];
 export const ACTS: Record<StepId, (state: BuildState, config: Config) => Act[]> = {
   rings: () => [{ time: 2600, to: { rings: 1 } }],

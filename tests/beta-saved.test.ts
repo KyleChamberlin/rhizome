@@ -5,6 +5,7 @@ import { additions, change, extend, type KnobName, type Shape, shapeOf } from '.
 import { DEFAULT, referencePlan } from '../site/model.ts';
 import { sure } from '../site/typed.ts';
 
+const everything = { plant: true, pot: true, soil: true };
 const owned = { ...DEFAULT, section_length: 150 };
 const start = shapeOf(owned);
 const add = (shape: Shape, knob: KnobName, value: number) => extend(shape, owned, knob, value, referencePlan);
@@ -82,6 +83,15 @@ test('a pole from another version is kept but cannot be added to', () => {
   savePole('New', DEFAULT, look);
   assert.equal(savedPoles().length, 2);
 });
+test('a pole printed when the pieces stood the other way up can be opened, not added to', () => {
+  savePole('Earlier', owned, look);
+  keepLast({ config: owned, look, shown: everything, adding: { name: 'Earlier', config: owned } });
+  assert.equal(sure(savedPoles()[0]).growable, true);
+  for (const [key, value] of kept) kept.set(key, value.replace(/"cad_version":"[^"]+"/g, '"cad_version":"0.6.0"'));
+  const [earlier] = savedPoles();
+  assert.deepEqual([sure(earlier).config, sure(earlier).growable], [owned, false]);
+  assert.equal(sure(lastDesign()).adding, null);
+});
 test('a browser that refuses to store says so', () => {
   localStorage.setItem = () => {
     throw Error('full');
@@ -99,7 +109,7 @@ test('the last design comes back whole, also while adding to a pole', () => {
   assert.equal(lastDesign(), null);
 });
 test('a last design that cannot be read is no design', () => {
-  keepLast({ config: DEFAULT, look, shown: { plant: true, pot: true, soil: true } });
+  keepLast({ config: DEFAULT, look, shown: everything });
   for (const [key, value] of kept) kept.set(key, value.replace(/"cad_version":"[^"]+"/, '"cad_version":"0.1.0"'));
   assert.equal(lastDesign(), null);
 });

@@ -18,8 +18,8 @@ pole_wall_gap = 5;
 // 0 = centered, 1 = as close to edge as clearance permits.
 anchor_bias = 1; // [0:0.05:1]
 anchor_plate_h = 6;
-// Floor to top shoulder of anchor, excluding male connector.
-anchor_height = 22;
+// Floor to the rim of the socket, where the buried base rests.
+anchor_height = 24;
 anchor_flare = 14;
 anchor_hole_d = 8;
 anchor_hole_pitch = 20;
@@ -68,14 +68,14 @@ pilot_wall = 3;
 reinforcement = true;
 rod_d = 25.4;
 rod_radial_gap = 0.6;
-// Radial clearance for drop-in guide rings.
+// Radial clearance of the guide in the funnel of a section.
 guide_fit_gap = 0.25;
-guide_h = 3.4;
-// Free width for water and moss between guide hub and rim.
+guide_h = 6;
+// Free width for water and moss between guide hub and pilot.
 guide_passage = 1.5;
 
 /* [Water reservoir] */
-// Total height ABOVE the section shoulder, including female collar.
+// Height ABOVE the section, excluding the male connector below.
 reservoir_height = 105;
 reservoir_wall = 3.5;
 // Measured square to the sloping floor.
@@ -128,17 +128,15 @@ tongue_t = 1.8;
 tongue_half = min(18,arc_deg(4.5,pilot_r));
 tongue_slot = 1.2;
 mark_depth = 0.6;
+neck_drop = lock_radial_gap+0.75;
 facet_offset = 1.7;
 rod_r = rod_d/2+rod_radial_gap;
-base_guide_r = reinforcement ? rod_r : male_bore;
 base_h = soil_height-anchor_height;
 base_inner = R-base_wall;
-base_taper_h = max(0,base_inner-base_guide_r)+1.2;
-base_top_h = reinforcement ? 6 : 4;
-base_min = socket_top+4+base_taper_h+base_top_h;
-fin_w = 5;
+base_taper_h = max(0,base_inner-male_bore)+1.2;
+base_min = socket_top+13.3;
 soil_drain_w = min(6,R*0.3);
-soil_drain_h = min(6,base_h-socket_top-3.5-soil_drain_w/2-5);
+soil_drain_h = min(6,base_h-socket_top-7-soil_drain_w/2);
 hole_row = anchor_hole_pitch*sqrt(3)/2;
 groove_w = 4;
 groove_h = 2;
@@ -147,11 +145,18 @@ drain_bite = 1.2;
 pot_drain_r = 8;
 seat_over_drain = reinforcement && anchor_x<rod_r+pot_drain_r;
 seat_z = seat_over_drain ? groove_h+3 : 3;
+foot_floor = anchor_height-socket_top;
 foot_drain_d = min(8,male_bore-rod_r+drain_bite);
+foot_drain_r = max(rod_r-drain_bite+foot_drain_d/2,(foot_drain_d/2+1.7)*sqrt(2));
+post_w = 3.2;
+post_h = 10;
 open_drain_r = min(12,male_bore-1.5);
 section_inner = R-section_wall;
 guide_ledge_r = reinforcement ? male_bore-1.2 : male_bore;
-guide_seat_depth = T+1;
+guide_r = male_bore-guide_fit_gap;
+guide_skirt_r = guide_ledge_r-guide_fit_gap;
+guide_rest = 4.85;
+guide_wing_w = 6;
 collar_top_h = max(9,section_inner-guide_ledge_r+2.4);
 body_z0 = collar_bottom-0.35;
 body_z1 = section_length-collar_top_h+0.35;
@@ -173,23 +178,23 @@ center_pts = rows*cols;
 layer_pts = ring_pts+side_pts+hole_pts+center_pts;
 vault_slope = 0.92;
 vault_r = socket_r+0.1;
-vault_h = vault_r/vault_slope;
 floor_rise = reservoir_floor*sqrt(1+1/pow(vault_slope,2));
-res_apex_z = socket_top+vault_h+floor_rise;
+res_vault_z = T+0.25;
 res_inner = R-reservoir_wall;
-res_min = res_apex_z+8;
+res_min = vault_z(0)-T+floor_rise+8;
 cone_r = res_inner-trough_w;
-trough_z = socket_top+floor_rise+(vault_r-cone_r)/vault_slope;
+trough_z = vault_z(cone_r)+floor_rise;
 chimney_r = chimney_bore/2+chimney_wall;
 chimney_foot = trough_z+(cone_r-chimney_r)/vault_slope;
-chimney_top = reservoir_height-reservoir_headspace;
+reservoir_top = T+reservoir_height;
+chimney_top = reservoir_top-reservoir_headspace;
 chamber_area = PI*res_inner*res_inner;
 cone_mm3 = PI*(pow(cone_r,3)-pow(chimney_r,3))/vault_slope/3;
 usable_ml = (chamber_area*(chimney_top-trough_z)-cone_mm3-PI*chimney_r*chimney_r*(chimney_top-chimney_foot))/1000;
 chamber_ml = usable_ml+chamber_area*reservoir_headspace/1000;
 
 function arc_deg(length,r)=length/r*180/PI;
-function vault_z(r)=socket_top+(vault_r-r)/vault_slope;
+function vault_z(r)=res_vault_z+(male_bore-r)/vault_slope;
 function clamp(x,a=0,b=1)=min(b,max(a,x));
 function mix(a,b,t)=a+(b-a)*t;
 function wrap(x,n)=((x%n)+n)%n;
@@ -212,7 +217,7 @@ assert((key_half-lug_half)*PI/180*pilot_r>=1.5*lock_radial_gap,"Key lug could en
 assert(detent_click<=0.6,"Detent would overstress its tongue");
 assert(!reinforcement || rod_r+2+guide_passage+2+guide_fit_gap<=male_bore,str("Rod too large; reduce rod_d or increase pole_d, or disable reinforcement. Largest rod: ",2*(male_bore-5.5-guide_fit_gap-rod_radial_gap)));
 assert(round_facets>=48,"Mesh resolution too coarse");
-assert(part!="anchor" && part!="assembly" || (A>=R+2 && A<=pot_bottom_d/2-anchor_fit_gap && path_R>=R+pole_wall_gap && anchor_plate_h>=4 && anchor_height>=anchor_plate_h+8 && anchor_bias>=0 && anchor_bias<=1),"Pot too narrow or anchor too thin/short");
+assert(part!="anchor" && part!="assembly" || (A>=R+2 && A<=pot_bottom_d/2-anchor_fit_gap && path_R>=R+pole_wall_gap && anchor_plate_h>=4 && anchor_height>=max(anchor_plate_h+8,socket_top+5) && anchor_bias>=0 && anchor_bias<=1),"Pot too narrow or anchor too thin/short");
 assert(part!="base" && part!="assembly" || (base_h>=base_min && base_wall>=3 && base_inner>=socket_r),str("Soil too shallow / base wall too thick. Minimum soil height: ",anchor_height+base_min));
 assert(part!="section" && part!="assembly" || (body_h>=10 && section_wall>=2.2 && section_inner>=socket_r && cell_web>=4 && cell_pitch>=15 && cell_height>=24 && nh>=4 && nv>=4 && nh%2==0 && nv%2==0 && bark_relief>=0 && bark_relief<=2 && closed_back_deg>=0 && closed_back_deg<=180),"Section too short, walls/cells invalid, or samples not even");
 assert(leaf_shape>=0 && leaf_shape<=8 && leaf_shape==floor(leaf_shape),"leaf_shape supported range: whole numbers 0..8");
@@ -293,6 +298,8 @@ module socket_cut() {
   rotate([0,0,detent_a-lock_turn]) mark(-E,3);
 }
 
+module hanging() { rotate([180,0,0]) children(); }
+
 module groove(length) {
   translate([length/2,0,0]) rotate([90,0,-90]) linear_extrude(length)
     polygon([[-groove_w/2,-E],[groove_w/2,-E],[groove_w/2,groove_h/2],[groove_w/4,groove_h],[-groove_w/4,groove_h],[-groove_w/2,groove_h/2]]);
@@ -307,37 +314,46 @@ module underside_grooves() {
   }
 }
 module foot_bore() {
+  translate([0,0,anchor_height]) hanging() socket_cut();
   if(reinforcement) {
-    profile([[0,seat_z],[rod_r,seat_z],[rod_r,seat_z+3.5],[male_bore,anchor_height],[male_bore,anchor_height+T+E],[0,anchor_height+T+E]]);
-    for(a=[0:90:270]) rotate([0,0,a]) translate([rod_r-drain_bite+foot_drain_d/2,0,-E]) cylinder(h=anchor_height,d=foot_drain_d,$fn=32);
+    translate([0,0,seat_z]) cylinder(h=anchor_height,r=rod_r,$fn=round_facets);
+    for(a=[0:90:270]) rotate([0,0,a]) translate([foot_drain_r,0,-E]) cylinder(h=anchor_height,d=foot_drain_d,$fn=32);
   }
-  else profile([[0,-E],[open_drain_r,-E],[open_drain_r,anchor_plate_h+0.5],[male_bore,anchor_height],[male_bore,anchor_height+T+E],[0,anchor_height+T+E]]);
+  else translate([0,0,-E]) cylinder(h=anchor_height,r=open_drain_r,$fn=round_facets);
+}
+module rod_posts() {
+  difference() {
+    intersection() {
+      translate([0,0,anchor_plate_h/2]) cylinder(h=foot_floor-anchor_plate_h/2+post_h,r=min(rod_r+6,male_bore-1),$fn=round_facets);
+      for(a=[45:90:315]) rotate([0,0,a]) translate([0,-post_w/2,0]) cube([R,post_w,anchor_height]);
+    }
+    cylinder(h=anchor_height,r=rod_r,$fn=round_facets);
+  }
 }
 module anchor() {
   difference() {
     union() {
       profile([[0,0],[A-0.65,0],[A,0.65],[A,anchor_plate_h-0.65],[A-0.65,anchor_plate_h],[0,anchor_plate_h]],96);
       intersection() {
-        translate([anchor_x,0,anchor_plate_h-0.2]) cylinder(h=anchor_height-anchor_plate_h+0.2,r1=R+anchor_flare,r2=R,$fn=round_facets);
+        translate([anchor_x,0,0]) profile([[0,anchor_plate_h-0.2],[R+anchor_flare,anchor_plate_h-0.2],[R,anchor_height-7],[R,anchor_height],[0,anchor_height]]);
         cylinder(h=anchor_height+E,r=A-0.05,$fn=96);
       }
-      translate([anchor_x,0,0]) male_connector(anchor_height);
     }
     for(i=[-ceil(A/anchor_hole_pitch):ceil(A/anchor_hole_pitch)],j=[-ceil(A/hole_row):ceil(A/hole_row)])
       let(x=(i+0.5*wrap(j,2))*anchor_hole_pitch,y=j*hole_row)
       if(norm([x,y])<=A-anchor_hole_d/2-5 && norm([x-anchor_x,y])>=R+anchor_flare+anchor_hole_d/2+3)
         translate([x,y,-E]) cylinder(h=anchor_plate_h+2*E,d=anchor_hole_d,$fn=24);
     underside_grooves();
-    translate([anchor_x,0,0]) { lower_mark(anchor_height); foot_bore(); }
+    translate([anchor_x,0,0]) foot_bore();
   }
+  if(reinforcement) translate([anchor_x,0,0]) rod_posts();
 }
-module base_bore(r,top_h,taper_h) {
+module base_bore() {
   profile([[0,socket_top-E],[vault_r,socket_top-E],[base_inner,socket_top+3.5],
-    [base_inner,base_h-top_h-taper_h+0.2],[r,base_h-top_h],
-    [r,base_h-2],[male_bore,base_h+2],[male_bore,base_h+T+E],[0,base_h+T+E]]);
+    [base_inner,base_h-4-base_taper_h+0.2],[male_bore,base_h-4],[male_bore,base_h+T+E],[0,base_h+T+E]]);
 }
 module soil_drain(a) {
-  rotate([0,0,a]) translate([male_bore-1,0,socket_top+3]) rotate([90,0,90]) linear_extrude(R)
+  rotate([0,0,a]) translate([male_bore-1,0,base_h-5-soil_drain_w/2-soil_drain_h]) rotate([90,0,90]) linear_extrude(R)
     polygon([[-soil_drain_w/2,0],[soil_drain_w/2,0],[soil_drain_w/2,soil_drain_h],[0,soil_drain_h+soil_drain_w/2],[-soil_drain_w/2,soil_drain_h]]);
 }
 module base() {
@@ -348,11 +364,7 @@ module base() {
     }
     socket_cut();
     lower_mark(base_h);
-    base_bore(base_guide_r,base_top_h,base_taper_h);
-    if(reinforcement) difference() {
-      base_bore(male_bore,4,base_inner-male_bore+1.2);
-      for(a=[0,120,240]) rotate([0,0,a]) translate([0,-fin_w/2,socket_top]) cube([R,fin_w,base_h-2-socket_top]);
-    }
+    base_bore();
     for(a=[60,180,300]) soil_drain(a);
   }
 }
@@ -455,29 +467,34 @@ module upper_collar() {
 module section() { union() { lower_collar(); organic_shell(); upper_collar(); } }
 
 module rod_guide() {
-  gr=male_bore-guide_fit_gap;
   difference() {
     union() {
-      difference() { cylinder(h=guide_h,r=gr,$fn=round_facets); translate([0,0,-E]) cylinder(h=guide_h+2*E,r=gr-2.0,$fn=round_facets); }
-      cylinder(h=guide_h,r=rod_r+2.0,$fn=round_facets);
-      for(a=[0,120,240]) rotate([0,0,a]) translate([rod_r, -1.7,0]) cube([gr-rod_r-0.5,3.4,guide_h]);
+      cylinder(h=guide_h,r=rod_r+2,$fn=round_facets);
+      intersection() {
+        profile([[0,0],[guide_r,0],[guide_r,2],[guide_skirt_r,2+guide_r-guide_skirt_r],[guide_skirt_r,guide_h],[0,guide_h]]);
+        for(a=[0:90:270]) rotate([0,0,a]) translate([0,-guide_wing_w/2,0]) cube([R,guide_wing_w,guide_h]);
+      }
     }
     translate([0,0,-E]) cylinder(h=guide_h+2*E,r=rod_r,$fn=round_facets);
   }
 }
 
-function res_outer_r(z)=let(t=clamp((z-collar_bottom)/(reservoir_height-collar_bottom))) R-1.1*pow(sin(180*t),2)*(0.72+0.28*sin(360*t));
+function res_outer_r(z)=let(t=clamp((z-T-5)/(reservoir_height-5))) R-1.1*pow(sin(180*t),2)*(0.72+0.28*sin(360*t));
 module reservoir() {
   difference() {
-    profile(concat([[0,0],[R,0],[R,collar_bottom]],
-      [for(i=[1:32]) let(z=mix(collar_bottom,reservoir_height,i/32)) [res_outer_r(z),z]],[[0,reservoir_height]]));
-    socket_cut();
-    profile([[0,socket_top-E],[vault_r,socket_top-E],[vault_r,socket_top],[chimney_bore/2,vault_z(chimney_bore/2)],
+    union() {
+      translate([0,0,T]) hanging() male_connector(0);
+      profile(concat([[0,T-neck_drop],[pilot_r,T-neck_drop]],
+        [for(i=[0:32]) let(z=mix(T-neck_drop+connector_land,reservoir_top,i/32)) [res_outer_r(z),z]],[[0,reservoir_top]]));
+    }
+    rotate([0,0,detent_a]) mark(T,T+12);
+    profile([[0,-E],[male_bore,-E],[male_bore,res_vault_z],[chimney_bore/2,vault_z(chimney_bore/2)],
       [chimney_bore/2,chimney_top-chimney_wall/4],[0,chimney_top-chimney_wall/4]]);
     profile(concat([for(a=[180:-22.5:0]) [(chimney_bore+chimney_wall)/2+chimney_wall/2*cos(a),chimney_top-chimney_wall/2*(1-sin(a))]],
-      [[chimney_r,chimney_foot],[cone_r,trough_z],[res_inner,trough_z],[res_inner,reservoir_height+E],
-       [0,reservoir_height+E],[0,chimney_top-chimney_wall/2]]));
+      [[chimney_r,chimney_foot],[cone_r,trough_z],[res_inner,trough_z],[res_inner,reservoir_top+E],
+       [0,reservoir_top+E],[0,chimney_top-chimney_wall/2]]));
   }
+  if(reinforcement) for(l=lugs) rotate([0,0,l[0]]) translate([rod_r,-1.5,0]) cube([male_bore+0.5-rod_r,3,T]);
 }
 module lid() {
   lip_r=res_inner-lid_fit_gap;
@@ -508,14 +525,15 @@ module stacked(level,z) {
   translate([0,0,z+level*apart]) rotate([0,0,apart>0 ? level*lock_turn : 0]) children();
 }
 module full_assembly() {
+  top=soil_height+preview_sections*section_length;
   color("#70654e") translate([-anchor_x,0,0]) anchor();
-  stacked(1,anchor_height) color("#82765c") base();
+  stacked(1,soil_height) hanging() color("#82765c") base();
   for(i=[0:preview_sections-1]) stacked(2+i,soil_height+i*section_length) {
-    color("#758563") section();
-    if(reinforcement) color("#d6ad71") translate([0,0,section_length+T-guide_seat_depth]) rod_guide();
+    translate([0,0,section_length]) hanging() color("#758563") section();
+    if(reinforcement) translate([0,0,guide_rest]) hanging() color("#d6ad71") rod_guide();
   }
-  stacked(2+preview_sections,soil_height+preview_sections*section_length) color("#647556") reservoir();
-  stacked(3+preview_sections,soil_height+preview_sections*section_length+reservoir_height+2.4) rotate([180,0,0]) color("#82765c") lid();
+  stacked(2+preview_sections,top-T) color("#647556") reservoir();
+  stacked(3+preview_sections,top+reservoir_height+2.4) hanging() color("#82765c") lid();
 }
 module assembly() {
   translate([anchor_x,0,0]) difference() {
@@ -524,8 +542,8 @@ module assembly() {
   }
 }
 
-echo(str("RHIZOME: anchor diameter=",2*A," | offset=",anchor_x," | base shoulder height=",base_h," | connector engagement=",T," | guide seat depth=",guide_seat_depth));
-echo(str("Print heights (mm): anchor ",anchor_height+T,", base ",base_h+T,", section ",section_length+T,", reservoir ",reservoir_height));
+echo(str("RHIZOME: anchor diameter=",2*A," | offset=",anchor_x," | base shoulder height=",base_h," | connector engagement=",T," | guide rest height=",guide_rest));
+echo(str("Print heights (mm): anchor ",anchor_height,", base ",base_h+T,", section ",section_length+T,", reservoir ",reservoir_height+T));
 echo(str("Lattice: ",cols," columns x ",rows," rows; reservoir chamber (mL): ",chamber_ml,"; usable (mL): ",usable_ml));
 echo(str("Connector: ",connector_version,", pole ",pole_d," mm; fits no other version, diameter or screw-thread part"));
 if(part=="anchor") anchor();

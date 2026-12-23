@@ -3,13 +3,18 @@
 The joint between anchor, base, sections and reservoir since CAD 0.2.0. `cad/rhizome.scad` is the source; this page
 explains it. Lengths are in mm. The numbers are starting points and have not been tried in plastic.
 
-![Lug side, track side and both locked together, cut open](connector.png)
+![Track side, lug side and both locked together, cut open](connector.png)
+
+Since CAD 0.7.0 the part with the pilot is the upper one: every piece stands with its narrow end down in a socket. The
+lock itself did not change.
 
 ## Compatibility
 
 A part fits only parts with the same connector version, pole diameter and lock settings. It never fits the screw-thread
-parts of CAD 0.1.0. The version is in `print-manifest.json`, in the names of single downloads and in the OpenSCAD
-console. Any change to the values under "Fixed shape" or "Angles" needs a new version name.
+parts of CAD 0.1.0. Anchor, base, reservoir and rod guide from before CAD 0.7.0 have the same lock but the wrong end, so
+they do not fit a pole that stands this way up. The version is in `print-manifest.json`, in the names of single
+downloads and in the OpenSCAD console. Any change to the values under "Fixed shape" or "Angles" needs a new version
+name.
 
 ## Fixed shape
 
@@ -30,7 +35,8 @@ allowed; under 40 for test prints only.
 
 ## Angles
 
-All parts share one zero: the rear, which is the closed side and the direction in which the anchor is offset.
+All parts share one zero: the rear, which is the closed side and the direction in which the anchor is offset. Angles are
+those in the CAD file, where the pilot points up.
 
 | Feature                  | Male part     | Socket, way in | Socket, locked |
 | ------------------------ | ------------- | -------------- | -------------- |
@@ -48,7 +54,7 @@ ends of the tracks. The key lug is 8° wider on each side than a normal channel.
   `lock_axial_gap` when locked, over the whole face of the lug.
 - **Click:** a 1.8 thick tongue in the pilot carries a bump that has to bend 0.35 inward between two grooves. At rest,
   locked or not, nothing is strained.
-- **Rod guide:** rests on a ledge 1 below the shoulder, so it cannot block the tongue.
+- **Rod guide:** rests on the funnel above the pilot, at the bottom of each section, so it cannot block the tongue.
 
 ## Settings and limits
 

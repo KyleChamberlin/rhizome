@@ -425,7 +425,7 @@ test.describe('printing', () => {
     const ring: number[] = [];
     for (let at = 84; at < foot.byteLength; at += 50)
       for (const corner of [12, 24, 36])
-        if (view.getFloat32(at + corner + 8, true) > 39) ring.push(view.getFloat32(at + corner, true));
+        if (view.getFloat32(at + corner + 8, true) > 23.5) ring.push(view.getFloat32(at + corner, true));
     expect((Math.min(...ring) + Math.max(...ring)) / 2).toBeCloseTo(0, 0);
     await page.getByRole('switch', { name: 'Beta' }).click();
     await classic(page);
@@ -719,7 +719,7 @@ test.describe('coming back for more', () => {
     expect(design.config.bed_x).toBe(320);
     expect(manifest.parts.map(({ file }) => file)).toEqual(['stl/section.stl', 'stl/rod_guide.stl']);
     await page.getByRole('button', { name: 'Put it together' }).click();
-    await expect(page.locator('#howSteps')).toContainText('Click on the new section');
+    await expect(page.locator('#howSteps')).toContainText('Click in the new section');
   });
   test('adding to a pole survives a reload, so nothing is printed twice', async ({ beta, page }) => {
     await beta.open('Plant');
@@ -759,6 +759,19 @@ test.describe('coming back for more', () => {
     await page.getByRole('button', { name: 'My poles' }).click();
     await expect(page.locator('#poles')).toContainText('New pieces would not fit it');
     await expect(page.getByRole('button', { name: /^Add to it:/ })).toHaveCount(0);
+  });
+  test('a pole printed before the pieces were turned over can be opened but not added to', async ({ beta, page }) => {
+    await beta.open();
+    await save(page, 'Earlier');
+    await page.evaluate(() => {
+      for (const [key, value] of Object.entries<string>(localStorage))
+        localStorage.setItem(key, value.replace(/"cad_version":"[^"]+"/, '"cad_version":"0.6.0"'));
+    });
+    await page.getByRole('button', { name: 'My poles' }).click();
+    await expect(page.locator('#poles')).toContainText('Printed before the pieces were turned over');
+    await expect(page.getByRole('button', { name: /^Add to it:/ })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Open: Earlier' }).click();
+    await expect(page.locator('#shelf')).toBeHidden();
   });
   test('a saved pole that lost its colours and plant can still be opened', async ({ beta, page }) => {
     await beta.open('Plant');
@@ -821,7 +834,7 @@ test.describe('putting it together', () => {
     await page.getByRole('button', { name: 'Wooden stick inside' }).click();
     await beta.goTo('Build');
     await page.getByText('All steps').click();
-    await expect(page.locator('#howSteps')).toContainText('Click on the buried tube');
+    await expect(page.locator('#howSteps')).toContainText('Click in the buried tube');
     await expect(page.locator('#howSteps')).not.toContainText('stick');
   });
 });

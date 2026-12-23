@@ -68,7 +68,20 @@ const pilot = (r: number, z: number) => {
   return solid(tube(outer, outer - 3, z, z + 18), ...teeth);
 };
 
-const foot = (r: number, reach: number, axis: number) => {
+const funnel = (r: number, end: number) =>
+  turned([
+    [r, end - 9],
+    [r, end],
+    [r, end],
+    [r - 9.4, end],
+    [r - 9.4, end],
+    [r - 9.4, end - 1.8],
+    [r - 9.4, end - 1.8],
+    [r - 2.8, end - 8.5],
+    [r, end - 9],
+  ]);
+
+const foot = (r: number, reach: number, axis: number, rod: number) => {
   const disc = new THREE.Shape();
   disc.absarc(0, 0, reach, 0, Math.PI * 2);
   const most = Math.ceil(reach / 20);
@@ -83,13 +96,22 @@ const foot = (r: number, reach: number, axis: number) => {
     }
   const plate = new THREE.ExtrudeGeometry(disc, { depth: 6, bevelEnabled: false, curveSegments: 48 });
   const boss = turned([
-    [0, 6],
-    [Math.min(r + 14, reach - Math.abs(axis) + 2), 6],
-    [r, 22],
-    [r, 22],
-    [r - 8.2, 22],
-  ]).translate(axis, 0, 0);
-  return solid(plate, boss, pilot(r, 22).translate(axis, 0, 0));
+      [Math.min(r + 14, reach - Math.abs(axis) + 2), 6],
+      [r, 17],
+      [r, 17],
+      [r, 24],
+      [r, 24],
+      [r - 4.9, 24],
+      [r - 4.9, 24],
+      [r - 4.9, 6.1],
+      [r - 4.9, 6.1],
+      [0, 6.1],
+    ]),
+    posts = (rod ? [45, 135, 225, 315] : []).map((a) => {
+      const deep = Math.min(6, r - 9.2 - rod);
+      return new THREE.BoxGeometry(deep, 3.2, 9.4).translate(rod + deep / 2, 0, 10.7).rotateZ(radians(a));
+    });
+  return solid(plate, ...[boss, ...posts].map((part) => part.translate(axis, 0, 0)));
 };
 
 const ACROSS = 6;
@@ -191,37 +213,46 @@ const shell = (config: Config) => {
   return geometry;
 };
 
-export const tankOutline = ({ pole_d, reservoir_height: h }: Config): Outline => {
+const ENGAGED = 18;
+export const TANK_FLOOR = 23;
+export const tankOutline = ({ pole_d, reservoir_height }: Config): Outline => {
   const r = pole_d / 2,
+    top = reservoir_height + ENGAGED,
     waist = (z: number) => {
-      const t = share((z - 21) / (h - 21));
+      const t = share((z - 23) / (top - 23));
       return r - 1.1 * Math.sin(Math.PI * t) ** 2 * (0.72 + 0.28 * Math.sin(2 * Math.PI * t));
     },
-    walls = Array.from({ length: 25 }, (_, i) => 21 + ((h - 21) * i) / 24);
+    walls = Array.from({ length: 25 }, (_, i) => 22.1 + ((top - 22.1) * i) / 24);
   return [
-    [r - 4.9, 0],
-    [r, 0],
+    [r - 8.2, 0],
+    [r - 5.2, 0],
+    [r - 5.2, 0],
+    [r - 5.2, 16.9],
     ...walls.map((z): [number, number] => [waist(z), z]),
-    [r - 3.5, h],
-    [r - 3.5, 27.2],
-    [r - 8.5, 27.2],
-    [5, 27.2 + (r - 13.5) / 0.92],
-    [5, h - 11],
-    [4, h - 10],
-    [3, h - 11],
-    [3, 18.7 + (r - 7.8) / 0.92],
-    [r - 4.9, 18.7],
-    [r - 4.9, 0],
+    [r - 3.5, top],
+    [r - 3.5, TANK_FLOOR],
+    [r - 8.5, TANK_FLOOR],
+    [5, TANK_FLOOR + (r - 13.5) / 0.92],
+    [5, top - 11],
+    [4, top - 10],
+    [3, top - 11],
+    [3, 18.3 + (r - 11.2) / 0.92],
+    [r - 8.2, 18.3],
+    [r - 8.2, 0],
   ];
 };
 
 const SHAPES: Record<PartId, (config: Config, dimensions: Dimensions) => THREE.BufferGeometry> = {
-  anchor: ({ pole_d }, { anchor_d, anchor_x }) => foot(pole_d / 2, anchor_d / 2, anchor_x),
-  base: ({ pole_d }, { base_h }) => solid(tube(pole_d / 2, pole_d / 2 - 3.8, 0, base_h), pilot(pole_d / 2, base_h)),
+  anchor: ({ pole_d, reinforcement, rod_d }, { anchor_d, anchor_x }) =>
+    foot(pole_d / 2, anchor_d / 2, anchor_x, reinforcement ? rod_d / 2 + 0.6 : 0),
+  base: ({ pole_d }, { base_h }) => {
+    const r = pole_d / 2;
+    return solid(tube(r, r - 4.9, 0, 19), tube(r, r - 3.8, 19, base_h - 5), funnel(r, base_h), pilot(r, base_h));
+  },
   section: (config) => {
     const r = config.pole_d / 2,
       top = config.section_length;
-    return solid(tube(r, r - 4.9, 0, 21), shell(config), tube(r, r - 5, top - 9, top), pilot(r, top));
+    return solid(tube(r, r - 4.9, 0, 21), shell(config), funnel(r, top), pilot(r, top));
   },
   reservoir: (config) => turned(tankOutline(config)),
   lid: ({ pole_d }) => {
@@ -250,14 +281,16 @@ const SHAPES: Record<PartId, (config: Config, dimensions: Dimensions) => THREE.B
   rod_guide: ({ pole_d, rod_d }) => {
     const reach = pole_d / 2 - 8.45,
       hub = rod_d / 2 + 0.6,
-      spokes = [0, 120, 240].map((a) =>
-        new THREE.BoxGeometry(reach - hub - 0.5, 3.4, 3.4).translate((reach + hub) / 2, 0, 1.7).rotateZ(radians(a)),
+      wing = (long: number, from: number, to: number) =>
+        new THREE.BoxGeometry(long - hub - 0.5, 6, to - from).translate((long + hub) / 2, 0, (from + to) / 2),
+      wings = [0, 90, 180, 270].flatMap((a) =>
+        [wing(reach, 0, 2.6), wing(reach - 1.2, 2.6, 6)].map((part) => part.rotateZ(radians(a))),
       );
-    return solid(tube(reach, reach - 2, 0, 3.4), tube(hub + 2, hub, 0, 3.4), ...spokes);
+    return solid(tube(hub + 2, hub, 0, 6), ...wings);
   },
 };
 const NEEDS: Record<PartId, (config: Config, dimensions: Dimensions) => number[]> = {
-  anchor: (c, d) => [c.pole_d, d.anchor_d, d.anchor_x],
+  anchor: (c, d) => [c.pole_d, d.anchor_d, d.anchor_x, c.reinforcement ? c.rod_d : 0],
   base: (c, d) => [c.pole_d, d.base_h],
   section: (c) => [c.pole_d, c.section_length, c.closed_back_deg, c.organic_seed, c.bark_relief, c.leaf_shape],
   reservoir: (c) => [c.pole_d, c.reservoir_height],

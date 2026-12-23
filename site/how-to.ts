@@ -29,7 +29,7 @@ export interface Step {
 const cm = (mm: number) => (mm / 10).toFixed(1);
 export const asMeasured = (mm: number) => String(Number((mm / 10).toFixed(2)));
 export const stickLength = ({ soil_height, section_count, section_length }: Config) =>
-  soil_height + section_count * section_length + 8;
+  soil_height + section_count * section_length - 6;
 
 const newSections = ({ parts }: Plan) => parts.find(({ id }) => id === 'section')?.qty ?? 0;
 export const standingSections = (plan: Plan) =>
@@ -38,7 +38,7 @@ export const standingSections = (plan: Plan) =>
 const WORDS: Record<StepId, (plan: Plan) => [title: string, text: string]> = {
   rings: () => [
     'Try the lock',
-    'Take the two test rings. Hold the short mark of the upper ring over the mark of the lower one and push them together. Turn the upper ring clockwise until it clicks. All pieces go together like this. If the rings do not, stop here and print nothing else yet.',
+    'Take the two test rings. Lay the smooth one down with its small marks up. Hold the other one above it, narrow end down, with its mark over the short mark. Push them together and turn the upper ring clockwise until it clicks. All pieces go together like this, always with the narrow end down. If the rings do not, stop here and print nothing else yet.',
   ],
   off: () => [
     'Take off the tank',
@@ -50,54 +50,54 @@ const WORDS: Record<StepId, (plan: Plan) => [title: string, text: string]> = {
   ],
   foot: ({ config }) => [
     'Lay the foot in the pot',
-    `Flat side down, ${config.anchor_d_override ? 'in the middle of the floor. It is smaller than the floor, so that it fits through the opening.' : 'on the floor of the empty pot, with the ring up.'} The pot needs a hole in the bottom, so that water can get out.`,
+    `Flat side down, ${config.anchor_d_override ? 'in the middle of the floor. It is smaller than the floor, so that it fits through the opening.' : 'on the floor of the empty pot, with the open ring up.'} The pot needs a hole in the bottom, so that water can get out.`,
   ],
   tube: () => [
-    'Click on the buried tube',
-    'Push it over the ring of the foot and turn it clockwise until it clicks. In a narrow pot it is easier to do this first and put both in together.',
+    'Click in the buried tube',
+    'Narrow end down. Push it into the ring of the foot and turn it clockwise until it clicks. In a narrow pot it is easier to do this first and put both in together.',
   ],
   stick: ({ config }) => [
     'Put in the stick',
-    `Cut a straight stick of ${asMeasured(config.rod_d)} cm thick so that it is ${cm(stickLength(config))} cm long. Varnish it if it is bare wood, because it stays damp. Push it down through the tube until it stands on the foot.`,
+    `Cut a straight stick of ${asMeasured(config.rod_d)} cm thick so that it is ${cm(stickLength(config))} cm long. Varnish it if it is bare wood, because it stays damp. Push it down through the tube until it stands between the four posts of the foot.`,
   ],
   filling: () => [
     'Put moss in the tube',
-    'Soak sphagnum moss in water and squeeze it, so that it is damp but no longer drips. Push it into the tube loosely. It carries the moss above it.',
+    'Soak sphagnum moss in water and squeeze it, so that it is damp but no longer drips. Push it into the tube loosely, up to 2 cm below the rim. It carries the moss above it.',
   ],
   soil: ({ config }) => [
     'Add the soil and your plant',
-    `Fill the pot with soil up to the shoulder of the tube. Keep the ring on top clean, because the next piece clicks on there. Set your plant close to the pole, ${config.anchor_bias ? 'on the side of the middle of the pot' : 'in front of the marks'}.`,
+    `Fill the pot with soil to 1 cm below the rim of the tube. Keep the inside of the rim clean, because the next piece clicks in there. Set your plant close to the pole, ${config.anchor_bias ? 'on the side of the middle of the pot' : 'in front of the marks'}.`,
   ],
   section: ({ config, parts }) => [
-    parts.some(({ id }) => id === 'anchor') ? 'Click on the first section' : 'Click on the new section',
-    `${config.reinforcement ? 'Slide it over the stick, push' : 'Push'} it down and turn it clockwise until it clicks.`,
+    parts.some(({ id }) => id === 'anchor') ? 'Click in the first section' : 'Click in the new section',
+    `Narrow end down, so that water runs into the piece below and the leaves hang the right way. ${config.reinforcement ? 'Slide it over the stick, push' : 'Push'} it down and turn it clockwise until it clicks.`,
   ],
-  moss: ({ config }) => [
+  moss: () => [
     'Fill it with damp moss',
-    `Push the moss in from above, up to ${config.reinforcement ? 'the small ledge inside' : 'the top'}. Not too tight, so that water and roots can get through.`,
+    'Push the moss in from above, up to 2 cm below the rim. Not too tight, so that water and roots can get through. Keep the inside of the rim clean.',
   ],
   guide: () => [
     'Drop in the stick guide',
-    'Slide the small wheel over the stick until it lies on the ledge inside the section. It keeps the stick in the middle.',
+    'Slide the small wheel over the stick, flat side up, and let it drop to the bottom of the section. If it gets stuck, push it down with the handle of a spoon. It keeps the stick in the middle.',
   ],
   again: (plan) => {
     const more = newSections(plan) - 1;
     return [
       more === 1 ? 'Do the same once more' : `Do the same ${more} more times`,
-      `${plan.config.reinforcement ? 'Section, moss, stick guide.' : 'Section, then moss.'} Listen for the click each time.`,
+      `${plan.config.reinforcement ? 'Section, stick guide, moss.' : 'Section, then moss.'} Listen for the click each time.`,
     ];
   },
   wick: ({ config }) => [
     'Hang the wick in the tank',
-    `Take about ${Math.ceil((config.reservoir_height * 2 - 20) / 10)} cm of braided nylon or polyester cord, 3 to 4 mm thick. Wash it, and leave it wet. Push one end down through the chimney in the middle of the tank until it hangs out below. The other end lies on the bottom of the tank.`,
+    `Take about ${Math.ceil((config.reservoir_height * 2 + config.pole_d * 0.3) / 10)} cm of braided nylon or polyester cord, 3 to 4 mm thick. Wash it, and leave it wet. Push one end down through the chimney in the middle of the tank until it hangs out below. The other end lies on the bottom of the tank.`,
   ],
   glass: () => [
     'Try it over a glass',
     'Stand the tank on a glass, fill it to just below the top of the chimney and look again after an hour. The water should come in slow drops. Too fast? Take a thinner cord. Nothing at all? Try another cord. Nobody has measured this yet, so trust your glass. Look for leaks too.',
   ],
   tank: () => [
-    'Click on the water tank',
-    'Pour out the water. Lay a little damp moss on top of the pole, so that the wick has something to lie on. Then push the tank down and turn it clockwise until it clicks.',
+    'Click in the water tank',
+    'Pour out the water. Lay a little damp moss in the top of the pole, so that the wick has something to lie on. Then push the narrow end of the tank in and turn it clockwise until it clicks.',
   ],
   water: ({ dimensions }) => [
     'Fill the tank',
@@ -121,7 +121,7 @@ export function howTo(plan: Plan): Step[] {
   const ids: StepId[] = [
     ...when(has('anchor'), 'rings', 'foot', 'tube', ...when(reinforcement, 'stick'), 'filling', 'soil'),
     ...when(!has('anchor'), 'off', ...when(more > 0 && reinforcement, 'longer')),
-    ...when(more > 0, 'section', 'moss', ...when(reinforcement, 'guide'), ...when(more > 1, 'again')),
+    ...when(more > 0, 'section', ...when(reinforcement, 'guide'), 'moss', ...when(more > 1, 'again')),
     'wick',
     ...when(has('reservoir'), 'glass'),
     'tank',

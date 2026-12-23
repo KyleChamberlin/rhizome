@@ -35,7 +35,7 @@ for (const [name, design] of Object.entries({ ...PRESETS, centred: { ...DEFAULT,
       'offset=': dimensions.anchor_x,
       'base shoulder height=': dimensions.base_h,
       'connector engagement=': dimensions.connector_engagement,
-      'guide seat depth=': dimensions.guide_seat_depth,
+      'guide rest height=': dimensions.guide_rest,
       'anchor ': height('anchor'),
       'base ': height('base'),
       'section ': height('section'),
@@ -48,18 +48,28 @@ for (const [name, design] of Object.entries({ ...PRESETS, centred: { ...DEFAULT,
     }
   });
 
-test('the preview rests the base on the anchor and every rod guide in its seat', async () => {
-  const echo = await evaluate(DEFAULT, 'lid', 'echo(anchor_height, section_length+T-guide_seat_depth);');
-  const [shoulder, seat] = sure(echo.match(/ECHO: ([\d.]+), ([\d.]+)/))
-    .slice(1)
-    .map(Number);
+test('the preview stands every piece where the CAD file does', async () => {
+  const echo = await evaluate(DEFAULT, 'lid', 'echo(anchor_height, base_h, guide_rest, T);');
+  const stated = sure(echo.match(/ECHO: ([\d.]+), ([\d.]+), ([\d.]+), ([\d.]+)/)),
+    [foot, base, rest, engaged] = [Number(stated[1]), Number(stated[2]), Number(stated[3]), Number(stated[4])];
+  const { soil_height, section_length, section_count } = DEFAULT;
+  assert.equal(foot + base, soil_height);
   for (const gap of [0, 26]) {
     const placed = placeParts(referencePlan(DEFAULT), gap);
-    const heights = (id: PartId) => placed.filter((part) => part.id === id).map((part) => part.z);
-    assert.deepEqual(heights('base'), [sure(shoulder) + gap]);
-    assert.equal(heights('rod_guide').length, DEFAULT.section_count);
-    for (const [i, z] of heights('rod_guide').entries())
-      assert(Math.abs(z - sure(heights('section')[i]) - sure(seat)) < 0.001, `guide ${i + 1} at ${z}`);
+    const turnedOver = (id: PartId): number[] =>
+      placed.filter((part) => part.id === id && part.flipped).map(({ z }) => z);
+    const rims = Array.from(
+      { length: section_count },
+      (_, i) => soil_height + (i + 1) * section_length + (i + 2) * gap,
+    );
+    assert.deepEqual(turnedOver('base'), [soil_height + gap]);
+    assert.deepEqual(turnedOver('section'), rims);
+    assert.deepEqual(
+      turnedOver('rod_guide'),
+      rims.map((rim) => rim - section_length + rest),
+    );
+    const tank = sure(placed.find(({ id }) => id === 'reservoir'));
+    assert.deepEqual([tank.z, tank.flipped], [sure(rims.at(-1)) + gap - engaged, undefined]);
   }
 });
 test('a pole without a rod shows no guides', () =>

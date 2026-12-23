@@ -1,14 +1,16 @@
 # RHIZOME
 
-## Parametric, pot-independent moss pole system · v0.6.0
+## Parametric, pot-independent moss pole system · v0.7.0
 
 An original modular FDM-printable support for Monstera, Philodendron and other aerial-rooting climbers. Parts join with
 a keyed twist lock: push, turn 35 degrees clockwise, click. The buried anchor stands off centre, the shell has
 leaf-shaped openings, and a removable reservoir waters the moss through wicks. No external CAD libraries are required.
 **Prototype release: checked digitally, not physically printed or load-tested.**
 
-**Parts since version 0.2.0 do not fit the screw-thread parts of version 0.1.0.** They also fit only their own pole
-diameter.
+**Since version 0.7.0 every piece stands with its narrow end down.** Water then runs from each piece into the next, and
+the leaf-shaped openings hang tip down. Print anchor, base, reservoir and rod guide from older versions again. Sections,
+lids and fit coupons since 0.2.0 still fit; turn them over. Nothing fits the screw-thread parts of version 0.1.0, and
+parts fit only their own pole diameter.
 
 ![Assembled default model](docs/assembly.png)
 
@@ -29,14 +31,16 @@ diameter.
    for a reference view; do not export that as a printable STL. Save a Customizer preset so the connector settings
    remain identical for every part.
 4. Select `test_male`, render (F6), export STL; repeat for `test_female`. Print both using the same material, nozzle,
-   layer height and XY settings planned for the final parts. Line the short mark on the upper part up with the mark on
-   the lower one, push together, and turn the upper part clockwise until it clicks and the long mark lines up. Adjust
-   `lock_radial_gap` if the pilot binds or wobbles and `lock_axial_gap` if the turn is too stiff or the parts rattle up
-   and down, and regenerate the matching family. Do not scale an STL in the slicer to solve fit problems; that changes
-   the connector dimensions, soil height and rod fit.
+   layer height and XY settings planned for the final parts. Lay the female ring down with its marks up and hold the
+   male ring above it, narrow end down. Line its mark up with the short mark below, push together, and turn the upper
+   ring clockwise until it clicks and its mark is over the long one. Adjust `lock_radial_gap` if the pilot binds or
+   wobbles and `lock_axial_gap` if the turn is too stiff or the parts rattle up and down, and regenerate the matching
+   family. Do not scale an STL in the slicer to solve fit problems; that changes the connector dimensions, soil height
+   and rod fit.
 5. Select and export each desired part separately: `anchor`, `base`, `section`, `reservoir`, optional `lid`, optional
    `rod_guide`. Repeat the section as needed. Mixed section lengths are allowed if the connector family stays identical.
-   Each part is oriented for printing as exported; the lid prints top-face down and is inverted in service.
+   Each part is oriented for printing as exported. Base, section, rod guide and lid are turned over in use; anchor and
+   reservoir stand as printed.
 
 Pre-exported STL files in `stl/` are the **65 mm default family** only, not customized to your pot. Use the SCAD source
 to regenerate.
@@ -50,15 +54,15 @@ print the fit coupons again at the real pole diameter before a full kit.
 
 ## Design architecture
 
-| Part         | Purpose                                                                                                                              | Default physical size / installed dimension                                       |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| Anchor       | Flat perforated disc with flared off-center shoulder and male connector; soil and pot restrain the disc, not a dedicated planter     | 177 mm diameter; 22 mm shoulder, 40 mm max print height; pole axis offset 52.5 mm |
-| Base         | Closed outer tube with thick upper collar, female bottom and male top, central passage for optional rod                              | 98 mm installed height; 116 mm print height                                       |
-| Root section | Continuous shell with leaf-like openings, subtly twisted ribs, optional closed rear band and male/female collars                     | 65 mm maximum body diameter; 180 mm installed height; 198 mm print height         |
-| Reservoir    | Female collar, conical vaulted underside and matching internal raised cone, a chimney in the middle for the wick, open fill rim      | 105 mm tall; about 186 mL chamber, 160 mL up to the top of the chimney            |
-| Lid          | Removable, vented, friction-fit cover; not a pressure seal                                                                           | 6.8 mm print height; 67.5 mm maximum width due to tab                             |
-| Rod guide    | Drop-in spoke washer on a ledge under the upper connector; transfers side loads to a continuous rod, leaves paths for water and moss | 48.1 mm diameter; 3.4 mm thick                                                    |
-| Fit coupons  | Actual mating connector geometry, for material/printer calibration                                                                   | 65 x 65 x 21 mm each                                                              |
+| Part         | Purpose                                                                                                                                                    | Default physical size / installed dimension                                                              |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Anchor       | Flat perforated disc with an off-center boss, a socket facing up and four posts that hold the rod; soil and pot restrain the disc, not a dedicated planter | 177 mm diameter; 24 mm high; pole axis offset 52.5 mm                                                    |
+| Base         | Closed outer tube, narrow end down in the anchor, socket at the soil line, windows into the soil                                                           | 96 mm installed height; 114 mm print height                                                              |
+| Root section | Continuous shell with leaf-like openings, subtly twisted ribs, optional closed rear band, narrow end down and socket up                                    | 65 mm maximum body diameter; 180 mm installed height; 198 mm print height                                |
+| Reservoir    | Narrow end down, 45 degree neck, raised cone, a chimney in the middle for the wick, open fill rim, three ribs that hold the rod                            | 105 mm above the section; 123 mm print height; about 243 mL chamber, 217 mL up to the top of the chimney |
+| Lid          | Removable, vented, friction-fit cover; not a pressure seal                                                                                                 | 6.8 mm print height; 67.5 mm maximum width due to tab                                                    |
+| Rod guide    | Hub with four wings, resting at the bottom of each section; transfers side loads to a continuous rod, leaves paths for water and moss                      | 48.1 mm diameter; 6 mm high                                                                              |
+| Fit coupons  | Actual mating connector geometry, for material/printer calibration                                                                                         | 65 x 65 x 21 mm each                                                                                     |
 
 The joint is a **keyed twist lock, `twist-lock-1`**: an 18 mm pilot, three lugs at 120 degrees and a 35 degree clockwise
 turn. One lug is wider, so parts go together one way round only, and every locked part faces the same way. The long
@@ -66,8 +70,8 @@ pilot and the broad shoulder are meant to carry bending; the lugs hold the parts
 a springy tongue clicks into a groove so the joint does not work loose by itself. The male bore is 48.6 mm at the
 default diameter. Dimensions and limits are in [the connector specification](docs/twist-lock-1.md).
 
-Marks on the front show the position: the upper part's short mark over the lower part's mark is the way in, and its long
-mark over the same mark is locked. To open the joint, turn the upper part back past the click and lift.
+Marks on the front show the position: the upper part's mark over the short mark below is the way in, and over the long
+mark it is locked. To open the joint, turn the upper part back past the click and lift.
 
 ### Anchor and soil geometry
 
@@ -80,21 +84,21 @@ envelope. A continuous region around the socket is deliberately kept free from s
 places. Three windows low in the base wall, up to 6 mm wide, open into the soil just above the lower joint. The rest
 runs down into the anchor: with a rod, through four drains of up to 8 mm around the rod seat; without one, through a
 single opening of up to 24 mm. Grooves under the plate, 4 mm wide and 2 mm deep, join every soil hole and drain to the
-edge, so the pot's own drain hole is not covered. The rod is guided by three fins in the base, with open space between
-them.
+edge, so the pot's own drain hole is not covered. Four posts in the anchor hold the foot of the rod, with open space
+between them.
 
 The assembly uses shoulders rather than overall printed heights:
 
 ```text
 anchor shoulder + base shoulder = soil_height
-22 + 98 = 120 mm (default)
+24 + 96 = 120 mm (default)
 base_h = soil_height - anchor_height
 section_print_height = section_length + connector_engagement
 ```
 
-The male stub extends above each shoulder, but is covered by its mating female socket when assembled. For unusual pots
-the disc might not enter through the mouth or sit on protruding drainage features. The pot and soil must be heavy enough
-to resist overturning; the anchor cannot prevent the entire pot tipping. No adhesives or fasteners into the planter are
+The male stub extends below each shoulder and is hidden in the socket of the piece under it. For unusual pots the disc
+might not enter through the mouth or sit on protruding drainage features. The pot and soil must be heavy enough to
+resist overturning; the anchor cannot prevent the entire pot tipping. No adhesives or fasteners into the planter are
 required.
 
 ### Organic shell
@@ -111,23 +115,22 @@ one degree at 65 mm and two at 30 mm). Changing `organic_seed` creates visual va
 dimensions.
 
 `leaf_shape` picks the outline of the openings: the classic leaf (0), one of seven plants (1 to 7) or a mix of them (8),
-where `organic_seed` decides which leaf goes where. Plant leaves stand tip up like a pointed arch. No ceiling is flatter
-than 45 degrees, and at the thinnest level at least as much of the wall is left as in the classic default pole. Both are
-checked in the CAD outline, not on a print. The shape does not touch the joints: sections with different leaves fit each
-other, and parts printed since 0.2.0 still fit. An anchor and base printed before 0.4.0 trap water; print both again. A
-reservoir printed before 0.5.0 has three holes in its wet floor instead of the chimney.
+where `organic_seed` decides which leaf goes where. Plant leaves print tip up like a pointed arch and hang tip down in
+use. No ceiling is flatter than 45 degrees, and at the thinnest level at least as much of the wall is left as in the
+classic default pole. Both are checked in the CAD outline, not on a print. The shape does not touch the joints: sections
+with different leaves fit each other, and sections printed since 0.2.0 still fit.
 
 ### Optional continuous reinforcement
 
 The enclosed riser can be used without a rod even when `reinforcement=true`. For tall poles, measure an actual straight
-shaft (a 25.4 mm unthreaded broom-handle shaft is the default). The blind central seat on the anchor floor supports it,
-the base's upper collar guides it, and optional spoke rings transfer lateral movement to it. Each ring drops through the
-upper connector of a section and rests on a ledge just below it, clear of the click tongue. A continuous rod may improve
-stiffness but does not certify a safe height. Use a water-resistant shaft, e.g. fiberglass, aluminum or sealed wood;
-exposed wood may swell or decay. The shaft must extend through the guide rings, but end below the top of the last male
-neck so the cap can seat. Fit and install the rod before packing/stacking; slide the parts over the shaft and add each
-guide before the next part. A tall permanent shaft can complicate future extension or disassembly once roots mature. No
-rod thread standard is assumed; the plain shaft rests in the socket.
+shaft (a 25.4 mm unthreaded broom-handle shaft is the default). The central seat in the anchor and its four posts hold
+the bottom, ribs in the narrow end of the reservoir hold the top, and a guide at the bottom of each section transfers
+lateral movement to it. The guide rests on the funnel above the narrow end; put it in before the moss. A continuous rod
+may improve stiffness but does not certify a safe height. Use a water-resistant shaft, e.g. fiberglass, aluminum or
+sealed wood; exposed wood may swell or decay. Cut the shaft to the soil height plus all sections, less 6 mm: 474 mm for
+the default pole. It then ends about 3 mm below the rim of the last section, inside the narrow end of the reservoir. Put
+it in after the base, then slide each section and its guide over it. A tall permanent shaft can complicate future
+extension or disassembly once roots mature. No rod thread standard is assumed; the plain shaft rests in the socket.
 
 The largest rod is the pole diameter less 29.1 mm: 10.8 mm in a 40 mm pole, 15.8 in 45, 20.8 in 50 and 35.8 in 65. That
 keeps 1.5 mm free around the guide hub for water and moss. For a thicker rod, choose a wider pole or disable
@@ -135,9 +138,10 @@ reinforcement; the design refuses it rather than thin the connector.
 
 ### Watering system
 
-The cap uses an open-top, gently waisted tank. Its dry underside is a cone that closes inward as it rises, so the socket
-needs no flat ceiling. The wet floor above it is a matching cone, 3 mm thick measured square to the slope. It sheds
-water into a ring-shaped trough at the wall.
+The cap uses an open-top, gently waisted tank. Its dry underside is a cone that closes inward as it rises, so the narrow
+end needs no flat ceiling. A 45 degree neck leads out to the wall and leaves a gap of about 4 mm above the pole. The wet
+floor above it is a matching cone, 3 mm thick measured square to the slope. It sheds water into a ring-shaped trough at
+the wall.
 
 A tube, the **chimney**, stands on the tip of the cone and opens into the space above the moss. Nothing goes through the
 wet floor. Hang a cord over the top of the chimney: one end in the trough, the other down the chimney and onto the moss.
@@ -146,8 +150,8 @@ does. Without a cord nothing comes out, and there is nothing to plug. If the tan
 surplus runs into the moss, not over the joint.
 
 - **Cord:** a washed, braided nylon or polyester cord, 3 to 4 mm thick. It has to lift the water from the trough to the
-  top of the chimney: 68 mm in the default cap. The bore is 6 mm, so there is room for a second cord.
-- **Length:** down to the trough outside the chimney, and at least 2 cm onto the moss. In the default cap about 20 cm.
+  top of the chimney: 90 mm in the default cap. The bore is 6 mm, so there is room for a second cord.
+- **Length:** down to the trough outside the chimney, and at least 2 cm onto the moss. In the default cap about 23 cm.
 - **Rate:** measure it before use. Wet the cord, hang it in place, fill the cap over a glass and see how much has come
   through after an hour. Slower: a thinner cord. Faster: a second one. No rate has been measured for this design.
 - **As the level falls** the flow slows down, and in a tall cap the last water may stay. Wicks differ a lot in how high
@@ -156,13 +160,13 @@ surplus runs into the moss, not over the joint.
 Rinse the cap and the cord periodically. Fill with the cap fitted, and remove the lid to refill.
 
 The chamber volume is calculated from the actual trough, cone and chimney. The usable volume ends at the top of the
-chimney, 10 mm below the rim. At 65 mm: an 80 mm cap has a usable volume of about 96 mL, 105 mm about 160 mL and 130 mm
-about 224 mL. The lowest cap depends on the pole, because the cone gets taller with its diameter: 61.3 mm for a 65 mm
-pole and 47.7 mm for 40 mm. A thin pole holds little water; make the cap taller rather than the cone flatter. No
-watering interval is known before flow tests. Excess water may drain down through the base and into the pot; the design
-does not isolate moss drainage from the potting mix. A cord, moss or drain may clog; monitor soil moisture and use a
-draining pot. Test the reservoir separately for layer-seam leakage and actual wick flow over a tray before use. The lid
-is vented and removable, not leakproof or childproof.
+chimney, 10 mm below the rim. At 65 mm: an 80 mm cap has a usable volume of about 153 mL, 105 mm about 217 mL and 130 mm
+about 281 mL. The lowest cap is 40 mm, and more for wide poles, because the cone gets taller with the diameter. A thin
+pole holds little water; make the cap taller rather than the cone flatter. No watering interval is known before flow
+tests. Excess water may drain down through the base and into the pot; the design does not isolate moss drainage from the
+potting mix. A cord, moss or drain may clog; monitor soil moisture and use a draining pot. Test the reservoir separately
+for layer-seam leakage and actual wick flow over a tray before use. The lid is vented and removable, not leakproof or
+childproof.
 
 ## Main parameters (mm unless noted)
 
@@ -175,7 +179,7 @@ is vented and removable, not leakproof or childproof.
 | `anchor_fit_gap`                     |         1.5 | Disc clearance per side                                        |
 | `pole_wall_gap`                      |           5 | Pole clearance from pot wall                                   |
 | `anchor_bias`                        |           1 | Off-axis placement, 0..1                                       |
-| `anchor_plate_h` / `anchor_height`   |      6 / 22 | Plate thickness and floor-to-shoulder height                   |
+| `anchor_plate_h` / `anchor_height`   |      6 / 24 | Plate thickness and floor-to-shoulder height                   |
 | `anchor_flare`                       |          14 | Extra radial extent of reinforced boss at plate                |
 | `pole_d`                             |          65 | Common outside diameter / connector family                     |
 | `section_length`                     |         180 | Installed height gain; add engagement for print size           |
@@ -193,7 +197,7 @@ is vented and removable, not leakproof or childproof.
 | `reinforcement` / `rod_d`            | true / 25.4 | Optional plain-shaft sizing                                    |
 | `rod_radial_gap`                     |         0.6 | Rod clearance per side                                         |
 | `reservoir_height`                   |         105 | Overall cap above the section shoulder                         |
-| `drip_ports` / `drip_port_d`         |     3 / 2.4 | Wick count and passage diameter                                |
+| `chimney_bore`                       |           6 | Passage for the wick                                           |
 
 For a connector family, keep the connector version, pole diameter, lock settings and resolution the same. Changing the
 pot dimensions and section/cap length does not change that family. Changing diameter does. Never mix different diameters
@@ -212,8 +216,8 @@ disc override or use a larger bed if needed.
   where applicable, slow outer walls and a calibrated extrusion multiplier; sealing is not guaranteed by geometry alone.
 - Use native orientation; supports off for initial prototypes. Organic aperture upper edges, lugs and tracks, base
   reducer and tank vault are designed for gradual closure. A few very short bridges/ledges remain (anchor underside
-  channels, 0.8 mm alignment marks and wick passages). Inspect the sliced layers and overhangs. A brim is appropriate
-  for tall thin pieces if needed; remove elephant foot from the socket mouth.
+  channels and 0.8 mm alignment marks). Inspect the sliced layers and overhangs. A brim is appropriate for tall thin
+  pieces if needed; remove elephant foot from the socket mouth.
 - Print the fit coupons before a long print. Increase radial clearance in 0.05–0.10 mm steps if the parts bind. If the
   joint wobbles, decrease cautiously; test with the same filament, machine and orientation.
 - Put loose moss in the buried base too, so the moss above does not sink into it. This has not been tried.

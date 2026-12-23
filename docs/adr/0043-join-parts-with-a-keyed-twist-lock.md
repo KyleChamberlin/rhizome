@@ -4,7 +4,7 @@ Date: 2026-12-22
 
 ## Status
 
-Accepted
+Accepted. The pieces stand the other way up since [ADR 62](0062-stand-every-piece-with-its-narrow-end-down.md).
 
 ## Context
 

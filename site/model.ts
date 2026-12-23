@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 import { entriesOf, isFields, keysOf } from './typed.ts';
 
-export const CAD_VERSION = '0.6.0';
-const SAME_LOCK = ['0.2.0', '0.3.0', '0.4.0', '0.5.0', CAD_VERSION];
+export const CAD_VERSION = '0.7.0';
+const SAME_LOCK = ['0.2.0', '0.3.0', '0.4.0', '0.5.0', '0.6.0', CAD_VERSION];
+const SAME_STACK = [CAD_VERSION];
 export const CONNECTOR = 'twist-lock-1';
 export interface Config {
   pot_bottom_d: number;
@@ -42,7 +43,7 @@ export interface Dimensions {
   anchor_x: number;
   base_h: number;
   connector_engagement: number;
-  guide_seat_depth: number;
+  guide_rest: number;
   total_h: number;
   capacity_ml: number;
   usable_ml: number;
@@ -213,27 +214,22 @@ export function referencePlan(raw: unknown): Plan {
   const offset = c.anchor_bias * Math.max(0, Math.min(a - r - 2, pathR - r - 5));
   const pilot = r - 5.2,
     bore = pilot - 3,
-    socket = pilot + c.lock_radial_gap,
     rod = c.rod_d / 2 + 0.6,
-    baseInner = r - 3.8,
     sectionInner = r - 2.8,
     resInner = r - 3.5;
-  const vault = socket + 0.1,
-    slope = 0.92,
+  const slope = 0.92,
     floorRise = 3 * Math.sqrt(1 + 1 / slope ** 2),
     cone = resInner - 5,
     chimney = 5;
-  const trough = 18.65 + floorRise + (vault - cone) / slope,
+  const trough = 0.25 + floorRise + (bore - cone) / slope,
     chimneyFoot = trough + (cone - chimney) / slope,
     chimneyTop = c.reservoir_height - 10;
-  const soilMin = reachable(
-    22 + 18.65 + 4 + Math.max(0, baseInner - (c.reinforcement ? rod : bore)) + 1.2 + (c.reinforcement ? 6 : 4),
-  );
+  const soilMin = reachable(24 + 18.65 + 13.3);
   const topCollar = Math.max(9, sectionInner - (c.reinforcement ? bore - 1.2 : bore) + 2.4),
     collars = 20.65 + topCollar - 0.35,
     sectionMin = reachable(10 + collars),
     rootingMin = reachable(22 + collars);
-  const resMin = reachable(18.65 + vault / slope + floorRise + 8);
+  const resMin = Math.max(40, reachable(0.25 + bore / slope + floorRise + 8));
   const chamberArea = Math.PI * resInner ** 2,
     belowWater =
       (Math.PI * (cone ** 3 - chimney ** 3)) / slope / 3 + Math.PI * chimney ** 2 * (chimneyTop - chimneyFoot),
@@ -255,12 +251,12 @@ export function referencePlan(raw: unknown): Plan {
   const d = c.pole_d,
     n = Math.min(12, Math.max(1, Math.round(c.section_count)));
   const parts = [
-    part('anchor', 1, 2 * a, 2 * a, 40),
-    part('base', 1, d, d, c.soil_height - 4),
+    part('anchor', 1, 2 * a, 2 * a, 24),
+    part('base', 1, d, d, c.soil_height - 6),
     part('section', n, d, d, c.section_length + 18),
-    part('reservoir', 1, d, d, c.reservoir_height),
+    part('reservoir', 1, d, d, c.reservoir_height + 18),
     part('lid', 1, d + 2.5, d, 6.8),
-    ...(c.reinforcement ? [part('rod_guide', n, 2 * (bore - 0.25), 2 * (bore - 0.25), 3.4)] : []),
+    ...(c.reinforcement ? [part('rod_guide', n, 2 * (bore - 0.25), 2 * (bore - 0.25), 6)] : []),
     part('test_male', 1, d, d, 21),
     part('test_female', 1, d, d, 21),
   ];
@@ -284,9 +280,9 @@ export function referencePlan(raw: unknown): Plan {
     dimensions: {
       anchor_d: 2 * a,
       anchor_x: offset,
-      base_h: c.soil_height - 22,
+      base_h: c.soil_height - 24,
       connector_engagement: 18,
-      guide_seat_depth: 19,
+      guide_rest: 4.85,
       total_h: c.soil_height + c.section_count * c.section_length + c.reservoir_height + 2.4,
       capacity_ml: capacity,
       usable_ml: usable,
@@ -312,6 +308,8 @@ export function presetFile(c: Config) {
 export function designFile(c: Config) {
   return { schema_version: 1, cad_version: CAD_VERSION, config: normalize(c) };
 }
+export const isSameStack = (file: unknown) =>
+  isFields(file) && SAME_STACK.some((version) => version === file.cad_version);
 export function readDesign(file: unknown): Config {
   const { schema_version, cad_version, config } = isFields(file) ? file : {};
   if (cad_version === '0.1.0')

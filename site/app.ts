@@ -273,8 +273,8 @@ function drawSchematic() {
     `<rect x="${fmt(xx)}" y="${fmt(yy)}" width="${fmt(w)}" height="${fmt(Math.max(0, h))}" rx="2" fill="${fill}" ${extra}/>`;
   body += `<path d="M${ax - a - 8} ${soilY} V${ground}H${ax + a + 8}V${soilY}" fill="#b7a582" fill-opacity=".065" stroke="#a99d80" stroke-opacity=".42" stroke-dasharray="4 5"/><path d="M${ax - a - 12} ${soilY}H${ax + a + 12}" stroke="#a99d80" stroke-dasharray="4 4"/>`;
   body += rect(ax - a, y(6), 2 * a, 6 * scale, 'url(#base)');
-  body += `<path d="M${x - r - 8 * scale} ${y(6)} L${x - r} ${y(22)}H${x + r}L${x + r + 8 * scale} ${y(6)}Z" fill="url(#base)"/>`;
-  body += rect(x - r, y(c.soil_height + gap), 2 * r, (c.soil_height - 22) * scale, 'url(#base)');
+  body += `<path d="M${x - r - 8 * scale} ${y(6)} L${x - r} ${y(17)}V${y(24)}H${x + r}V${y(17)}L${x + r + 8 * scale} ${y(6)}Z" fill="url(#base)"/>`;
+  body += rect(x - r, y(c.soil_height + gap), 2 * r, (c.soil_height - 24) * scale, 'url(#base)');
   for (let i = 0; i < n; i++) {
     const z = c.soil_height + i * c.section_length + (i + 2) * gap,
       top = y(z + c.section_length),
@@ -293,7 +293,7 @@ function drawSchematic() {
           ww = r * 0.3;
         body += `<path d="M${xx} ${yy} Q${xx + ww * 1.8} ${yy + hh * 0.49} ${xx} ${yy + hh} Q${xx - ww * 1.55} ${yy + hh * 0.5} ${xx} ${yy}Z" fill="#1b2d22" stroke="#d5e1bf" stroke-opacity=".35" stroke-width=".6"/>`;
       }
-    if (gap) body += rect(x - r * 0.72, top - 18 * scale, 1.44 * r, 18 * scale, '#798e6d');
+    if (gap) body += rect(x - r * 0.72, top + h, 1.44 * r, 18 * scale, '#798e6d');
   }
   const capZ = c.soil_height + n * c.section_length + (n + 2) * gap,
     capTop = y(capZ + c.reservoir_height),

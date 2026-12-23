@@ -18,14 +18,14 @@ module components() {
   color(leaf) translate([140,0,0]) rotate([0,0,-60]) section();
   color(gold) translate([140,-75,0]) rod_guide();
   color(moss) translate([230,0,0]) reservoir();
-  color(earth) translate([230,0,125]) rotate([180,0,0]) lid();
+  color(earth) translate([230,0,143]) rotate([180,0,0]) lid();
 }
 module connector() {
-  color(earth) translate([-85,0,0]) rotate([0,0,-55]) test_male();
-  color(leaf) rotate([0,0,-100]) translate([0,0,21]) rotate([180,0,0]) test_female();
+  color(earth) translate([-85,0,21]) rotate([180,0,0]) rotate([0,0,-55]) test_female();
+  color(leaf) translate([0,0,21]) rotate([180,0,0]) rotate([0,0,-100]) test_male();
   translate([85,0,0]) {
-    color(earth) opened() test_male();
-    color(leaf) translate([0,0,3]) opened() test_female();
+    color(earth) render(convexity=6) opened() translate([0,0,21]) rotate([180,0,0]) test_female();
+    color(leaf) render(convexity=6) opened() translate([0,0,24]) rotate([180,0,0]) test_male();
   }
 }
 

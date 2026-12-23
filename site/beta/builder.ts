@@ -17,6 +17,9 @@ const LANDS = 0.62;
 const GLASS = 9;
 const CUTTING = 9;
 const CRUMBS = 46;
+const RING = 21;
+const PLATE = 3;
+const ENGAGED = 1.8;
 const TURNING: (keyof BuildState)[] = ['rings', 'tube', 'sections', 'tank'];
 const LAYING: (keyof BuildState)[] = ['foot', 'stick', 'guides', 'lid'];
 
@@ -75,7 +78,7 @@ export class Builder {
   rings = upright();
   lower: Made<Pole['solid']>;
   upper: Made<Pole['solid']>;
-  lowerMark: Made;
+  upperMark: Made;
   longMark: Made;
   shortMark: Made;
   turning = new THREE.Group();
@@ -102,11 +105,15 @@ export class Builder {
     const { pole, pot } = garden;
     this.lower = mesh(pole.solid);
     this.upper = mesh(pole.solid);
-    this.lowerMark = mesh(new THREE.MeshStandardMaterial({ color: color('ink') }), false);
-    this.longMark = mesh(this.lowerMark.material, false);
-    this.shortMark = mesh(this.lowerMark.material, false);
-    this.turning.add(this.upper, this.longMark, this.shortMark);
-    this.rings.add(this.lower, this.lowerMark, this.turning);
+    this.upperMark = mesh(new THREE.MeshStandardMaterial({ color: color('ink') }), false);
+    this.longMark = mesh(this.upperMark.material, false);
+    this.shortMark = mesh(this.upperMark.material, false);
+    this.lower.rotation.x = Math.PI;
+    this.lower.position.z = RING;
+    this.upper.rotation.x = Math.PI;
+    this.upper.position.z = PLATE;
+    this.turning.add(this.upper, this.upperMark);
+    this.rings.add(this.lower, this.longMark, this.shortMark, this.turning);
     this.tank.position.y = GLASS;
     const halved = (options: THREE.MeshStandardMaterialParameters) =>
       new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, clippingPlanes: [this.cut], ...options });
@@ -167,21 +174,21 @@ export class Builder {
       side = Math.max(pot.radius(pot.height), pot.radius(0) + 3) + small + 9;
     this.bench.position.set(side, 0, 5);
     this.settle();
-    this.lower.geometry = pole.geometry('test_male', plan);
-    this.upper.geometry = pole.geometry('test_female', plan);
+    this.lower.geometry = pole.geometry('test_female', plan);
+    this.upper.geometry = pole.geometry('test_male', plan);
     this.cut.constant = this.bench.position.z;
     this.tankBody.geometry = pole.geometry('reservoir', plan);
     swap(this.tankFace, section(tankOutline(config)));
-    this.turning.position.z = 3;
+    this.turning.position.z = RING;
     const mark = (into: Made, tall: number, degrees: number, from: number) => {
       const turn = THREE.MathUtils.degToRad(degrees);
       swap(into, new THREE.BoxGeometry(0.8, 1.8, tall));
       into.position.set(Math.cos(turn) * r, Math.sin(turn) * r, from + tall / 2);
       into.rotation.z = turn;
     };
-    mark(this.lowerMark, 2.6, 180, 0.4);
-    mark(this.longMark, 6, 180, 0);
-    mark(this.shortMark, 3, 145, 0);
+    mark(this.upperMark, 2.6, 180, 0.4);
+    mark(this.longMark, 6, 180, RING - 6);
+    mark(this.shortMark, 3, 215, RING - 3);
     swap(this.tankWick, cord(config, 'hanging'));
     const wide = small - 0.62;
     swap(
@@ -296,8 +303,9 @@ export class Builder {
       node.joint.visible = done > 0;
       pole.lift(node, height - sinks, ['base', 'section', 'reservoir'].includes(node.id) ? turned : 0);
     }
-    for (const [i, filling] of extras.moss.entries()) this.stuffTo(filling, clamp(state.moss - i), 22);
-    this.stuffTo(extras.filling, state.filling, 24);
+    for (const [i, filling] of extras.moss.entries())
+      this.stuffTo(filling, clamp(state.moss - i), filling.userData.from);
+    this.stuffTo(extras.filling, state.filling, extras.filling.userData.from);
     this.stuffTo(extras.cap, state.cap, extras.cap.userData.from);
     extras.cap.position.z -= missing;
     extras.wick.visible = state.wick > 0;
@@ -322,7 +330,7 @@ export class Builder {
     this.trial.visible = ['wick', 'glass'].includes(id);
     if (this.rings.visible) {
       const { height, turned } = drop(state.rings);
-      this.turning.position.z = 3 + height * 0.35;
+      this.turning.position.z = RING + height * 0.35;
       this.turning.rotation.z = turned * LOCK_TURN;
     }
     if (this.trial.visible) this.drawTrial(state);
@@ -405,11 +413,11 @@ export class Builder {
           : '';
     this.stream.visible = Boolean(fills);
     if (fills) {
-      const tall = config.reservoir_height / 10,
-        level = 2.7 + (tall - 3.9) * (fills === 'pole' ? state.water : state.glass / 0.3),
+      const tall = config.reservoir_height / 10 + ENGAGED,
+        level = 2.3 + (tall - 3.5) * (fills === 'pole' ? state.water : state.glass / 0.3),
         base =
           fills === 'pole'
-            ? soil + (config.section_count * config.section_length - missing) / 10
+            ? soil + (config.section_count * config.section_length - missing) / 10 - ENGAGED
             : GLASS + this.bench.position.y,
         at = fills === 'pole' ? new THREE.Vector3(0, 0, axis) : this.bench.position;
       this.stream.position.set(at.x - config.pole_d / 20 + 1.3, base + level, at.z);
@@ -474,7 +482,7 @@ export class Builder {
       soil: () => look(0, pot.height * 0.7, 0, wide * 1.4, pot.height * 2 + 9, -0.3, 0.42),
       section: () => look(0, first - long * 0.4, axis, small * 7, long * 2 + 8, -0.25, 0.16),
       moss: () => look(0, first - long * 0.35, axis, small * 7, long * 1.6 + 8, -0.3, 0.42),
-      guide: () => look(0, first, axis, small * 6, 19, -0.3, 0.72),
+      guide: () => look(0, first - long * 0.45, axis, small * 7, long * 1.5 + 8, -0.3, 0.3),
       again: () => look(0, top * 0.55, 0, wide * 1.3, top * 1.25 + 6, 0.2, 0.12),
       wick: () => look(x, GLASS + tank * 0.35, z, small * 4, tank * 1.7 + 3, 0.12, 0.26),
       glass: () => look(x, (GLASS + tank) / 2 + 0.6, z, small * 4, GLASS + tank + 4, 0.12, 0.16),

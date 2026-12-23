@@ -2,6 +2,12 @@
 
 22 December 2026. Everything here was measured on files. **Nothing has been printed, loaded, wetted or grown on.**
 
+**Note of 23 December 2026, CAD 0.7.0:** the pieces now stand with the narrow end down. The rings and the section have
+the same triangles as before, so the results for the joint still hold. The results for the stack and the sliced kits
+below are from the older anchor, base, reservoir and guide. The new ones were checked in the same way for 12 poles by
+`mise run test:cad`, and the default family was sliced once with supports off: anchor, base, reservoir, guide and
+section, no support material in any file.
+
 ## The joint
 
 The two fit coupons were moved through their whole path in the CAD engine and the volume where they overlap was

@@ -94,17 +94,17 @@ eight selectable individual parts are anchor, base, section, reservoir, lid, rod
 
 ### Anchor and buried base
 
-Default floor diameter = 180, fit gap = 1.5 per side, anchor diameter = 177. Anchor plate is 6 thick; the shoulder is 22
-above floor; male engagement extends it to a 40 print height. The common pole is 65 diameter. Pole-axis offset is 52.5
-toward +X. The flared boss is clipped within the disc envelope and leaves a hole-free region around the joint. Soil
+Default floor diameter = 180, fit gap = 1.5 per side, anchor diameter = 177. Anchor plate is 6 thick; the shoulder is 24
+above floor, with the socket inside it, so it also prints 24 high. The common pole is 65 diameter. Pole-axis offset is
+52.5 toward +X. The flared boss is clipped within the disc envelope and leaves a hole-free region around the joint. Soil
 perforations, drainage holes and underside channels prevent an isolated sump; the plate remains mostly flat. For unusual
 pot necks, `anchor_d_override` can make the plate smaller and `pot_path_min_d` can protect the buried pole path. The
 user still has to confirm the disc can be inserted through the opening and can seat flat; floor diameter alone cannot
 establish fit.
 
 The buried base is an enclosed outside tube (no root openings) with a 3.8 wall, reinforced collar and passage for a
-continuous rod. It seats on the anchor shoulder. At 120 soil height the base contributes 98 installed height and prints
-116 tall. A shallow pot that cannot accommodate the socket and reducer is rejected rather than given a too-short weak
+continuous rod. It seats on the anchor shoulder. At 120 soil height the base contributes 96 installed height and prints
+114 tall. A shallow pot that cannot accommodate the socket and reducer is rejected rather than given a too-short weak
 base.
 
 ### Shared connector family
@@ -113,9 +113,10 @@ A keyed twist lock, `twist-lock-1`: an 18 mm pilot, three lugs, a 35 degree cloc
 stop and a click. One lug is wider, so all locked parts face the same way. See the
 [connector specification](../cad/docs/twist-lock-1.md) and the
 [digital evidence](../cad/docs/twist-lock-1-validation.md). The structural idea is unchanged from the thread it
-replaced: the broad shoulder and the long pilot are the load path, not the lugs alone. A diameter change changes the
-entire family. Length and reservoir height changes preserve it. No torque, pull-out strength, tolerance study, or cyclic
-fatigue result exists.
+replaced: the broad shoulder and the long pilot are the load path, not the lugs alone. Since CAD 0.7.0 every pilot
+points down into a socket, as Kyle asked; see [ADR 62](adr/0062-stand-every-piece-with-its-narrow-end-down.md). A
+diameter change changes the entire family. Length and reservoir height changes preserve it. No torque, pull-out
+strength, tolerance study, or cyclic fatigue result exists.
 
 ### Organic root access
 
@@ -129,25 +130,25 @@ exposure; actual closure is quantized to whole cells. The lock turns every secti
 ### Reinforcement
 
 The default is a 25.4 plain, straight, water-resistant shaft; actual shaft diameter is a parameter. Clearance is 0.6
-radial. The shaft seats in the anchor blind socket, is guided by the upper base collar and drop-in spoke guides in the
-sections. It must stop below the final male neck to leave room for wick tails. The CAD checks remaining connector wall
-and guide clearance. 50 mm pole with the default rod is incompatible; the compact preset disables reinforcement.
-Moisture, rod swelling, corrosion, assembly order and future extensions are real limitations. The intended benefit is
-stiffness and load transfer, not a certified structural rating.
+radial. The shaft seats in the anchor between four posts, is guided by drop-in guides at the bottom of the sections, and
+ends in the narrow end of the reservoir. The CAD checks remaining connector wall and guide clearance. 50 mm pole with
+the default rod is incompatible; the compact preset disables reinforcement. Moisture, rod swelling, corrosion, assembly
+order and future extensions are real limitations. The intended benefit is stiffness and load transfer, not a certified
+structural rating.
 
 ### Reservoir and watering
 
-The current cap is a subtly waisted cylinder with a twist-lock socket, conical underside vault, raised internal cone,
-ring-shaped trough, and a chimney on the cone. A wick hangs over the chimney, so no hole goes through the wet floor. The
-cone avoids a broad flat internal roof and reduces the need for supports. The wick alone regulates the flow; see ADR 53.
-The removable vented lid prints top-face down, then inverts in use; its tab increases the printed envelope to pole
-diameter + 2.5. Default reservoir height is 105; the chamber holds about 186 mL, of which about 160 are usable, up to
-the top of the chimney, before wick and flow losses. Water may drain into potting soil; no separated catchment is
+The current cap is a subtly waisted cylinder with a twist-lock pilot below, conical underside vault, raised internal
+cone, ring-shaped trough, and a chimney on the cone. A wick hangs over the chimney, so no hole goes through the wet
+floor. The cone avoids a broad flat internal roof and reduces the need for supports. The wick alone regulates the flow;
+see ADR 53. The removable vented lid prints top-face down, then inverts in use; its tab increases the printed envelope
+to pole diameter + 2.5. Default reservoir height is 105; the chamber holds about 243 mL, of which about 217 are usable,
+up to the top of the chimney, before wick and flow losses. Water may drain into potting soil; no separated catchment is
 implemented. Verify pot drainage, moss saturation and reservoir leakage separately.
 
 ## 4. Dimensional contract and examples
 
-For the web MVP, non-exposed CAD constants are fixed to v0.6.0. The SCAD source exposes more controls for advanced
+For the web MVP, non-exposed CAD constants are fixed to v0.7.0. The SCAD source exposes more controls for advanced
 desktop users. Do not change constants in the Rust/JS planner without regenerating the stock family and testing parity.
 
 Let `R = pole_d / 2`, `A = anchor_d_override / 2` when override > 0, otherwise `pot_bottom_d / 2 - 1.5`. Let
@@ -155,8 +156,9 @@ Let `R = pole_d / 2`, `A = anchor_d_override / 2` when override > 0, otherwise `
 `anchor_bias * max(0, min(A-R-2, path_R-R-5))`, with `anchor_bias` 1 near the edge or 0 in the middle. `T = 18` for the
 fixed connector family.
 
-- Anchor print height = `22 + T = 40`.
-- Base installed height = `soil_height - 22`; print height = `soil_height - 22 + T`.
+- Anchor print height = 24.
+- Base installed height = `soil_height - 24`; print height = `soil_height - 24 + T`.
+- Reservoir print height = `reservoir_height + T`.
 - Section printed height = `section_length + T`; total installed gain = `section_count * section_length` in current web
   UI.
 - Assembled floor-to-lid height = `soil_height + section_count * section_length + reservoir_height + 2.4`.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { type Config, designFile, readDesign } from '../model.ts';
+import { type Config, designFile, isSameStack, readDesign } from '../model.ts';
 import { type Fields, isFields, isList, sure } from '../typed.ts';
 import { type Printer, readPrinter } from './printers.ts';
 
@@ -23,6 +23,7 @@ export interface SavedPole {
   saved: string;
   look: Look | null;
   config: Config | null;
+  growable: boolean;
 }
 export interface Last {
   config: Config;
@@ -82,6 +83,7 @@ export const savedPoles = (): SavedPole[] =>
     saved: String(saved),
     look: readLook(look),
     config: attempt(() => readDesign(design)),
+    growable: isSameStack(design),
   }));
 export const savePole = (name: string, config: Config, look: Look) =>
   store([{ name, saved: new Date().toISOString(), design: designFile(config), look }, ...others(name)]);
@@ -108,7 +110,8 @@ export const lastDesign = (): Last | null =>
       config: readDesign(design),
       look: readLook(look),
       shown: readShown(shown),
-      adding: isPole(adding) ? { name: adding.name, config: readDesign(adding.design) } : null,
+      adding:
+        isPole(adding) && isSameStack(adding.design) ? { name: adding.name, config: readDesign(adding.design) } : null,
     };
   });
 export const forgetLast = () => attempt(() => localStorage.removeItem(LAST));

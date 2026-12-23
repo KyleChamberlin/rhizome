@@ -19,8 +19,8 @@ test('a whole pole is built from the test rings up to the plant', () => {
     'filling',
     'soil',
     'section',
-    'moss',
     'guide',
+    'moss',
     'wick',
     'glass',
     'tank',
@@ -34,6 +34,11 @@ test('more sections are the same step again', () => {
   assert.equal(sure(steps.find(({ id }) => id === 'again')).title, 'Do the same 3 more times');
   assert.equal(steps.filter(({ id }) => id === 'section').length, 1);
 });
+test('every piece goes in with its narrow end down, and the moss leaves room for the next', () => {
+  const steps = howTo(plan({}));
+  for (const id of ['rings', 'tube', 'section', 'tank'] as const) assert.match(textOf(steps, id), /narrow end/i);
+  for (const id of ['filling', 'moss'] as const) assert.match(textOf(steps, id), /2 cm below the rim/);
+});
 test('without a stick nobody reads about a stick', () => {
   const steps = howTo(plan({ reinforcement: false }));
   assert(!steps.some(({ id, title, text }) => ['stick', 'guide'].includes(id) || /stick/i.test(title + text)));
@@ -42,19 +47,19 @@ test('a measured stick is named as exactly as it was measured', () => {
   assert.match(textOf(howTo(plan({ rod_d: 25.4 })), 'stick'), /stick of 2\.54 cm thick/);
   assert.match(textOf(howTo(plan({ rod_d: 25 })), 'stick'), /stick of 2\.5 cm thick/);
 });
-test('the stick stands on the foot and ends inside the last ring', () => {
+test('the stick stands on the foot and ends inside the narrow end of the tank', () => {
   for (const section_count of [1, 2, 5]) {
     const { config } = plan({ section_count }),
       long = Number(sure(textOf(howTo(plan({ section_count })), 'stick').match(/([\d.]+) cm long/))[1]) * 10,
       top = 3 + long - (config.soil_height + section_count * config.section_length);
-    assert(top >= 5 && top <= 13, `${top} mm above the shoulder of the last section`);
+    assert(top >= -12 && top <= -2, `${top} mm above the rim of the last section`);
   }
 });
 test('the wick reaches from the bottom of the tank over the chimney to the moss', () => {
   for (const config of Object.values(PRESETS)) {
     const { reservoir_height: tall } = config,
       long = Number(sure(textOf(howTo(referencePlan(config)), 'wick').match(/about (\d+) cm/))[1]) * 10,
-      needed = tall - 10 - 27 + (config.pole_d / 2 - 13) * 0.6 + (tall - 10 - 18) + 20;
+      needed = tall - 10 - 5 + (config.pole_d / 2 - 13) * 0.6 + (tall - 10 + 3) + 20;
     assert(long >= needed && long < needed + 40, `${long} mm for ${needed} mm`);
   }
 });
@@ -64,8 +69,8 @@ test('someone who adds to a pole only reads what changes', () => {
     'off',
     'longer',
     'section',
-    'moss',
     'guide',
+    'moss',
     'wick',
     'tank',
     'water',

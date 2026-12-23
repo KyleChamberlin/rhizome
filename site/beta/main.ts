@@ -885,7 +885,7 @@ function start(stage: Stage, planner: Planner) {
       ? `This replaces the ${name} you saved before.`
       : '';
   };
-  const row = ({ name, saved, config, look: worn }: SavedPole) => {
+  const row = ({ name, saved, config, look: worn, growable }: SavedPole) => {
     const plant = isSpecies(worn?.plant) ? worn.plant : 'monstera',
       item = document.createElement('li'),
       title = document.createElement('b'),
@@ -893,7 +893,7 @@ function start(stage: Stage, planner: Planner) {
       actions = document.createElement('div');
     title.textContent = name;
     about.textContent = config
-      ? `${config.section_count} × ${cm(config.section_length)}, tank ${cm(config.reservoir_height)}. Saved ${new Date(saved).toLocaleDateString()}`
+      ? `${config.section_count} × ${cm(config.section_length)}, tank ${cm(config.reservoir_height)}. Saved ${new Date(saved).toLocaleDateString()}.${growable ? '' : ' Printed before the pieces were turned over, so new ones would not fit it. Open it to print a new pole of this size.'}`
       : 'Made with an older version of the parts. New pieces would not fit it.';
     if (config) {
       const pick = (add: boolean) => {
@@ -901,12 +901,10 @@ function start(stage: Stage, planner: Planner) {
         named = name;
         useDesign(config, { look: worn, add: add ? { name, config } : null });
       };
-      actions.append(
-        button('Add to it', name, () => pick(true)),
-        button('Open', name, () => pick(false)),
-      );
+      if (growable) actions.append(button('Add to it', name, () => pick(true)));
+      actions.append(button('Open', name, () => pick(false)));
     }
-    actions.firstElementChild?.classList.add('add');
+    if (growable) actions.firstElementChild?.classList.add('add');
     actions.append(
       button('Remove', name, (made) => {
         if (made.dataset.sure) {

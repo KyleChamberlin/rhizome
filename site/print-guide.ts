@@ -9,22 +9,22 @@ export const LAYOUT = 'rhizome.3mf';
 export const STANDS: Readonly<Record<PartId, string>> = {
   test_female: 'The edge with the small grooves on the outside goes down.',
   test_male: 'Flat rim down, narrow ring up.',
-  anchor: 'Flat plate down, ring up.',
+  anchor: 'Flat plate down, open ring up.',
   base: 'Wide end down, narrow ring up.',
   section: 'Wide end down, narrow ring up.',
-  reservoir: 'The end with the slots inside goes down, the open top goes up.',
+  reservoir: 'Narrow end down, the open top goes up.',
   lid: 'Smooth side down, rim up.',
-  rod_guide: 'Flat. Either side can be down.',
+  rod_guide: 'Wide side down.',
 };
 const JOB: Readonly<Record<PartId, string>> = {
   test_female: 'Shows whether the pieces will click together.',
   test_male: 'Shows whether the pieces will click together.',
   anchor: 'Lies on the floor of the pot and holds everything.',
-  base: 'Stands in the soil.',
-  section: 'The part your plant climbs. Filled with moss.',
+  base: 'Stands in the soil. Turn it over when you put it in: narrow end down.',
+  section: 'The part your plant climbs. Filled with moss. Turn it over when you put it in: narrow end down.',
   reservoir: 'Holds the water and lets it drip into the moss.',
   lid: 'Keeps dirt out of the water.',
-  rod_guide: 'Keeps the stick in the middle. One in the top of each section.',
+  rod_guide: 'Keeps the stick in the middle. One at the bottom of each section.',
 };
 export const ORDER = keysOf(HOW_TO_PRINT);
 export interface KitFacts {
