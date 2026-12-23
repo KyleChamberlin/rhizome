@@ -44,14 +44,14 @@ const withUnderside = <M extends THREE.Material>(material: M) => {
   return Object.assign(material, { under });
 };
 
-const leafMesh = (sheet: THREE.PlaneGeometry) =>
+const leafMesh = (sheet: THREE.PlaneGeometry, smooth: boolean) =>
   visible(
     new THREE.InstancedMesh(
       sheet,
       withUnderside(
         new THREE.MeshPhysicalMaterial({
           alphaTest: 0.5,
-          alphaToCoverage: true,
+          alphaToCoverage: smooth,
           side: THREE.DoubleSide,
           emissiveIntensity: 0.1,
         }),
@@ -81,12 +81,12 @@ export class Plant {
   pole = 0;
   path: THREE.CatmullRomCurve3 | undefined;
   away = false;
-  constructor() {
+  constructor({ smooth }: { smooth: boolean }) {
     this.stemMaterial = new THREE.MeshStandardMaterial({ roughness: 0.6 });
     this.stalkMaterial = new THREE.MeshStandardMaterial({ roughness: 0.8 });
     this.stem = visible(new THREE.Mesh(new THREE.BufferGeometry(), this.stemMaterial));
     const sheet = leafSheet();
-    this.leaves = [leafMesh(sheet), leafMesh(sheet), leafMesh(sheet)];
+    this.leaves = [leafMesh(sheet, smooth), leafMesh(sheet, smooth), leafMesh(sheet, smooth)];
     this.stalks = visible(
       new THREE.InstancedMesh(
         new THREE.CylinderGeometry(0.11, 0.17, 1, 6).translate(0, 0.5, 0),

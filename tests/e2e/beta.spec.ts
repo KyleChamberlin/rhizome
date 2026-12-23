@@ -439,7 +439,6 @@ test.describe('when the graphics card has a bad moment', () => {
       setTimeout(() => lose?.restoreContext(), 100);
     });
     await page.waitForTimeout(3000);
-    await beta.goTo('Pot');
     expect(apart(before, await colours(page))).toBeLessThan(12);
   });
   test('the leaves are still there after the graphics process crashed', async ({
@@ -457,7 +456,6 @@ test.describe('when the graphics card has a bad moment', () => {
       chrome = await browser.newBrowserCDPSession();
     await chrome.send('Browser.crashGpuProcess');
     await page.waitForTimeout(5000);
-    await beta.goTo('Pot');
     expect(apart(before, await colours(page))).toBeLessThan(12);
   });
 });

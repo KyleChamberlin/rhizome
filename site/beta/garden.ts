@@ -22,7 +22,7 @@ export class Garden {
   stage: Stage;
   pot = new Pot();
   pole = new Pole();
-  plant = new Plant();
+  plant: Plant;
   group = new THREE.Group();
   potWobble = spring(240, 9);
   poleWobble = spring(200, 8);
@@ -33,6 +33,7 @@ export class Garden {
   opening = 0;
   constructor(stage: Stage) {
     this.stage = stage;
+    this.plant = new Plant({ smooth: !stage.card.software });
     this.group.add(this.pot.group, this.pole.group, this.plant.group);
   }
   show(shape: Shape, plan: Plan) {
