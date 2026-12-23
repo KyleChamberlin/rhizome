@@ -166,7 +166,7 @@ export class Plant {
     this.stem.geometry.setDrawRange(0, Math.floor((Math.max(0, this.height) / TALLEST) * STEM_STEPS) * STEM_SIDES * 6);
     const rootsShown = this.buds.filter((bud) => bud.y < this.height - 3).length;
     this.roots.geometry.setDrawRange(0, rootsShown * 8 * 5 * 6);
-    this.group.visible = this.height > 0.4;
+    this.group.visible = this.height > 0.4 && !this.away;
     const wind = still ? 0 : 1,
       matrix = new THREE.Matrix4(),
       at = new THREE.Vector3(),

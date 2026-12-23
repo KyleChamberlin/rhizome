@@ -26,7 +26,7 @@ const upwards = (foot, tall) => {
   const to = foot.clone().addScaledVector(UP, tall);
   return { at: to.clone(), from: foot, to, pull: UP.clone() };
 };
-export const spots = ({ config, opening }, pot, axisZ, right) => {
+export const spots = ({ config, opening }, pot, axisZ, right, lift) => {
   const axis = new THREE.Vector3(0, 0, axisZ),
     soil = config.soil_height / 10,
     height = (config.section_count * config.section_length) / 10,
@@ -38,7 +38,7 @@ export const spots = ({ config, opening }, pot, axisZ, right) => {
         .clone()
         .multiplyScalar(Math.max(0, axisZ * towards.z + thick))
         .setY(y);
-  return {
+  const now = {
     floor: across(before(0.6, half + 1.8), right, config.pot_bottom_d / 20),
     opening: across(before(pot.height, half + 0.6), right, opening / 20),
     soil: upwards(new THREE.Vector3().addScaledVector(right, -pot.radius(pot.height) - 3), soil),
@@ -46,6 +46,8 @@ export const spots = ({ config, opening }, pot, axisZ, right) => {
     pole: across(level(soil + height * 0.3), right, half),
     water: upwards(level(soil + height).addScaledVector(right, half + 2.6), config.reservoir_height / 10),
   };
+  for (const { at, from, to } of Object.values(now)) for (const place of [at, from, to]) place.y += lift;
+  return now;
 };
 
 export class Handles {

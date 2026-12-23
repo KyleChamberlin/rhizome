@@ -66,13 +66,23 @@ export class Garden {
         turn: -0.32,
         tilt: 0.24,
       };
+    const bare = !pot.shown.pot && !pot.shown.soil,
+      foot = this.plan.dimensions.anchor_d / 10;
     return {
       target: new THREE.Vector3(0, tall * 0.5, 0),
-      width: Math.max(wide * 1.25, 30, this.plant.span * 0.92),
+      width: Math.max(bare ? foot * 1.15 : wide * 1.25, 24, this.plant.away ? 0 : this.plant.span * 0.92),
       height: tall * 1.16 + 3,
-      turn: step === 'plant' ? -0.12 : 0.3,
+      turn: ['plant', 'design'].includes(step) ? -0.12 : 0.3,
       tilt: 0.1,
     };
+  }
+  reveal({ plant, pot, soil }) {
+    this.plant.away = !plant;
+    this.pot.shown = { pot, soil };
+    this.pot.dress();
+  }
+  settle() {
+    this.group.position.y = this.pot.shown.pot ? 0 : this.stage.ground({ x: 0, z: 0 });
   }
   holdPot() {
     this.opening = (this.opening ?? 0) + 1;
@@ -88,6 +98,7 @@ export class Garden {
       settle(this.potWobble, step);
       settle(this.poleWobble, step);
     }
+    this.settle();
     this.pot.group.scale.y = 1 + this.potWobble.value;
     this.pot.snowed(this.stage.mood.snow);
     const w = this.poleWobble.value;

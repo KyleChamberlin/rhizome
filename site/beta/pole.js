@@ -37,6 +37,18 @@ export class Pole {
     this.color = color;
     this.solid.color.set(color);
   }
+  seeThrough(on) {
+    this.hollow = on;
+    this.solid.transparent = on;
+    this.solid.opacity = on ? 0.32 : 1;
+    this.solid.depthWrite = !on;
+    this.solid.needsUpdate = true;
+    this.hideStuffing();
+  }
+  hideStuffing() {
+    const { moss, filling, cap } = this.extras ?? { moss: [] };
+    for (const part of [...moss, filling, cap]) if (part) part.visible = !this.hollow;
+  }
   material(id) {
     return id === 'reservoir' ? this.clear : this.solid;
   }
@@ -98,6 +110,7 @@ export class Pole {
       this.group.add(stick);
       this.extras.stick = stick;
     }
+    this.hideStuffing();
   }
   lift(node, height, turned) {
     node.joint.position.z = node.home.z + height;

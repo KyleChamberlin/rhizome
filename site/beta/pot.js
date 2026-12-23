@@ -41,6 +41,9 @@ export class Pot {
     this.body = mesh(this.clay);
     this.saucer = mesh(this.clay);
     this.top = mesh(this.earth, false);
+    this.side = mesh(this.earth);
+    this.shown = { pot: true, soil: true };
+    this.snow = 0;
     this.earthCut = mesh(this.earthInside, false);
     this.clayCut = mesh(this.clayInside, false);
     this.rimSnow = mesh(new THREE.MeshStandardMaterial({ color: '#dde7f6', roughness: 0.8, ...cut }), false);
@@ -50,8 +53,22 @@ export class Pot {
     this.group.add(this.stones);
   }
   snowed(amount) {
-    this.rimSnow.visible = amount > 0;
+    this.snow = amount;
     this.rimSnow.scale.y = Math.max(0.01, amount);
+    this.dress();
+  }
+  dress() {
+    const { pot, soil } = this.shown,
+      filled = soil && this.soilShare > 0.01,
+      cut = this.open > 0.01;
+    this.body.visible = pot;
+    this.saucer.visible = pot;
+    this.rimSnow.visible = pot && this.snow > 0;
+    this.clayCut.visible = pot && cut;
+    this.top.visible = filled;
+    this.stones.visible = filled;
+    this.earthCut.visible = filled && cut;
+    this.side.visible = filled && !pot;
   }
   nextGlaze() {
     this.useGlaze(this.glaze + 1);
@@ -140,7 +157,13 @@ export class Pot {
     top.setIndex(index);
     top.computeVertexNormals();
     this.replace(this.top, top);
-    this.top.visible = share > 0.01;
+    this.replace(
+      this.side,
+      new THREE.LatheGeometry(
+        Array.from({ length: 13 }, (_, i) => new THREE.Vector2(this.radius((i / 12) * level), (i / 12) * level)),
+        96,
+      ),
+    );
     const random = randomFrom(8),
       matrix = new THREE.Matrix4();
     for (let i = 0; i < this.stones.count; i++) {
@@ -154,7 +177,6 @@ export class Pot {
       this.stones.setMatrixAt(i, matrix);
     }
     this.stones.instanceMatrix.needsUpdate = true;
-    this.stones.visible = share > 0.01;
     this.cut(this.open);
   }
   cut(open) {
@@ -200,8 +222,7 @@ export class Pot {
     }
     this.replace(this.earthCut, this.sheet(earthStrips));
     this.replace(this.clayCut, this.sheet(clayStrips));
-    this.clayCut.visible = open > 0.01;
-    this.earthCut.visible = open > 0.01 && this.soilShare > 0.01;
+    this.dress();
   }
   sheet(points) {
     const geometry = new THREE.BufferGeometry(),

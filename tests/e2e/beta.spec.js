@@ -3,9 +3,18 @@ import { strFromU8, unzipSync } from 'fflate';
 import { checkBinaryStl } from '../../site/stl.js';
 import { test as base, expect } from './designer.js';
 
+const skip = (page) => page.getByRole('button', { name: 'Skip to all settings' });
+
 const test = base.extend({
   beta: async ({ designer }, use) => {
     const { page } = designer;
+    const goTo = async (name) => {
+      const place = ['Print', 'Build'].includes(name) ? name : 'Design',
+        line = page.locator(`#${name.toLowerCase()}Line`);
+      await page.getByRole('navigation', { name: 'Steps' }).getByRole('button', { name: place }).click();
+      if (place === 'Design' && name !== place && (await line.getAttribute('aria-expanded')) === 'false')
+        await line.click();
+    };
     const ready = () => expect(page.locator('body')).toHaveClass('awake', { timeout: 30_000 });
     await use({
       page,
@@ -14,12 +23,13 @@ const test = base.extend({
         await page.goto('./beta.html');
         await ready();
       },
-      open: async () => {
+      open: async (topic = 'Pot') => {
         await page.goto('./beta.html');
         await ready();
-        await page.getByRole('navigation', { name: 'Steps' }).getByRole('button', { name: 'Pot' }).click();
+        if (await skip(page).isVisible()) await skip(page).click();
+        await goTo(topic);
       },
-      goTo: (step) => page.getByRole('navigation', { name: 'Steps' }).getByRole('button', { name: step }).click(),
+      goTo,
       handle: (name) => page.getByRole('slider', { name }),
       holdsStill: async (name) => {
         const grip = page.getByRole('slider', { name });
@@ -102,22 +112,123 @@ test.describe('switching between the two designers', () => {
   });
 });
 
+test.describe('the quick guide', () => {
+  const next = (page) => page.getByRole('button', { name: 'Next', exact: true });
+  const design = (page) => page.getByRole('heading', { name: 'Make it yours' });
+
+  test('four questions lead to a pole that can be printed', async ({ beta, page }) => {
+    await beta.arrive();
+    await expect(page.getByRole('navigation', { name: 'Steps' })).toBeHidden();
+    await expect(page.locator('#asked')).toHaveText('1 of 4');
+    await page.locator('#plants').getByText('Dragon tail').click();
+    await next(page).click();
+    await expect(page.getByRole('radio', { name: 'Near the edge' })).toBeHidden();
+    await beta.measure('Pot floor', 16);
+    await next(page).click();
+    await expect(page.getByRole('slider')).toHaveCount(1);
+    await beta.measure('Climbing height', 50);
+    await next(page).click();
+    await expect(page.locator('#asked')).toHaveText('4 of 4');
+    await beta.choosePrinter('Elegoo', 'Neptune 4 Plus');
+    await page.getByRole('button', { name: 'See my pole' }).click();
+    await expect(design(page)).toBeVisible();
+    await expect(page.locator('#plantLine')).toContainText('Dragon tail');
+    await expect(page.locator('#potLine')).toContainText('16.0 cm');
+    await expect(page.locator('#poleLine')).toContainText('50.1 cm');
+    await expect(page.locator('#printerLine')).toContainText('Neptune 4 Plus');
+    await page.getByRole('button', { name: 'Print my pole' }).click();
+    await expect(page.getByRole('button', { name: 'Download kit' })).toBeVisible({ timeout: 60_000 });
+    expect((await beta.downloadKit()).design.config).toMatchObject({ pot_bottom_d: 160, leaf_shape: 3, bed_x: 320 });
+  });
+  test('a question can be taken back, and the rest skipped', async ({ beta, page }) => {
+    await beta.arrive();
+    await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeHidden();
+    await next(page).click();
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await expect(page.locator('#asked')).toHaveText('1 of 4');
+    await skip(page).click();
+    await expect(design(page)).toBeVisible();
+    await expect(skip(page)).toBeHidden();
+  });
+  test('who comes back finds the last design, until they start over', async ({ beta, page }) => {
+    await beta.open('Pot');
+    await beta.measure('Pot floor', 15);
+    await page.locator('#potStep').getByText('In the middle').click();
+    await page.getByRole('button', { name: 'Soil', exact: true }).click();
+    await beta.arrive();
+    await expect(design(page)).toBeVisible();
+    await expect(page.locator('#potLine')).toContainText('15.0 cm');
+    await expect(page.getByRole('button', { name: 'Soil', exact: true })).toHaveAttribute('aria-pressed', 'false');
+    await beta.goTo('Pot');
+    await expect(page.getByRole('radio', { name: 'In the middle' })).toBeChecked();
+    await page.getByRole('button', { name: 'Start over' }).click();
+    await expect(design(page)).toBeVisible();
+    await page.getByRole('button', { name: 'Really start over?' }).click();
+    await expect(page.locator('#asked')).toHaveText('1 of 4');
+    await next(page).click();
+    await expect(beta.handle('Pot floor')).toHaveAttribute('aria-valuenow', '18.0');
+    await beta.arrive();
+    await expect(page.locator('#asked')).toHaveText('1 of 4');
+  });
+  test('an untouched classic designer leads to the guide', async ({ designer, beta, page }) => {
+    await designer.open();
+    await page.getByRole('switch', { name: 'Beta' }).click();
+    await beta.ready();
+    await expect(page.locator('#asked')).toHaveText('1 of 4');
+  });
+});
+
+test.describe('all settings in one place', () => {
+  test('any setting is one tap away, and the others stay in view', async ({ beta, page }) => {
+    await beta.open('Design');
+    await expect(page.getByRole('slider')).toHaveCount(0);
+    await page.locator('#poleLine').click();
+    await beta.measure('Climbing height', 54);
+    await expect(page.locator('#poleLine')).toContainText('54.0 cm');
+    await expect(page.locator('#potLine')).toContainText('18.0 cm');
+    await page.locator('#stickLine').click();
+    await expect(beta.handle('Climbing height')).toBeHidden();
+    await page.getByRole('button', { name: 'Wooden stick inside' }).click();
+    await expect(page.locator('#stickLine')).toContainText('None');
+    await page.locator('#stickLine').click();
+    await expect(page.locator('#stickLine')).toHaveAttribute('aria-expanded', 'false');
+  });
+  test('plant, pot and soil can be put away to see the pole', async ({ beta, page }) => {
+    await beta.open('Design');
+    const seen = new Set();
+    const look = async () => seen.add((await page.locator('#scene canvas').screenshot()).toString('base64'));
+    await look();
+    for (const thing of ['Plant', 'Pot', 'Soil']) {
+      const button = page.getByRole('button', { name: thing, exact: true });
+      await expect(button).toHaveAttribute('aria-pressed', 'true');
+      await button.click();
+      await expect(button).toHaveAttribute('aria-pressed', 'false');
+      await page.waitForTimeout(1200);
+      await look();
+    }
+    expect(seen.size).toBe(4);
+    await beta.goTo('Plant');
+    await page.locator('#plants').getByText('Dragon tail').click();
+    await expect(page.getByRole('button', { name: 'Plant', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  });
+});
+
 test.describe('choosing a plant', () => {
   test('the plant on the pole is the one the grower picks, also the next time', async ({ beta, page }) => {
-    await beta.arrive();
+    await beta.open('Plant');
     await expect(page.getByRole('radio', { name: 'Surprise me' })).toBeChecked();
     const before = await page.locator('#scene canvas').screenshot();
     await page.locator('#plants').getByText('Golden pothos').click();
     await expect(page.locator('#sum')).toContainText('Epipremnum aureum');
     await expect.poll(async () => before.equals(await page.locator('#scene canvas').screenshot())).toBe(false);
-    await beta.arrive();
+    await beta.open('Plant');
     await expect(page.getByRole('radio', { name: 'Golden pothos' })).toBeChecked();
   });
 });
 
 test.describe('openings shaped like the plant', () => {
   test('the printed openings have the leaf of the chosen plant', async ({ beta, page }) => {
-    await beta.arrive();
+    await beta.open('Plant');
     await page.locator('#plants').getByText('Golden pothos').click();
     await beta.goTo('Print');
     await beta.print();
@@ -129,7 +240,7 @@ test.describe('openings shaped like the plant', () => {
     await expect(page.getByRole('button', { name: 'Download kit' })).toBeHidden();
   });
   test('without a choice every opening gets a surprise leaf', async ({ beta, page }) => {
-    await beta.arrive();
+    await beta.open('Plant');
     await expect(page.locator('#sum')).toContainText('a different leaf');
     await beta.goTo('Print');
     await beta.print();
@@ -138,12 +249,12 @@ test.describe('openings shaped like the plant', () => {
     expect(checkBinaryStl(files['stl/section.stl']).size[2]).toBeCloseTo(198, 1);
   });
   test('sections added later keep the openings the pole already has', async ({ beta, page }) => {
-    await beta.arrive();
+    await beta.open('Plant');
     await page.locator('#plants').getByText('Verrucosum').click();
     await page.getByRole('button', { name: 'My poles' }).click();
     await page.getByLabel('Name the pole').fill('Desk');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
-    await beta.arrive();
+    await beta.open('Plant');
     await page.locator('#plants').getByText('Blue star fern').click();
     await page.getByRole('button', { name: 'Printed a pole before?' }).click();
     await page.getByRole('button', { name: 'Add to it: Desk' }).click();
@@ -163,10 +274,10 @@ test.describe('openings shaped like the plant', () => {
 test.describe('choosing a plant on a phone', () => {
   test.use({ viewport: { width: 390, height: 780 }, contextOptions: { reducedMotion: 'reduce' } });
   test('a plant further down the row can be reached, and is in view the next time', async ({ beta, page }) => {
-    await beta.arrive();
+    await beta.open('Plant');
     await page.locator('#plants').getByText('Verrucosum').click();
     await expect(page.locator('#sum')).toContainText('Philodendron verrucosum');
-    await beta.arrive();
+    await beta.open('Plant');
     await expect(page.getByRole('radio', { name: 'Verrucosum' })).toBeChecked();
     await expect(page.locator('#plants').getByText('Verrucosum', { exact: true })).toBeInViewport({ ratio: 0.9 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
@@ -444,7 +555,7 @@ test.describe('coming back for more', () => {
     await beta.arrive();
     await addTo(page, 'Kitchen');
     await expect(beta.handle('Pole thickness')).toBeHidden();
-    await expect(page.locator('#potTab')).toBeHidden();
+    await expect(page.locator('#potLine')).toBeHidden();
     await expect(page.locator('#sum')).toContainText('Nothing new yet');
     await beta.measure('Climbing height', 20);
     await expect(page.locator('#say')).toContainText('only get taller');
@@ -477,7 +588,9 @@ test.describe('coming back for more', () => {
     await page.getByRole('button', { name: 'Update Kitchen' }).click();
     await expect(page.locator('#say')).toContainText('Kitchen now has the new pieces');
     await beta.arrive();
-    await addTo(page, 'Kitchen');
+    await expect(page.locator('#adding')).toContainText('Adding to Kitchen');
+    await expect(page.locator('#sum')).toContainText('Nothing new yet');
+    await beta.goTo('Pole');
     await expect(beta.handle('Climbing height')).toHaveAttribute('aria-valuenow', '45.0');
   });
   test('changing the new pieces takes their files away, and stopping gives a whole pole again', async ({
@@ -504,8 +617,18 @@ test.describe('coming back for more', () => {
     await expect(page.getByRole('button', { name: 'Print my pole' })).toBeEnabled();
     await expect(page.locator('#sum')).toContainText('8 different files');
   });
-  test('an opened pole keeps its plant, and a removed one is gone', async ({ beta, page }) => {
+  test('adding to a pole survives a reload, so nothing is printed twice', async ({ beta, page }) => {
+    await beta.open();
+    await save(page, 'Attic');
+    await addTo(page, 'Attic');
+    await beta.measure('Climbing height', 54);
     await beta.arrive();
+    await expect(page.locator('#adding')).toContainText('Adding to Attic');
+    await beta.goTo('Print');
+    await expect(page.locator('#sum')).toContainText('1 × Climbing section');
+  });
+  test('an opened pole keeps its plant, and a removed one is gone', async ({ beta, page }) => {
+    await beta.open('Plant');
     await page.locator('#plants').getByText('Dragon tail').click();
     await save(page, 'Hall');
     await page.locator('#plants').getByText('Silver monstera').click();
@@ -527,7 +650,7 @@ test.describe('coming back for more', () => {
     });
     await page.getByRole('button', { name: 'My poles' }).click();
     await expect(page.locator('#poles')).toContainText('New pieces would not fit it');
-    await expect(page.getByRole('button', { name: 'Add to it' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Add to it:/ })).toHaveCount(0);
   });
   test('a browser that keeps nothing offers a file instead', async ({ beta, page }) => {
     await page.addInitScript(() => {
@@ -547,7 +670,7 @@ test.describe('putting it together', () => {
   const next = (page) => page.getByRole('button', { name: 'Next', exact: true });
 
   test('someone comes back with printed pieces and is led from the test rings to the plant', async ({ beta, page }) => {
-    await beta.arrive();
+    await beta.open('Design');
     await beta.goTo('Build');
     await expect(title(page)).toHaveText('Try the lock');
     await expect(page.locator('#badge')).toContainText('Sketch');
@@ -568,14 +691,13 @@ test.describe('putting it together', () => {
     await expect(page.locator('#howText')).toContainText('after an hour');
   });
   test('going back from the first step leads to printing', async ({ beta, page }) => {
-    await beta.arrive();
+    await beta.open('Design');
     await beta.goTo('Build');
     await page.getByRole('button', { name: 'Back', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Print my pole' })).toBeVisible();
   });
   test('a pole without a stick has no step for it', async ({ beta, page }) => {
-    await beta.open();
-    await beta.goTo('Pole');
+    await beta.open('Stick');
     await page.getByRole('button', { name: 'Wooden stick inside' }).click();
     await beta.goTo('Build');
     await page.getByText('All steps').click();
@@ -603,7 +725,7 @@ test.describe('the time of year', () => {
       await expect(hat(page)).toBeVisible();
       expect(await turnThrough(page, 5)).toEqual(['Snow', 'Morning', 'Golden hour', 'Night', 'Snow']);
       await expect(hat(page)).toBeVisible();
-      await beta.goTo('Pot');
+      await beta.open('Pot');
       await beta.measure('Pot floor', 16);
       await expect(beta.handle('Pot floor')).toHaveAttribute('aria-valuenow', '16.0');
     });
@@ -620,7 +742,7 @@ test.describe('on a phone, with less motion', () => {
   test.use({ viewport: { width: 390, height: 780 }, contextOptions: { reducedMotion: 'reduce' } });
   test('every step fits the screen and the kit can be printed', async ({ beta, page }) => {
     await beta.open();
-    for (const step of ['Plant', 'Pot', 'Pole', 'Build', 'Print']) {
+    for (const step of ['Design', 'Plant', 'Pot', 'Pole', 'Stick', 'Printer', 'Build', 'Print']) {
       await beta.goTo(step);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
       for (const grip of await page.getByRole('slider').all()) await expect(grip).toBeInViewport({ ratio: 0.9 });

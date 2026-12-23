@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="./beta/identity.css">
     <link rel="stylesheet" href="./beta/beta.css">
   </head>
-  <body data-step="plant" data-mood="morning">
+  <body data-way="guide" data-mood="morning">
     <div id="scene"></div>
     <div id="handles"></div>
     <header>
@@ -58,60 +58,125 @@
         <circle cx="110" cy="48" r="10" fill="#fffaf0" />
         <path d="M104 53c3 4 9 4 12 0" fill="none" stroke="#dcd8d2" stroke-width="2.5" stroke-linecap="round" />
       </svg>
-      <nav aria-label="Steps">
-        <button type="button" id="plantTab"><b>1</b> Plant</button>
-        <button type="button" id="potTab"><b>2</b> Pot</button>
-        <button type="button" id="poleTab"><b>3</b> Pole</button>
-        <button type="button" id="printTab"><b>4</b> Print</button>
-        <button type="button" id="buildTab"><b>5</b> Build</button>
+      <nav aria-label="Steps" class="free">
+        <button type="button" id="designTab">Design</button>
+        <button type="button" id="printTab">Print</button>
+        <button type="button" id="buildTab">Build</button>
       </nav>
+      <div class="guide ask">
+        <span id="asked"></span>
+        <button type="button" id="skip">Skip to all settings</button>
+      </div>
       <div class="body">
         <p id="adding" class="adding" hidden>
           <span>Adding to <b id="addingTo"></b>. <small>New pieces fit the ones you have.</small></span>
           <button type="button" id="stopAdding">Stop adding</button>
         </p>
-        <section id="plantStep">
-          <h1>Who will <em>climb?</em></h1>
+        <section id="designStep">
           <button type="button" id="welcome" class="welcome" hidden>Printed a pole before? Add to it</button>
-          <div class="plants" id="plants" role="radiogroup" aria-label="Your plant"></div>
-        </section>
-        <section id="potStep" hidden>
-          <h1>Make it <em>your</em> pot</h1>
-          <p class="lead">Pull the yellow handles until this pot matches yours, or type what you measured.</p>
-          <fieldset>
-            <legend>Where the pole stands</legend>
-            <div class="places">
-              <label
-                ><input type="radio" name="place" value="1" checked>
-                <svg viewBox="0 0 40 40" aria-hidden="true">
-                  <circle cx="20" cy="20" r="18" />
-                  <circle cx="20" cy="11" r="6" />
-                </svg>
-                Near the edge</label
-              >
-              <label
-                ><input type="radio" name="place" value="0">
-                <svg viewBox="0 0 40 40" aria-hidden="true">
-                  <circle cx="20" cy="20" r="18" />
-                  <circle cx="20" cy="20" r="6" />
-                </svg>
-                In the middle</label
-              >
+          <div class="head free">
+            <h1>Make it <em>yours</em></h1>
+            <div class="show" role="group" aria-label="Show in the picture">
+              <span>Show</span>
+              <button type="button" value="plant" aria-pressed="true">Plant</button>
+              <button type="button" value="pot" aria-pressed="true">Pot</button>
+              <button type="button" value="soil" aria-pressed="true">Soil</button>
             </div>
-          </fieldset>
-          <div class="choices"><button type="button" id="glaze">Another pot colour</button></div>
-        </section>
-        <section id="poleStep" hidden>
-          <h1>Let it <em>climb</em></h1>
-          <p class="lead" id="poleLead">Pull the pole as tall as you like. Your plant will follow.</p>
-          <div class="filaments" id="filaments" role="radiogroup" aria-label="Plastic colour, for the look only"></div>
-          <div class="choices" id="poleChoices">
-            <button type="button" id="shuffle">Shuffle the leaf pattern</button>
-            <button type="button" id="back" aria-pressed="false">Closed back, stays moist longer</button>
-            <button type="button" id="stick" aria-pressed="true">Wooden stick inside</button>
-            <label id="stickSize"
-              >Stick thickness <input id="stickInput" type="number" step="0.01" inputmode="decimal"> cm</label
-            >
+          </div>
+          <div id="plantTopic" class="topic">
+            <h2 class="line free">
+              <button type="button" id="plantLine" aria-expanded="false" aria-controls="plantStep">
+                <b>Plant</b> <span id="plantValue"></span>
+              </button>
+            </h2>
+            <div id="plantStep">
+              <h1 class="ask">Who will <em>climb?</em></h1>
+              <div class="plants" id="plants" role="radiogroup" aria-label="Your plant"></div>
+            </div>
+          </div>
+          <div id="potTopic" class="topic">
+            <h2 class="line free">
+              <button type="button" id="potLine" aria-expanded="false" aria-controls="potStep">
+                <b>Pot</b> <span id="potValue"></span>
+              </button>
+            </h2>
+            <div id="potStep">
+              <h1 class="ask">Make it <em>your</em> pot</h1>
+              <p class="lead ask">Pull the yellow handles until this pot matches yours, or type what you measured.</p>
+              <div class="free">
+                <fieldset>
+                  <legend>Where the pole stands</legend>
+                  <div class="places">
+                    <label
+                      ><input type="radio" name="place" value="1" checked>
+                      <svg viewBox="0 0 40 40" aria-hidden="true">
+                        <circle cx="20" cy="20" r="18" />
+                        <circle cx="20" cy="11" r="6" />
+                      </svg>
+                      Near the edge</label
+                    >
+                    <label
+                      ><input type="radio" name="place" value="0">
+                      <svg viewBox="0 0 40 40" aria-hidden="true">
+                        <circle cx="20" cy="20" r="18" />
+                        <circle cx="20" cy="20" r="6" />
+                      </svg>
+                      In the middle</label
+                    >
+                  </div>
+                </fieldset>
+              </div>
+              <div class="choices free"><button type="button" id="glaze">Another pot colour</button></div>
+            </div>
+          </div>
+          <div id="poleTopic" class="topic">
+            <h2 class="line free">
+              <button type="button" id="poleLine" aria-expanded="false" aria-controls="poleStep">
+                <b>Pole</b> <span id="poleValue"></span>
+              </button>
+            </h2>
+            <div id="poleStep">
+              <h1 class="ask">Let it <em>climb</em></h1>
+              <p class="lead" id="poleLead"></p>
+              <div class="free" id="poleChoices">
+                <div class="choices">
+                  <button type="button" id="shuffle">Shuffle the leaf pattern</button>
+                  <button type="button" id="back" aria-pressed="false">Closed back, stays moist longer</button>
+                </div>
+              </div>
+              <div
+                class="filaments free"
+                id="filaments"
+                role="radiogroup"
+                aria-label="Plastic colour, for the look only"
+              ></div>
+            </div>
+          </div>
+          <div id="stickTopic" class="topic">
+            <h2 class="line free">
+              <button type="button" id="stickLine" aria-expanded="false" aria-controls="stickStep">
+                <b>Stick</b> <span id="stickValue"></span>
+              </button>
+            </h2>
+            <div id="stickStep">
+              <div class="choices">
+                <button type="button" id="stick" aria-pressed="true">Wooden stick inside</button>
+                <label id="stickSize"
+                  >Stick thickness <input id="stickInput" type="number" step="0.01" inputmode="decimal"> cm</label
+                >
+              </div>
+            </div>
+          </div>
+          <div id="printerTopic" class="topic">
+            <h2 class="line free">
+              <button type="button" id="printerLine" aria-expanded="false" aria-controls="printerStep">
+                <b>3D printer</b> <span id="printerValue"></span>
+              </button>
+            </h2>
+            <div id="printerStep">
+              <h1 class="ask">Which <em>printer?</em></h1>
+              <p class="lead ask">Then every piece fits your printer. You can also choose it later.</p>
+            </div>
           </div>
         </section>
         <section id="printStep" hidden>
@@ -176,6 +241,7 @@
         <p id="warnings" class="warnings" hidden></p>
         <div class="keep">
           <button type="button" id="shelfButton">My poles</button>
+          <button type="button" id="restart">Start over</button>
         </div>
       </div>
       <div class="walk">

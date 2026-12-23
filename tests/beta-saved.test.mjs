@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
-import { removePole, savedPoles, savePole } from '../site/beta/saved.js';
+import { forgetLast, keepLast, lastDesign, removePole, savedPoles, savePole } from '../site/beta/saved.js';
 import { additions, change, extend, shapeOf } from '../site/beta/shape.js';
 import { DEFAULT, referencePlan } from '../site/model.js';
 
@@ -13,7 +13,11 @@ const pieces = ({ config }) =>
 let kept;
 beforeEach(() => {
   kept = new Map();
-  const storage = { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value) };
+  const storage = {
+    getItem: (key) => kept.get(key) ?? null,
+    setItem: (key, value) => kept.set(key, value),
+    removeItem: (key) => kept.delete(key),
+  };
   Object.defineProperty(globalThis, 'localStorage', { value: storage, configurable: true });
 });
 
@@ -81,4 +85,19 @@ test('a browser that refuses to store says so', () => {
     throw Error('full');
   };
   assert.equal(savePole('Kitchen', DEFAULT, look), false);
+});
+test('the last design comes back whole, also while adding to a pole', () => {
+  assert.equal(lastDesign(), null);
+  const shown = { plant: true, pot: false, soil: false };
+  keepLast({ config: DEFAULT, look, shown });
+  assert.deepEqual(lastDesign(), { config: { ...DEFAULT }, look, shown, adding: null });
+  keepLast({ config: { ...owned, section_count: 3 }, look, shown, adding: { name: 'Kitchen', config: owned } });
+  assert.deepEqual(lastDesign().adding, { name: 'Kitchen', config: owned });
+  forgetLast();
+  assert.equal(lastDesign(), null);
+});
+test('a last design that cannot be read is no design', () => {
+  keepLast({ config: DEFAULT, look, shown: {} });
+  for (const [key, value] of kept) kept.set(key, value.replace(/"cad_version":"[^"]+"/, '"cad_version":"0.1.0"'));
+  assert.equal(lastDesign(), null);
 });

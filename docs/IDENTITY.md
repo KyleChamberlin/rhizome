@@ -143,9 +143,12 @@ Use one of these before making a new one. They are in `site/beta.html` and `site
 | Switch           | `button[aria-pressed]` | On or off. Green when on. The Beta switch in the header is the one exception                         |
 | Picture choice   | `.plants label`        | One of a few things that look different                                                              |
 | Colour ring      | `.filaments input`     | One of a few colours                                                                                 |
+| Line             | `.line button`         | A topic and its current value. Opens in place, one at a time                                         |
+| Show             | `.show button`         | Puts a thing in the picture away. Never changes the design                                           |
+| Question         | `.ask`                 | Only in the guide. `.free` is only outside it                                                        |
 | Handle and label | `.handle`, `.tag`      | A measurement. Pull it or type it                                                                    |
 | Long list        | `.printer select`      | More than about ten choices. Ask for the group first, then show only what is in it                   |
-| Note to mind     | `.warnings`            | Shared by all steps; all notes run together in one paragraph. The words are in `words.js`            |
+| Note to mind     | `.warnings`            | Shared by all views; all notes run together in one paragraph. The words are in `words.js`            |
 | Trouble          | `#problem`             | Something went wrong                                                                                 |
 | What it comes to | `.sum`                 | The result of the choices in this step, in one or two sentences. In ink, set by `PAINT` in `main.js` |
 | Short message    | `#say`                 | A passing answer. Nothing the grower has to remember                                                 |
@@ -156,6 +159,6 @@ Use one of these before making a new one. They are in `site/beta.html` and `site
 | Waiting          | `progress`             | Something that takes more than a second                                                              |
 | More             | `details`              | What most growers never need                                                                         |
 | Sketch or exact  | `#badge`               | Says whether the picture is a sketch or the real files                                               |
-| Dialog           | `#shelf`               | A side trip that keeps the place in the steps                                                        |
+| Dialog           | `#shelf`               | A side trip that keeps the place in the app                                                          |
 
 The card is at most 46% of the screen high on a phone and scrolls. What the grower must see goes first.

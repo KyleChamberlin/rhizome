@@ -14,9 +14,10 @@ Read these completely, in this order:
 1. `docs/IDENTITY.md`: the idea, the job of every token, the words, and the pieces we have.
 2. `site/beta/identity.css`: the values.
 3. The element most like yours: its HTML in `site/beta.html`, its rules in `site/beta/beta.css`, and what fills it. The
-   steps are in `site/beta/main.js` (`PAINT`), the wording of limits and notes in `site/beta/words.js`.
+   views are in `site/beta/main.js` (`PAINT`), the wording of limits and notes in `site/beta/words.js`.
 
-Then look at the app itself: `mise run dev`, and open `beta.html`. Go through all steps.
+Then look at the app itself: `mise run dev`, and open `beta.html`. Go through the guide, every line in Design, Print and
+Build.
 
 ## 2. Design
 

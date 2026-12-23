@@ -38,14 +38,14 @@ Complete kit, or nothing    kit-maker.js, shared by both pages
 | `site/orca-project.js`, `orca-profiles.js`                                              | The layout file for OrcaSlicer; preset names, written by `mise run orca:profiles`       |
 | `site/experience.js`                                                                    | Switching between the classic page and the beta, with the design                        |
 | `site/beta/identity.css`, `identity.js`                                                 | Colours, type, shape and speed; explained in [IDENTITY.md](IDENTITY.md)                 |
-| `site/beta/main.js`                                                                     | The beta: steps, controls, printing                                                     |
+| `site/beta/main.js`                                                                     | The beta: the guide, Design, Print and Build; controls and printing                     |
 | `site/beta/shape.js`, `words.js`                                                        | What each handle changes and where it stops; plain wording                              |
 | `site/beta/stage.js`, `framing.js`, `garden.js`, `workshop.js`                          | Light and camera; pot, pole and plant; printer and real parts                           |
 | `site/how-to.js`, `site/beta/acts.js`, `builder.js`, `watering.js`                      | Building the pole: the words, the state after each step, the scenes, water and wick     |
 | `site/beta/season.js`, `snow.js`                                                        | The winter dress in November and December: when, and the snow itself                    |
 | `site/beta/sketch.js`                                                                   | The sketch of each part, drawn by hand to resemble the CAD model                        |
 | `site/beta/species.js`, `leaves.js`, `plant.js`                                         | The plants: facts and growth, leaf pictures, the climbing plant                         |
-| `site/beta/saved.js`                                                                    | Poles, plant and printer kept in the browser                                            |
+| `site/beta/saved.js`                                                                    | Poles, last design, plant and printer kept in the browser                               |
 | `site/beta/printers.js`                                                                 | Printers by brand and model, with the sizes their makers state                          |
 | `site/beta/openings.js`                                                                 | The leaf-shaped openings for the sketch, held to the CAD file by a test                 |
 | `site/kit.js`                                                                           | Contents of a kit; also used to build the stock ZIP                                     |

@@ -3,6 +3,7 @@ import '@fontsource-variable/fraunces/full.css';
 import '@fontsource-variable/fraunces/full-italic.css';
 import { switchTo, takeDesign } from '../experience.js';
 import { download, getAsset, kitDocuments } from '../files.js';
+import { stickLength } from '../how-to.js';
 import { json } from '../kit.js';
 import { makeKit } from '../kit-maker.js';
 import { CONNECTOR, cadKey, DEFAULT, designFile, readDesign } from '../model.js';
@@ -19,6 +20,9 @@ import { MIXED } from './openings.js';
 import { FILAMENTS } from './plastic.js';
 import { ASSUMED, listed, measured, OTHER, PRINTERS, plateOf, sameSize, sizeOf } from './printers.js';
 import {
+  forgetLast,
+  keepLast,
+  lastDesign,
   rememberedPlant,
   rememberedPrinter,
   rememberPlant,
@@ -37,9 +41,15 @@ import { cm, PART_NAMES, plainWarnings, plateWarning, standing } from './words.j
 import { Workshop } from './workshop.js';
 
 const $ = (id) => document.getElementById(id);
-const STEPS = ['plant', 'pot', 'pole', 'print', 'build'];
+const PLACES = ['design', 'print', 'build'];
+const TOPICS = ['plant', 'pot', 'pole', 'stick', 'printer'];
+const QUESTIONS = ['plant', 'pot', 'pole', 'printer'];
+const FIXED_IN_THE_GUIDE = ['pole', 'water'];
+const NOT_WHEN_ADDING = ['pot', 'stick'];
+const KEEP_EVERY_S = 1;
 const PLANTS = Object.keys(SPECIES);
 const SURPRISE = 'surprise';
+const EVERYTHING = Object.freeze({ plant: true, pot: true, soil: true });
 const PLATE = ['bedX', 'bedY', 'bedZ'];
 const FIXED_ON_A_PRINTED_POLE = ['pole'];
 const FIRST_KNOB = { pot: 'floor', pole: 'height' };
@@ -68,6 +78,10 @@ function start(stage, planner) {
   let shape = shapeOf(DEFAULT),
     plan = planner(shape.config),
     step = 'plant',
+    free = false,
+    shown = { plant: true, pot: true, soil: true },
+    kept = '',
+    keptAt = 0,
     knob = 'floor',
     kit = null,
     made = null,
@@ -133,9 +147,10 @@ function start(stage, planner) {
     tape.restart();
   }
   const small = () => innerWidth < 700;
+  const atWork = () => ['print', 'printer'].includes(step);
   const place = () => {
     if (step === 'build') return builder.frame(small());
-    return step === 'print' ? workshop.frame() : garden.frame(step, small());
+    return atWork() ? workshop.frame() : garden.frame(step, small());
   };
   const frameCamera = () => stage.lookAt(place());
   const handles = new Handles($('handles'), {
@@ -194,7 +209,36 @@ function start(stage, planner) {
     for (const [i, id] of PLATE.entries())
       if (document.activeElement !== $(id)) $(id).value = (plateOf(shape)[i] / 10).toFixed(1);
   };
+  const news = () => {
+    const extra = wanted(),
+      { reinforcement, section_count } = shape.config;
+    if (!extra.parts.length) return 'Nothing new yet. Pull the pole taller or change the water tank.';
+    return `New: ${list(extra)}.${reinforcement && section_count > owned.config.section_count ? ' The wooden stick inside has to be longer too.' : ''}`;
+  };
+  const paintLines = () => {
+    const { config } = shape,
+      surprise = config.leaf_shape === MIXED && !owned;
+    const values = {
+      plant: surprise ? 'Surprise me' : SPECIES[garden.plant.id].name,
+      pot: `${cm(config.pot_bottom_d)}, ${cm(config.soil_height)} deep`,
+      pole: `${cm(config.section_count * config.section_length)} tall, ${cm(config.pole_d)} thick`,
+      stick: config.reinforcement ? `${cm(config.rod_d)} thick` : 'None',
+      printer: !printer ? 'Not chosen yet' : listed(printer) ? `${printer.brand} ${printer.model}` : 'My own size',
+    };
+    for (const [name, value] of Object.entries(values)) {
+      $(`${name}Value`).textContent = value;
+      $(`${name}Line`).setAttribute('aria-expanded', String(name === step));
+    }
+    for (const button of toggles) button.setAttribute('aria-pressed', String(shown[button.value]));
+  };
+  const toggles = $('designStep').querySelectorAll('.show button');
   const PAINT = {
+    design() {
+      const { section_count, section_length } = shape.config;
+      $('sum').textContent = owned
+        ? news()
+        : `${section_count} climbing ${section_count === 1 ? 'section' : 'sections'} of ${cm(section_length)} and a tank for about ${Math.round(plan.dimensions.usable_ml)} ml. Tap a line to change it.`;
+    },
     plant() {
       const { latin, story } = SPECIES[garden.plant.id],
         name = document.createElement('i');
@@ -209,23 +253,33 @@ function start(stage, planner) {
         `The foot will be ${cm(plan.dimensions.anchor_d)} across and fits through the opening of your pot. ${standing(plan, shape.opening)}`;
     },
     pole() {
-      const { section_count, section_length, closed_back_deg, reinforcement } = shape.config,
-        extra = wanted();
-      if (!owned)
-        $('sum').textContent =
-          `${section_count} climbing ${section_count === 1 ? 'section' : 'sections'} of ${cm(section_length)}. The tank gives about ${Math.round(plan.dimensions.usable_ml)} ml of water.`;
-      else if (extra.parts.length)
-        $('sum').textContent =
-          `New: ${list(extra)}.${reinforcement && section_count > owned.config.section_count ? ' The wooden stick inside has to be longer too.' : ''}`;
-      else $('sum').textContent = 'Nothing new yet. Pull the pole taller or change the water tank.';
+      const { section_count, section_length, closed_back_deg } = shape.config;
+      $('sum').textContent = owned
+        ? news()
+        : `${section_count} climbing ${section_count === 1 ? 'section' : 'sections'} of ${cm(section_length)}. The tank gives about ${Math.round(plan.dimensions.usable_ml)} ml of water.`;
+      $('poleLead').hidden = free && !owned;
       $('poleLead').textContent = owned
         ? `Each new section adds ${cm(section_length)}, the same as the ones you have.`
         : 'Pull the pole as tall as you like. Your plant will follow.';
       $('poleChoices').hidden = Boolean(owned);
       $('back').setAttribute('aria-pressed', String(closed_back_deg > 0));
+    },
+    stick() {
+      const { reinforcement, rod_d } = shape.config;
       $('stick').setAttribute('aria-pressed', String(reinforcement));
       $('stickSize').hidden = !reinforcement;
-      if (document.activeElement !== $('stickInput')) $('stickInput').value = (shape.config.rod_d / 10).toFixed(2);
+      if (document.activeElement !== $('stickInput')) $('stickInput').value = (rod_d / 10).toFixed(2);
+      $('sum').textContent = reinforcement
+        ? `It stands inside the pole and is not printed. You need a straight one, ${cm(stickLength(shape.config))} long.`
+        : 'The pole has to stand on its own. Nobody has tested yet how tall that can be.';
+    },
+    printer() {
+      paintPrinter();
+      $('sum').textContent = printer
+        ? `Every piece will fit on it, up to ${plateOf(shape)
+            .map((mm) => mm / 10)
+            .join(' × ')} cm.`
+        : '';
     },
     print() {
       const making = Boolean(job),
@@ -250,7 +304,7 @@ function start(stage, planner) {
           ? 'These are the real files, only for the new pieces.'
           : total
             ? `Only what is new: ${list(goods())}.`
-            : 'Nothing new to print yet. Go back and make the pole taller, or change the water tank.';
+            : 'Nothing new to print yet. First make the pole taller or change the water tank.';
       else
         $('sum').textContent = kit
           ? 'These are the real files for your pot.'
@@ -298,8 +352,9 @@ function start(stage, planner) {
   };
   const paint = () => {
     PAINT[step]();
+    paintLines();
     const warnings = plainWarnings(plan);
-    if (step === 'print' && (!printer || brand !== printer.brand)) warnings.push(plateWarning(plateOf(shape)));
+    if (atWork() && (!printer || brand !== printer.brand)) warnings.push(plateWarning(plateOf(shape)));
     $('warnings').textContent = warnings.join(' ');
     $('warnings').hidden = !warnings.length;
     const exact = kit && (step === 'print' || garden.pole.exact);
@@ -315,10 +370,24 @@ function start(stage, planner) {
     $('welcome').hidden = !poles || Boolean(owned);
     handles.refresh();
   };
-  const open = () => (owned ? STEPS.filter((name) => name !== 'pot') : STEPS);
+  const placeOf = (name) => (PLACES.includes(name) ? name : 'design');
   const walk = (by) => {
-    if (step === 'build' && builder.steps[scene + by]) playScene(scene + by);
-    else go(open()[open().indexOf(step) + by]);
+    if (!free) {
+      const next = QUESTIONS[QUESTIONS.indexOf(step) + by];
+      if (next) go(next);
+      else finishGuide();
+    } else if (step === 'build') {
+      if (builder.steps[scene + by]) playScene(scene + by);
+      else go('print');
+    } else if (step === 'print') go('build');
+    else {
+      go('print');
+      if (!kit) make();
+    }
+  };
+  const finishGuide = () => {
+    free = true;
+    go('design');
   };
   const playScene = (at) => {
     scene = at;
@@ -329,32 +398,42 @@ function start(stage, planner) {
     frameCamera();
   };
   const paintWalk = () => {
-    const steps = open(),
-      last = step === 'build' && scene === builder.steps.length - 1;
-    $('previous').hidden = step === steps[0];
-    $('next').hidden = last;
-    $('next').textContent = step === 'print' ? 'Put it together' : 'Next';
+    const asked = QUESTIONS.indexOf(step),
+      building = step === 'build';
+    $('asked').textContent = free ? '' : `${asked + 1} of ${QUESTIONS.length}`;
+    $('previous').hidden = free ? !building : asked === 0;
+    $('next').hidden = building && scene === builder.steps.length - 1;
     $('next').classList.toggle('big', step !== 'print');
+    $('next').disabled = free && placeOf(step) === 'design' && !wanted().parts.length;
+    if (!free) $('next').textContent = asked === QUESTIONS.length - 1 ? 'See my pole' : 'Next';
+    else if (building) $('next').textContent = 'Next';
+    else if (step === 'print') $('next').textContent = 'Put it together';
+    else $('next').textContent = kit || job ? 'See my prints' : owned ? 'Print the new pieces' : 'Print my pole';
+    $('restart').hidden = !free || placeOf(step) !== 'design';
+    delete $('restart').dataset.sure;
+    $('restart').textContent = 'Start over';
   };
   const go = (next) => {
     step = next;
     say('');
-    document.body.dataset.step = step;
-    for (const name of STEPS) {
+    document.body.dataset.way = free ? 'free' : 'guide';
+    for (const name of PLACES) {
+      $(`${name}Step`).hidden = name !== placeOf(step);
+      $(`${name}Tab`).setAttribute('aria-current', name === placeOf(step) ? 'step' : 'false');
+    }
+    for (const name of TOPICS) {
+      $(`${name}Topic`).hidden = free ? Boolean(owned) && NOT_WHEN_ADDING.includes(name) : name !== step;
       $(`${name}Step`).hidden = name !== step;
-      $(`${name}Tab`).setAttribute('aria-current', name === step ? 'step' : 'false');
     }
-    const steps = open();
-    for (const name of STEPS) {
-      $(`${name}Tab`).hidden = !steps.includes(name);
-      $(`${name}Tab`).querySelector('b').textContent = steps.indexOf(name) + 1;
-    }
-    handles.show(step, owned ? FIXED_ON_A_PRINTED_POLE : []);
+    $(`${step}Step`).append($('sum'), $('warnings'));
+    if (step === 'print') $('problem').before($('printerFields'));
+    if (step === 'printer') $('sum').before($('printerFields'));
+    handles.show(step, owned ? FIXED_ON_A_PRINTED_POLE : free ? [] : FIXED_IN_THE_GUIDE);
     if (FIRST_KNOB[step]) {
       knob = FIRST_KNOB[step];
       tape.restart();
     }
-    if (step === 'print' && !kit && !job) layOut();
+    if (atWork() && !kit && !job) layOut();
     showPlace();
     if (step === 'build') {
       garden.pole.use(kit && new Map(workshop.exact));
@@ -367,19 +446,30 @@ function start(stage, planner) {
     stale = true;
     paint();
     paintWalk();
+    if (step === 'plant') centrePlant();
+    if (free && TOPICS.includes(step)) $(`${step}Topic`).scrollIntoView({ block: small() ? 'start' : 'nearest' });
     measureMargins();
     frameCamera();
   };
   const showPlace = () => {
-    const atWork = step === 'print',
-      measuring = Boolean(FIRST_KNOB[step]);
-    garden.group.visible = !atWork;
-    workshop.group.visible = atWork;
+    const measuring = Boolean(FIRST_KNOB[step]),
+      building = step === 'build';
+    garden.group.visible = !atWork();
+    workshop.group.visible = atWork();
     tape.group.visible = measuring;
     stage.steady = measuring;
-    if (step === 'build') return;
+    garden.pole.seeThrough(step === 'stick');
+    garden.reveal(free && !building ? shown : EVERYTHING);
+    if (building) return;
     builder.close();
-    garden.openPot(step === 'pot' ? 1 : 0);
+    garden.openPot(step === 'pot' || (free && !shown.soil) ? 1 : 0);
+  };
+  const reveal = (name, on) => {
+    if (shown[name] === on) return;
+    shown = { ...shown, [name]: on };
+    showPlace();
+    paint();
+    if (!atWork()) reframe();
   };
 
   const make = async () => {
@@ -445,6 +535,7 @@ function start(stage, planner) {
     settlePrinter(onPrinter);
     if (look) wear(look);
     else matchPlant();
+    free = true;
     go(add ? 'pole' : step);
   };
   const settlePrinter = (fit) => {
@@ -477,14 +568,16 @@ function start(stage, planner) {
     frameCamera();
   };
 
+  const centrePlant = () => {
+    const row = $('plants').getBoundingClientRect(),
+      place = $('plants').querySelector(':checked').parentElement.getBoundingClientRect();
+    $('plants').scrollLeft += place.left + place.width / 2 - row.left - row.width / 2;
+  };
   const showPlant = (id, card = id) => {
     garden.plant.become(id);
     garden.plant.rustle(1);
-    const input = $('plants').querySelector(`[value="${card}"]`),
-      row = $('plants').getBoundingClientRect(),
-      place = input.parentElement.getBoundingClientRect();
-    input.checked = true;
-    $('plants').scrollLeft += place.left + place.width / 2 - row.left - row.width / 2;
+    $('plants').querySelector(`[value="${card}"]`).checked = true;
+    centrePlant();
     stale = true;
     refit = true;
   };
@@ -511,6 +604,7 @@ function start(stage, planner) {
     input.value = card;
     label.append(input, SPECIES[card] ? leafPicture(card) : surprisePicture(), name);
     input.addEventListener('click', () => {
+      reveal('plant', true);
       choosePlant(card);
       sound.pop(i);
     });
@@ -535,7 +629,17 @@ function start(stage, planner) {
     $('filaments').append(label);
   }
   offer($('brand'), 'Choose a brand', Object.keys(PRINTERS), 'Another brand');
-  for (const name of STEPS) $(`${name}Tab`).addEventListener('click', () => go(name));
+  for (const name of PLACES) $(`${name}Tab`).addEventListener('click', () => go(name));
+  for (const name of TOPICS) $(`${name}Line`).addEventListener('click', () => go(name === step ? 'design' : name));
+  for (const button of toggles) button.addEventListener('click', () => reveal(button.value, !shown[button.value]));
+  $('skip').addEventListener('click', finishGuide);
+  $('restart').addEventListener('click', ({ currentTarget }) => {
+    if (currentTarget.dataset.sure) startOver();
+    else {
+      currentTarget.dataset.sure = 'yes';
+      currentTarget.textContent = 'Really start over?';
+    }
+  });
   $('next').addEventListener('click', () => walk(1));
   $('previous').addEventListener('click', () => walk(-1));
   $('shuffle').addEventListener('click', () => {
@@ -552,6 +656,7 @@ function start(stage, planner) {
   for (const input of $('potStep').querySelectorAll('[name="place"]'))
     input.addEventListener('change', () => pull('place', Number(input.value)));
   $('glaze').addEventListener('click', () => {
+    reveal('pot', true);
     garden.pot.nextGlaze();
     garden.nudge('floor', 6);
     sound.pop(garden.pot.glaze);
@@ -638,6 +743,28 @@ function start(stage, planner) {
     owned = null;
     go(step);
   };
+  const startOver = () => {
+    withdraw();
+    forgetLast();
+    owned = null;
+    named = '';
+    shown = { ...EVERYTHING };
+    free = false;
+    shape = shapeOf(DEFAULT);
+    plan = planner(shape.config);
+    settlePrinter(withPrinter);
+    choosePlant(PLANTS.find((id) => id === rememberedPlant()) ?? SURPRISE);
+    go('plant');
+  };
+  const keep = () => {
+    if (!free) return;
+    const now = { config: shape.config, look: look(), shown, adding: owned },
+      text = JSON.stringify(now);
+    if (text === kept) return;
+    kept = text;
+    keepLast(now);
+  };
+  addEventListener('pagehide', keep);
   const REFUSED = 'This browser does not let the page keep anything. Save to a file instead.';
   const button = (text, name, action) => {
     const made = document.createElement('button');
@@ -757,6 +884,10 @@ function start(stage, planner) {
       garden.show(shape, plan);
       paint();
     }
+    if (time - keptAt > KEEP_EVERY_S) {
+      keptAt = time;
+      keep();
+    }
     if (refit) {
       refit = false;
       reframe();
@@ -768,7 +899,7 @@ function start(stage, planner) {
     const { turn } = stage.view,
       right = stage.camera.position.clone().set(Math.cos(turn), 0, -Math.sin(turn)),
       towards = stage.camera.position.clone().set(Math.sin(turn), 0, Math.cos(turn)),
-      now = spots(shape, garden.pot, garden.axis, right);
+      now = spots(shape, garden.pot, garden.axis, right, garden.group.position.y);
     if (FIRST_KNOB[step]) {
       handles.place(now);
       if (HANDLES[knob]) tape.measure(now[knob], towards, tick, stage.still);
@@ -783,21 +914,31 @@ function start(stage, planner) {
     if (++edgeWatch % 6 === 0) reframe();
   };
 
-  const carried = takeDesign();
-  if (carried) {
-    const next = shapeOf(carried);
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b),
+    last = lastDesign(),
+    carried = takeDesign(),
+    brought = carried && !same(carried, DEFAULT) && !same(carried, last?.config) ? { config: carried } : last;
+  let first = 'plant';
+  if (brought) {
+    const { config, look: worn, adding } = brought,
+      next = shapeOf(config);
     if (planner(next.config).errors.length)
       setTimeout(() => say('Your last design cannot be printed as it is, so this starts with the standard one.'), 600);
     else {
-      shape = next;
+      free = true;
+      first = worn ? 'design' : 'pot';
+      shape = worn ? { ...next, opening: worn.opening } : next;
       plan = planner(shape.config);
+      owned = adding ?? null;
+      shown = { ...EVERYTHING, ...brought.shown };
     }
   }
-  settlePrinter(carried ? onPrinter : withPrinter);
-  if (shape.config.leaf_shape) matchPlant();
+  settlePrinter(free ? onPrinter : withPrinter);
+  if (free && brought.look) wear(brought.look);
+  else if (shape.config.leaf_shape) matchPlant();
   else choosePlant(PLANTS.find((id) => id === rememberedPlant()) ?? SURPRISE);
   garden.show(shape, plan);
-  go(carried ? 'pot' : 'plant');
+  go(first);
   Object.assign(stage.view, {
     target: stage.goal.target.clone(),
     distance: stage.goal.distance * 1.9,

@@ -5,6 +5,7 @@ import { readPrinter } from './printers.js';
 const PLANT = 'rhizome.plant';
 const PRINTER = 'rhizome.printer';
 const POLES = 'rhizome.saved-poles';
+const LAST = 'rhizome.last-design';
 
 const attempt = (action) => {
   try {
@@ -33,3 +34,27 @@ export const savedPoles = () =>
 export const savePole = (name, config, look) =>
   store([{ name, saved: new Date().toISOString(), design: designFile(config), look }, ...others(name)]);
 export const removePole = (name) => store(others(name));
+
+export const keepLast = ({ config, look, shown, adding }) =>
+  attempt(() =>
+    localStorage.setItem(
+      LAST,
+      JSON.stringify({
+        design: designFile(config),
+        look,
+        shown,
+        adding: adding ? { name: adding.name, design: designFile(adding.config) } : null,
+      }),
+    ),
+  );
+export const lastDesign = () =>
+  attempt(() => {
+    const { design, look, shown, adding } = JSON.parse(localStorage.getItem(LAST));
+    return {
+      config: readDesign(design),
+      look,
+      shown,
+      adding: adding && { name: adding.name, config: readDesign(adding.design) },
+    };
+  });
+export const forgetLast = () => attempt(() => localStorage.removeItem(LAST));
