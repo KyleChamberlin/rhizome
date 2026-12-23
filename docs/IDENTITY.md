@@ -60,7 +60,9 @@ Mixed from those, so they fit on any surface:
 - Colour never carries a message alone. A chosen tile also has a ring, a mistake also has a sentence.
 - The things in the scene have colours of their own, kept in the script that draws them: light in `stage.js`, plastic in
   `plastic.js`, pots in `pot.js`, plants in `species.js`. They imitate real materials. Do not use them for controls.
-- The light changes between morning, golden and night. The card stays paper in all three.
+- The light changes between morning, golden and night. The card stays paper in all of them.
+- In November and December there is a fourth light, snow, and a Santa hat on the card. This is the only seasonal dress
+  ([ADR 55](adr/0055-dress-the-beta-for-winter-in-november-and-december.md)). It never changes a control or a word.
 
 ## Type
 

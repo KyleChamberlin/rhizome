@@ -104,7 +104,7 @@ export class Workshop {
       let x = -wide / 2;
       reach = Math.max(reach, wide / 2);
       for (const { id, size } of row) {
-        this.shelf.set(id, new THREE.Vector3(x + size[0] / 20, -1.5, back - deep / 2));
+        this.shelf.set(id, new THREE.Vector3(x + size[0] / 20, 0, back - deep / 2));
         x += size[0] / 10 + GAP;
       }
       back -= deep + GAP;
@@ -119,7 +119,7 @@ export class Workshop {
         : this.sketches.draw(part.id, plan);
       const ghost = this.stand(shape, this.ghost);
       ghost.position.copy(this.shelf.get(part.id));
-      ghost.userData.id = part.id;
+      ghost.userData = { id: part.id, shelved: true };
       this.items.add(ghost);
     }
     this.park();
@@ -145,6 +145,11 @@ export class Workshop {
     mesh.receiveShadow = material !== this.ghost;
     holder.add(mesh);
     return holder;
+  }
+  settle() {
+    for (const place of this.shelf?.values() ?? []) place.y = this.stage.ground(place);
+    for (const { position, userData } of this.items.children)
+      if (userData.shelved) position.y = this.stage.ground(position);
   }
   park() {
     this.busy = false;
@@ -202,6 +207,7 @@ export class Workshop {
         item.position.y += Math.sin(t * Math.PI) * 9;
         item.scale.set(1 + Math.sin(t * Math.PI) * 0.06, 1 - Math.sin(t * Math.PI) * 0.06, 1);
         if (ghost) ghost.visible = t < 0.8;
+        item.userData.shelved = t === 1;
       });
       await stage.play(260, () => {});
     }

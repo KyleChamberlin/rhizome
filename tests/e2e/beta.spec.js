@@ -564,6 +564,38 @@ test.describe('putting it together', () => {
   });
 });
 
+test.describe('the time of year', () => {
+  const light = (page) => page.locator('#mood span');
+  const hat = (page) => page.locator('#hat');
+  const turnThrough = async (page, count) => {
+    const seen = [await light(page).textContent()];
+    for (let i = 1; i < count; i++) {
+      await page.locator('#mood').click();
+      seen.push(await light(page).textContent());
+    }
+    return seen;
+  };
+
+  for (const day of ['2026-11-01T00:00:00', '2026-12-31T23:59:00'])
+    test(`on ${day} it snows, and the other lights are still there`, async ({ beta, page }) => {
+      await page.clock.setFixedTime(new Date(day));
+      await beta.arrive();
+      await expect(hat(page)).toBeVisible();
+      expect(await turnThrough(page, 5)).toEqual(['Snow', 'Morning', 'Golden hour', 'Night', 'Snow']);
+      await expect(hat(page)).toBeVisible();
+      await beta.goTo('Pot');
+      await beta.measure('Pot floor', 16);
+      await expect(beta.handle('Pot floor')).toHaveAttribute('aria-valuenow', '16.0');
+    });
+  for (const day of ['2026-10-31T23:59:00', '2027-01-01T00:00:00'])
+    test(`on ${day} there is no trace of winter`, async ({ beta, page }) => {
+      await page.clock.setFixedTime(new Date(day));
+      await beta.arrive();
+      await expect(hat(page)).toBeHidden();
+      expect(await turnThrough(page, 4)).toEqual(['Morning', 'Golden hour', 'Night', 'Morning']);
+    });
+});
+
 test.describe('on a phone, with less motion', () => {
   test.use({ viewport: { width: 390, height: 780 }, contextOptions: { reducedMotion: 'reduce' } });
   test('every step fits the screen and the kit can be printed', async ({ beta, page }) => {

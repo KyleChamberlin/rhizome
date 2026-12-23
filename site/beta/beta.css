@@ -160,6 +160,20 @@ header > * {
   background: var(--glass);
   box-shadow: var(--floating);
 }
+#hat {
+  position: absolute;
+  right: -30px;
+  top: -67px;
+  width: 104px;
+  rotate: 17deg;
+  transform-origin: 40% 90%;
+  filter: drop-shadow(var(--low));
+  transition: transform var(--settle);
+  pointer-events: none;
+}
+#card:active #hat {
+  transform: rotate(9deg) translateY(-4px);
+}
 nav {
   display: flex;
   padding: 4px;
@@ -770,6 +784,11 @@ summary {
   }
   .tools button {
     padding: 8px 12px;
+  }
+  #hat {
+    right: -6px;
+    top: -56px;
+    width: 84px;
   }
   #mood span {
     display: none;

@@ -8,7 +8,8 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { distanceFor, FIELD_OF_VIEW, openView } from './framing.js';
 import { blurredLeaf } from './leaves.js';
 import { randomFrom } from './random.js';
-import { glow, windowLight, wood } from './textures.js';
+import { snowCover, snowfall, snowUnder } from './snow.js';
+import { fadeOut, glow, windowLight, wood } from './textures.js';
 
 const MOODS = {
   morning: {
@@ -27,6 +28,7 @@ const MOODS = {
     exposure: 0.95,
     table: '#ffffff',
     jungle: '#3f8f63',
+    snow: 0,
   },
   golden: {
     top: '#e8674f',
@@ -44,6 +46,7 @@ const MOODS = {
     exposure: 1,
     table: '#ffe2c8',
     jungle: '#7a3a35',
+    snow: 0,
   },
   night: {
     top: '#070f26',
@@ -61,6 +64,25 @@ const MOODS = {
     exposure: 1.05,
     table: '#7186b8',
     jungle: '#0d2b33',
+    snow: 0,
+  },
+  snow: {
+    top: '#7f9fc4',
+    middle: '#cfdeec',
+    bottom: '#a9bfd6',
+    sun: '#ffe3c4',
+    sunPower: 2300,
+    sky: '#cfe0f5',
+    soil: '#9fb2cc',
+    fill: 0.62,
+    room: 0.34,
+    mote: '#ffffff',
+    moteSize: 0,
+    bloom: 0,
+    exposure: 0.92,
+    table: '#dfe8f5',
+    jungle: '#4c7a86',
+    snow: 1,
   },
 };
 export const MOOD_NAMES = Object.keys(MOODS);
@@ -109,21 +131,12 @@ const backdrop = () =>
   );
 
 const table = () => {
-  const fade = document.createElement('canvas');
-  fade.width = 256;
-  fade.height = 256;
-  const ctx = fade.getContext('2d'),
-    ring = ctx.createRadialGradient(128, 128, 48, 128, 128, 127);
-  ring.addColorStop(0, '#ffffff');
-  ring.addColorStop(1, '#000000');
-  ctx.fillStyle = ring;
-  ctx.fillRect(0, 0, 256, 256);
   const top = new THREE.Mesh(
     new THREE.CircleGeometry(170, 96),
     new THREE.MeshStandardMaterial({
       map: wood(),
       roughness: 0.62,
-      alphaMap: new THREE.CanvasTexture(fade),
+      alphaMap: fadeOut(),
       transparent: true,
     }),
   );
@@ -247,11 +260,15 @@ export class Stage {
     this.table = table();
     this.motes = motes(sprite);
     this.farLights = farLights(sprite);
+    this.snowCover = snowCover();
+    for (const ground of [this.table, this.snowCover]) ground.renderOrder = -1;
+    this.snowfall = snowfall(sprite);
     this.jungle = jungle();
     this.sun = new THREE.SpotLight('#ffffff', 1, 0, 0.42, 0.55, 1.35);
     this.sun.position.set(-62, 112, 74);
     this.sun.target.position.set(0, 14, -4);
-    this.sun.map = windowLight();
+    this.window = windowLight();
+    this.sun.map = this.window;
     this.sun.shadow.bias = -0.0006;
     this.sun.shadow.normalBias = 0.12;
     this.sun.shadow.radius = 1.6;
@@ -265,6 +282,8 @@ export class Stage {
       this.table,
       this.jungle,
       this.motes,
+      this.snowCover,
+      this.snowfall,
       this.farLights,
       this.sun,
       this.sun.target,
@@ -298,8 +317,8 @@ export class Stage {
     this.last = performance.now();
     this.renderer.setAnimationLoop(() => this.frame());
   }
-  get ground() {
-    return TABLE;
+  ground({ x, z }) {
+    return TABLE + this.mood.snow * snowUnder(x, z);
   }
   setLook(level) {
     this.look = level;
@@ -350,6 +369,12 @@ export class Stage {
       this.motes.material.uniforms.tint.value.set(mood.mote);
       this.motes.material.uniforms.size.value = mood.moteSize;
       this.motes.material.uniforms.blink.value = name === 'night' ? t : 1 - t;
+      this.sun.map = mood.snow > 0.5 ? null : this.window;
+      this.snowCover.visible = mood.snow > 0;
+      this.snowfall.visible = mood.snow > 0;
+      this.snowCover.scale.z = Math.max(0.01, mood.snow);
+      this.snowCover.position.y = TABLE + 0.02;
+      this.snowfall.material.uniforms.amount.value = mood.snow;
       this.bloom.strength = mood.bloom;
       this.renderer.toneMappingExposure = mood.exposure;
     };
@@ -420,7 +445,7 @@ export class Stage {
     this.composer.setSize(w, h);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
-    this.motes.material.uniforms.scale.value = h * ratio * 1.8;
+    for (const { material } of [this.motes, this.snowfall]) material.uniforms.scale.value = h * ratio * 1.8;
     this.stir();
     this.onResize?.();
   }
@@ -480,7 +505,7 @@ export class Stage {
       task.resolve();
     }
     this.moveCamera(Math.min(1, elapsed));
-    if (!this.still) this.motes.material.uniforms.time.value = now / 1000;
+    if (!this.still) for (const { material } of [this.motes, this.snowfall]) material.uniforms.time.value = now / 1000;
     for (const listener of this.frameListeners) listener(now / 1000, step);
     if (LOOKS[this.look].effects) this.composer.render(step);
     else this.renderer.render(this.scene, this.camera);

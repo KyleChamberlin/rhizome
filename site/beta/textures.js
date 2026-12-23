@@ -77,6 +77,30 @@ export const moss = () =>
     { repeat: [2, 2] },
   );
 
+export const fadeOut = () =>
+  texture(
+    canvas(256, 256, (ctx) => {
+      const ring = ctx.createRadialGradient(128, 128, 48, 128, 128, 127);
+      ring.addColorStop(0, '#ffffff');
+      ring.addColorStop(1, '#000000');
+      ctx.fillStyle = ring;
+      ctx.fillRect(0, 0, 256, 256);
+    }),
+    { color: false },
+  );
+
+export const snowCrust = () =>
+  texture(
+    canvas(512, 512, (ctx, w, h) => {
+      ctx.fillStyle = '#808080';
+      ctx.fillRect(0, 0, w, h);
+      speckles(ctx, w, h, 9000, 12, (c, x, y, r) =>
+        dot(c, x, y, 0.6 + r() * 2.2, r() > 0.5 ? '#a4a4a455' : '#5c5c5c55'),
+      );
+    }),
+    { color: false, repeat: [9, 9] },
+  );
+
 export const wood = () =>
   texture(
     canvas(1024, 1024, (ctx, w, h) => {

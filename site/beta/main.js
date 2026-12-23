@@ -27,6 +27,7 @@ import {
   savedPoles,
   savePole,
 } from './saved.js';
+import { isFestive } from './season.js';
 import { additions, change, extend, KNOBS, onPrinter, shapeOf, withPrinter } from './shape.js';
 import { Sound } from './sound.js';
 import { SPECIES } from './species.js';
@@ -42,8 +43,8 @@ const SURPRISE = 'surprise';
 const PLATE = ['bedX', 'bedY', 'bedZ'];
 const FIXED_ON_A_PRINTED_POLE = ['pole'];
 const FIRST_KNOB = { pot: 'floor', pole: 'height' };
-const MOOD_LABELS = { morning: 'Morning', golden: 'Golden hour', night: 'Night' };
-const MOOD_ICONS = { morning: '☀', golden: '◒', night: '☾' };
+const MOOD_LABELS = { morning: 'Morning', golden: 'Golden hour', night: 'Night', snow: 'Snow' };
+const MOOD_ICONS = { morning: '☀', golden: '◒', night: '☾', snow: '❄\ufe0e' };
 const NO_3D = 'Your browser could not start the 3D view, so here is the classic designer.';
 const NO_PLANNER = 'The new UX could not load completely, so here is the classic designer.';
 const sound = new Sound();
@@ -597,13 +598,17 @@ function start(stage, planner) {
     );
   });
   $('replay').addEventListener('click', () => playScene(scene));
-  $('mood').addEventListener('click', () => {
-    const next = MOOD_NAMES[(MOOD_NAMES.indexOf(stage.moodName) + 1) % MOOD_NAMES.length];
-    stage.setMood(next);
-    document.body.dataset.mood = next;
-    $('mood').querySelector('span').textContent = MOOD_LABELS[next];
-    $('mood').querySelector('b').textContent = MOOD_ICONS[next];
-  });
+  const festive = isFestive(),
+    moods = MOOD_NAMES.filter((name) => name !== 'snow' || festive);
+  const light = (name, now) => {
+    stage.setMood(name, now);
+    document.body.dataset.mood = name;
+    $('mood').querySelector('span').textContent = MOOD_LABELS[name];
+    $('mood').querySelector('b').textContent = MOOD_ICONS[name];
+  };
+  $('mood').addEventListener('click', () => light(moods[(moods.indexOf(stage.moodName) + 1) % moods.length]));
+  $('hat').toggleAttribute('hidden', !festive);
+  if (festive) light('snow', true);
   $('sound').addEventListener('click', () => {
     $('sound').setAttribute('aria-pressed', String(sound.toggle()));
     sound.pop(2);
@@ -754,6 +759,7 @@ function start(stage, planner) {
     if (!handles.held) edgeWatch = 0;
     garden.update(time, tick);
     builder.settle();
+    workshop.settle();
     const { turn } = stage.view,
       right = stage.camera.position.clone().set(Math.cos(turn), 0, -Math.sin(turn)),
       towards = stage.camera.position.clone().set(Math.sin(turn), 0, Math.cos(turn)),

@@ -42,6 +42,7 @@ Complete kit, or nothing    kit-maker.js, shared by both pages
 | `site/beta/shape.js`, `words.js`                                                        | What each handle changes and where it stops; plain wording                              |
 | `site/beta/stage.js`, `framing.js`, `garden.js`, `workshop.js`                          | Light and camera; pot, pole and plant; printer and real parts                           |
 | `site/how-to.js`, `site/beta/acts.js`, `builder.js`, `watering.js`                      | Building the pole: the words, the state after each step, the scenes, water and wick     |
+| `site/beta/season.js`, `snow.js`                                                        | The winter dress in November and December: when, and the snow itself                    |
 | `site/beta/sketch.js`                                                                   | The sketch of each part, drawn by hand to resemble the CAD model                        |
 | `site/beta/species.js`, `leaves.js`, `plant.js`                                         | The plants: facts and growth, leaf pictures, the climbing plant                         |
 | `site/beta/saved.js`                                                                    | Poles, plant and printer kept in the browser                                            |

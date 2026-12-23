@@ -107,7 +107,7 @@ export class Builder {
     this.group.visible = true;
   }
   settle() {
-    this.bench.position.y = this.stage.ground;
+    this.bench.position.y = this.stage.ground(this.bench.position);
   }
   close() {
     if (!this.group.visible) return;
@@ -122,7 +122,8 @@ export class Builder {
       r = config.pole_d / 2,
       small = r * CAD_SCALE,
       side = Math.max(pot.radius(pot.height), pot.radius(0) + 3) + small + 9;
-    this.bench.position.set(side, this.stage.ground, 5);
+    this.bench.position.set(side, 0, 5);
+    this.settle();
     this.lower.geometry = pole.geometry('test_male', plan);
     this.upper.geometry = pole.geometry('test_female', plan);
     this.cut.constant = this.bench.position.z;

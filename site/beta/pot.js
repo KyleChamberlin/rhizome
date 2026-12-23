@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import * as THREE from 'three';
 import { randomFrom } from './random.js';
+import { snowOnRim } from './snow.js';
 import { clay, earth } from './textures.js';
 
 const WALL = 0.75;
@@ -42,9 +43,15 @@ export class Pot {
     this.top = mesh(this.earth, false);
     this.earthCut = mesh(this.earthInside, false);
     this.clayCut = mesh(this.clayInside, false);
+    this.rimSnow = mesh(new THREE.MeshStandardMaterial({ color: '#dde7f6', roughness: 0.8, ...cut }), false);
+    this.rimSnow.visible = false;
     this.stones = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.34, 0), this.stone, 80);
     this.stones.frustumCulled = false;
     this.group.add(this.stones);
+  }
+  snowed(amount) {
+    this.rimSnow.visible = amount > 0;
+    this.rimSnow.scale.y = Math.max(0.01, amount);
   }
   nextGlaze() {
     this.useGlaze(this.glaze + 1);
@@ -81,6 +88,8 @@ export class Pot {
       new THREE.Vector2(edge + 0.35, height + 0.12),
     );
     this.replace(this.body, new THREE.LatheGeometry([...outside, ...inside, new THREE.Vector2(0.01, 0)], 96));
+    this.replace(this.rimSnow, snowOnRim(this.radius(height), edge + 0.4));
+    this.rimSnow.position.y = height + 0.05;
     const foot = this.radius(0) + WALL;
     this.replace(
       this.saucer,

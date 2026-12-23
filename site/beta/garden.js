@@ -84,6 +84,7 @@ export class Garden {
       settle(this.poleWobble, step);
     }
     this.pot.group.scale.y = 1 + this.potWobble.value;
+    this.pot.snowed(this.stage.mood.snow);
     const w = this.poleWobble.value;
     this.pole.group.scale.set(0.1 * (1 - w * 0.5), 0.1 * (1 - w * 0.5), 0.1 * (1 + w));
     this.plant.update(time, step, this.stage.still);
