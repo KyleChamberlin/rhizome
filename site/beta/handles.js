@@ -43,7 +43,8 @@ export const spots = ({ config, opening }, pot, axisZ, right) => {
 };
 
 export class Handles {
-  constructor(host, { stage, read, pull, focus, release }) {
+  constructor(host, { stage, read, pull, focus, release, stride }) {
+    this.stride = stride;
     this.stage = stage;
     this.read = read;
     this.pull = pull;
@@ -99,14 +100,16 @@ export class Handles {
   }
   key(event, name) {
     const now = this.read(name),
+      little = this.stride(name),
+      lots = Math.max(10, little),
       [least, most] = KNOBS[name].span;
     const wanted = {
-      ArrowUp: now + 1,
-      ArrowRight: now + 1,
-      ArrowDown: now - 1,
-      ArrowLeft: now - 1,
-      PageUp: now + 10,
-      PageDown: now - 10,
+      ArrowUp: now + little,
+      ArrowRight: now + little,
+      ArrowDown: now - little,
+      ArrowLeft: now - little,
+      PageUp: now + lots,
+      PageDown: now - lots,
       Home: least,
       End: most,
     }[event.key];
@@ -122,6 +125,7 @@ export class Handles {
     grip.setPointerCapture(event.pointerId);
     this.held = name;
     item.root.classList.add('held');
+    const slack = Math.max(OVERSHOOT, this.stride(name));
     let wanted = this.read(name),
       last = { x: event.clientX, y: event.clientY };
     const move = (e) => {
@@ -134,7 +138,7 @@ export class Handles {
       last = { x: e.clientX, y: e.clientY };
       this.pull(name, wanted);
       const now = this.read(name);
-      wanted = Math.min(now + OVERSHOOT, Math.max(now - OVERSHOOT, wanted));
+      wanted = Math.min(now + slack, Math.max(now - slack, wanted));
     };
     const end = () => {
       grip.removeEventListener('pointermove', move);
@@ -156,8 +160,8 @@ export class Handles {
     grip.setAttribute('aria-valuenow', text);
     grip.setAttribute('aria-valuetext', cm(value));
   }
-  show(step) {
-    for (const { root, about } of this.items) root.hidden = about.step !== step;
+  show(step, fixed) {
+    for (const { root, name, about } of this.items) root.hidden = about.step !== step || fixed.includes(name);
   }
   refresh() {
     for (const item of this.items) this.write(item);

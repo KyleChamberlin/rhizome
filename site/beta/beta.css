@@ -350,7 +350,8 @@ fieldset {
   padding: 14px;
   font-size: 19px;
 }
-#assemble {
+#assemble,
+#keepPole {
   width: 100%;
   margin-bottom: 14px;
 }
@@ -523,6 +524,127 @@ summary {
 .handle.stacked[data-knob="floor"] .tag {
   inset: 26px auto auto 0;
 }
+#shelf {
+  width: min(460px, calc(100vw - 24px));
+  max-height: calc(100dvh - 40px);
+  padding: 24px;
+  color: inherit;
+  border: 0;
+  border-radius: 28px;
+  background: var(--paper);
+  box-shadow: 0 30px 80px #17301f70;
+}
+#shelf::backdrop {
+  background: #17301f73;
+  backdrop-filter: blur(5px);
+}
+#shelf h2 {
+  margin: 0 0 14px;
+  font: 600 31px / 1 var(--display);
+}
+#shelf .close {
+  float: right;
+  padding: 2px 12px;
+  font-size: 22px;
+}
+#shelf .fine {
+  margin: 14px 0 8px;
+  font-size: 13px;
+  color: var(--soft);
+}
+#saveForm {
+  padding: 14px;
+  border-radius: 18px;
+  background: #cfe6b48c;
+}
+#saveForm div {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+#saveForm input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+#saveNote {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+}
+#saveNote:empty {
+  display: none;
+}
+#poles {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+#poles li {
+  display: grid;
+  grid-template-columns: 58px 1fr;
+  gap: 2px 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+#poles canvas {
+  grid-row: span 3;
+  width: 58px;
+  height: 58px;
+}
+#poles b {
+  font: 600 20px / 1.2 var(--display);
+  overflow-wrap: anywhere;
+}
+#poles span {
+  font-size: 13.5px;
+  color: var(--soft);
+}
+#poles div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+#poles button {
+  padding: 6px 12px;
+  font-size: 14px;
+}
+#poles .add {
+  color: #fff;
+  background: var(--leaf);
+}
+.adding {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  font-size: 14px;
+  border-radius: 16px;
+  background: #cfe6b4;
+}
+.adding span {
+  flex: 1;
+}
+.adding small {
+  font-size: inherit;
+}
+.adding button {
+  padding: 6px 11px;
+  font-size: 13px;
+}
+.welcome {
+  width: 100%;
+  margin-top: 6px;
+  color: #fff;
+  background: var(--leaf);
+}
+.welcome:hover {
+  background: #3a9049;
+}
 #say {
   position: fixed;
   left: calc(50% + 180px);
@@ -622,6 +744,13 @@ summary {
   }
   .handle.left:not(.stacked) .tag {
     right: 26px;
+  }
+  .adding {
+    margin-bottom: 9px;
+    padding: 5px 6px 5px 12px;
+  }
+  .adding small {
+    display: none;
   }
   .plants {
     grid-template-columns: repeat(6, 1fr);

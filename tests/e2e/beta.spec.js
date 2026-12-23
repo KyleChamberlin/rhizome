@@ -155,12 +155,14 @@ test.describe('designing by hand', () => {
     };
     await expect.poll(apart, { timeout: 20_000 }).toBeGreaterThan(150);
   });
-  test('a design saved earlier can be opened', async ({ beta, designer, page }) => {
+  test('a design saved to a file can be opened', async ({ beta, designer, page }) => {
     await beta.open();
     await designer.openDesign('not a design');
     await expect(page.locator('#say')).toContainText('not a saved design');
     await beta.measure('Pot floor', 15);
-    const { bytes } = await designer.saveDesign();
+    await page.getByRole('button', { name: 'My poles' }).click();
+    const { bytes } = await designer.download(page.getByRole('button', { name: 'Save to a file' }));
+    await page.getByRole('button', { name: 'Close' }).click();
     await beta.measure('Pot floor', 20);
     await designer.openDesign(new TextDecoder().decode(bytes));
     await expect(beta.handle('Pot floor')).toHaveAttribute('aria-valuenow', '15.0');
@@ -224,6 +226,123 @@ test.describe('printing', () => {
     await page.unroute('**/rhizome.scad');
     await page.getByRole('button', { name: 'Try again' }).click();
     await expect(page.getByRole('button', { name: 'Download kit' })).toBeVisible({ timeout: 60_000 });
+  });
+});
+
+test.describe('coming back for more', () => {
+  const save = async (page, name) => {
+    await page.getByRole('button', { name: 'My poles' }).click();
+    await page.getByLabel('Name the pole').fill(name);
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.locator('#say')).toContainText(`${name} is saved`);
+  };
+  const addTo = async (page, name) => {
+    await page.getByRole('button', { name: 'Printed a pole before?' }).click();
+    await page.getByRole('button', { name: `Add to it: ${name}` }).click();
+    await expect(page.locator('#adding')).toContainText(`Adding to ${name}`);
+  };
+
+  test('a saved pole gets another section and a bigger tank, and only those are printed', async ({ beta, page }) => {
+    await beta.open();
+    await beta.measure('Pot floor', 16);
+    await beta.goTo('Pole');
+    await beta.measure('Climbing height', 30);
+    await save(page, 'Kitchen');
+    await beta.arrive();
+    await addTo(page, 'Kitchen');
+    await expect(beta.handle('Pole thickness')).toBeHidden();
+    await expect(page.locator('#potTab')).toBeHidden();
+    await expect(page.locator('#sum')).toContainText('Nothing new yet');
+    await beta.measure('Climbing height', 20);
+    await expect(page.locator('#say')).toContainText('only get taller');
+    await beta.handle('Climbing height').press('ArrowUp');
+    await expect(beta.handle('Climbing height')).toHaveAttribute('aria-valuenow', '45.0');
+    await beta.measure('Water tank', 14);
+    await beta.goTo('Print');
+    await page.getByRole('button', { name: 'Print the new pieces' }).click();
+    await expect(page.getByRole('button', { name: 'Download kit' })).toBeVisible({ timeout: 60_000 });
+    const { name, manifest, design, files } = await beta.downloadKit();
+    expect(name).toBe('rhizome-add-on.zip');
+    expect(Object.fromEntries(manifest.parts.map(({ file, qty }) => [file, qty]))).toEqual({
+      'stl/section.stl': 1,
+      'stl/reservoir.stl': 1,
+      'stl/rod_guide.stl': 1,
+    });
+    expect(Object.keys(files).filter((file) => file.endsWith('.stl'))).toHaveLength(3);
+    expect(checkBinaryStl(files['stl/section.stl']).size[2]).toBeCloseTo(168, 1);
+    expect(design.config).toMatchObject({
+      pot_bottom_d: 160,
+      section_length: 150,
+      section_count: 3,
+      reservoir_height: 140,
+    });
+    await page.getByRole('button', { name: 'Click it together' }).click();
+    await expect(page.locator('#badge')).toContainText('the rest is a sketch');
+    await page.getByRole('button', { name: 'Update Kitchen' }).click();
+    await expect(page.locator('#say')).toContainText('Kitchen now has the new pieces');
+    await beta.arrive();
+    await addTo(page, 'Kitchen');
+    await expect(beta.handle('Climbing height')).toHaveAttribute('aria-valuenow', '45.0');
+  });
+  test('changing the new pieces takes their files away, and stopping gives a whole pole again', async ({
+    beta,
+    page,
+  }) => {
+    await beta.open();
+    await save(page, 'Bath');
+    await beta.arrive();
+    await addTo(page, 'Bath');
+    await beta.goTo('Print');
+    await expect(page.getByRole('button', { name: 'Print the new pieces' })).toBeDisabled();
+    await beta.goTo('Pole');
+    await beta.measure('Climbing height', 54);
+    await beta.goTo('Print');
+    await page.getByRole('button', { name: 'Print the new pieces' }).click();
+    await expect(page.getByRole('button', { name: 'Download kit' })).toBeVisible({ timeout: 60_000 });
+    await beta.goTo('Pole');
+    await beta.measure('Climbing height', 72);
+    await beta.goTo('Print');
+    await expect(page.getByRole('button', { name: 'Download kit' })).toBeHidden();
+    await expect(page.locator('#sum')).toContainText('2 × Climbing section');
+    await page.getByRole('button', { name: 'Stop adding' }).click();
+    await expect(page.getByRole('button', { name: 'Print my pole' })).toBeEnabled();
+    await expect(page.locator('#sum')).toContainText('8 different files');
+  });
+  test('an opened pole keeps its plant, and a removed one is gone', async ({ beta, page }) => {
+    await beta.arrive();
+    await page.getByText('Dragon tail').click();
+    await save(page, 'Hall');
+    await page.getByText('Silver monstera').click();
+    await page.getByRole('button', { name: 'My poles (1)' }).click();
+    await page.getByRole('button', { name: 'Open: Hall' }).click();
+    await expect(page.getByRole('radio', { name: 'Dragon tail' })).toBeChecked();
+    await page.getByRole('button', { name: 'My poles (1)' }).click();
+    await expect(page.locator('#saveNote')).toContainText('This replaces the Hall');
+    await page.getByRole('button', { name: 'Remove: Hall' }).click();
+    await page.getByRole('button', { name: 'Really remove: Hall' }).click();
+    await expect(page.locator('#poles li')).toHaveCount(0);
+  });
+  test('a pole made for older parts is shown but cannot be added to', async ({ beta, page }) => {
+    await beta.open();
+    await save(page, 'Old');
+    await page.evaluate(() => {
+      for (const [key, value] of Object.entries(localStorage))
+        localStorage.setItem(key, value.replace(/"cad_version":"[^"]+"/, '"cad_version":"0.1.0"'));
+    });
+    await page.getByRole('button', { name: 'My poles' }).click();
+    await expect(page.locator('#poles')).toContainText('New pieces would not fit it');
+    await expect(page.getByRole('button', { name: 'Add to it' })).toHaveCount(0);
+  });
+  test('a browser that keeps nothing offers a file instead', async ({ beta, page }) => {
+    await page.addInitScript(() => {
+      Storage.prototype.setItem = () => {
+        throw new DOMException('full', 'QuotaExceededError');
+      };
+    });
+    await beta.open();
+    await page.getByRole('button', { name: 'My poles' }).click();
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.locator('#saveNote')).toContainText('Save to a file instead');
   });
 });
 

@@ -89,3 +89,33 @@ export function withPrinter(shape, [bed_x, bed_y, bed_z], planner) {
     { errors } = planner(next.config);
   return errors.length ? { shape, stopped: plainError(errors[0]) } : { shape: next, stopped: '' };
 }
+
+export function extend(shape, owned, name, wanted, planner) {
+  if (name === 'water') return change(shape, name, wanted, planner);
+  if (name !== 'height') return { shape, stopped: '' };
+  const { section_count, section_length } = owned,
+    count = Math.round(wanted / section_length),
+    next = edit(shape, { section_count: Math.min(MOST_SECTIONS, Math.max(section_count, count)) }),
+    { errors } = planner(next.config);
+  if (errors.length) return { shape, stopped: plainError(errors[0]) };
+  if (count < section_count)
+    return { shape: next, stopped: 'You already have these sections, so this pole can only get taller.' };
+  return { shape: next, stopped: count > MOST_SECTIONS ? plainError('') : '' };
+}
+
+export function onPrinter(shape, [bed_x, bed_y, bed_z], planner) {
+  const next = edit(shape, { bed_x, bed_y, bed_z }),
+    { errors } = planner(next.config);
+  return errors.length ? { shape, stopped: plainError(errors[0]) } : { shape: next, stopped: '' };
+}
+
+export function additions(plan, owned) {
+  const { section_count, reservoir_height, reinforcement } = plan.config,
+    sections = section_count - owned.section_count,
+    extra = {
+      section: sections,
+      rod_guide: reinforcement ? sections : 0,
+      reservoir: reservoir_height === owned.reservoir_height ? 0 : 1,
+    };
+  return { ...plan, parts: plan.parts.filter(({ id }) => extra[id]).map((part) => ({ ...part, qty: extra[part.id] })) };
+}

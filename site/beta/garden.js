@@ -93,23 +93,38 @@ export class Garden {
     this.assembling++;
     if (this.pot.size && this.pot.soilShare < 1) this.pot.setSoil(1);
   }
-  async assemble(exact, sound) {
+  async assemble(exact, sound, standing = 0) {
     const run = ++this.assembling,
       { stage, pole, pot, plant } = this,
       current = () => run === this.assembling;
     pole.use(exact);
     pole.build(this.plan);
     pole.hide();
-    plant.grow(0);
-    pot.setSoil(0);
-    pot.cut(1);
+    if (standing) plant.grow((standing * this.plan.config.section_length) / 10 + 3);
+    else {
+      plant.grow(0);
+      pot.setSoil(0);
+      pot.cut(1);
+    }
     const show = (part) => {
       if (part) part.visible = true;
     };
-    let sections = 0;
+    let sections = 0,
+      guides = 0;
+    const alreadyThere = (id) => {
+      if (id === 'section') return sections < standing;
+      if (id === 'rod_guide') return guides++ < standing;
+      return standing && ['anchor', 'base'].includes(id);
+    };
+    if (standing) show(pole.extras.stick);
     await stage.play(700, () => {});
     for (const node of pole.nodes) {
       if (!current()) return;
+      if (alreadyThere(node.id)) {
+        node.joint.visible = true;
+        if (node.id === 'section') show(pole.extras.moss[sections++]);
+        continue;
+      }
       const twists = ['base', 'section', 'reservoir'].includes(node.id);
       node.joint.visible = true;
       await stage.play(

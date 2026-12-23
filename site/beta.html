@@ -46,8 +46,13 @@
         <button type="button" id="printTab"><b>4</b> Print</button>
       </nav>
       <div class="body">
+        <p id="adding" class="adding" hidden>
+          <span>Adding to <b id="addingTo"></b>. <small>New pieces fit the ones you have.</small></span>
+          <button type="button" id="stopAdding">Stop adding</button>
+        </p>
         <section id="plantStep">
           <h1>Who will <em>climb?</em></h1>
+          <button type="button" id="welcome" class="welcome" hidden>Printed a pole before? Add to it</button>
           <div class="plants" id="plants" role="radiogroup" aria-label="Your plant"></div>
         </section>
         <section id="potStep" hidden>
@@ -57,9 +62,9 @@
         </section>
         <section id="poleStep" hidden>
           <h1>Let it <em>climb</em></h1>
-          <p class="lead">Pull the pole as tall as you like. Your plant will follow.</p>
+          <p class="lead" id="poleLead">Pull the pole as tall as you like. Your plant will follow.</p>
           <div class="filaments" id="filaments" role="radiogroup" aria-label="Plastic colour, for the look only"></div>
-          <div class="choices">
+          <div class="choices" id="poleChoices">
             <button type="button" id="shuffle">Shuffle the leaf pattern</button>
             <button type="button" id="back" aria-pressed="false">Closed back, stays moist longer</button>
             <button type="button" id="stick" aria-pressed="true">Wooden stick inside</button>
@@ -96,7 +101,12 @@
           <div id="ready" hidden>
             <button type="button" id="kit" class="big">Download kit</button>
             <button type="button" id="assemble">Click it together</button>
-            <p class="first">
+            <button type="button" id="keepPole">Save this pole for later</button>
+            <p class="first" id="addNote" hidden>
+              Use the same plastic and printer as last time if you can, so the new pieces click in just like the old
+              ones.
+            </p>
+            <p class="first" id="ringsNote">
               <strong>Print the two test rings first.</strong> They should twist together by hand. This is a prototype
               that nobody has tested with a plant yet.
             </p>
@@ -109,9 +119,7 @@
         <p id="sum" class="sum"></p>
         <p id="warnings" class="warnings" hidden></p>
         <div class="keep">
-          <button type="button" id="save">Save design</button>
-          <button type="button" id="open">Open design</button>
-          <input type="file" id="file" accept=".json,application/json" hidden>
+          <button type="button" id="shelfButton">My poles</button>
         </div>
       </div>
       <div class="walk">
@@ -119,6 +127,29 @@
         <button type="button" id="next" class="big">Next</button>
       </div>
     </main>
+    <dialog id="shelf" aria-labelledby="shelfTitle">
+      <button type="button" id="closeShelf" class="close" aria-label="Close">×</button>
+      <h2 id="shelfTitle">My poles</h2>
+      <form id="saveForm">
+        <label for="poleName">Name the pole you are looking at</label>
+        <div>
+          <input id="poleName" maxlength="40" autocomplete="off" required><button type="submit" class="big">
+            Save
+          </button>
+        </div>
+        <p id="saveNote" role="status"></p>
+      </form>
+      <ul id="poles"></ul>
+      <p class="fine">
+        Your poles are kept in this browser, on this device. Clearing the browser data removes them, so keep a file of
+        the ones you printed.
+      </p>
+      <div class="keep">
+        <button type="button" id="save">Save to a file</button>
+        <button type="button" id="open">Open a file</button>
+        <input type="file" id="file" accept=".json,application/json" hidden>
+      </div>
+    </dialog>
     <p id="say" role="status"></p>
     <p id="badge"></p>
     <div id="loading" role="status"><span aria-hidden="true"></span>Watering the plants</div>

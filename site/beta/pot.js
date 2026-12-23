@@ -47,7 +47,10 @@ export class Pot {
     this.group.add(this.stones);
   }
   nextGlaze() {
-    this.glaze = (this.glaze + 1) % GLAZES.length;
+    this.useGlaze(this.glaze + 1);
+  }
+  useGlaze(number) {
+    this.glaze = number % GLAZES.length;
     this.clay.color.set(GLAZES[this.glaze]);
     this.clayInside.color.set(GLAZES[this.glaze]).multiplyScalar(0.72);
   }

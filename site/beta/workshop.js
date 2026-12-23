@@ -98,7 +98,7 @@ export class Workshop {
       reach = this.bed.x / 2 + 3;
     for (const row of rows) {
       const wide = row.reduce((sum, { size }) => sum + size[0] / 10 + GAP, -GAP),
-        deep = Math.max(...row.map(({ size }) => size[1] / 10));
+        deep = Math.max(0, ...row.map(({ size }) => size[1] / 10));
       let x = -wide / 2;
       reach = Math.max(reach, wide / 2);
       for (const { id, size } of row) {

@@ -12,8 +12,8 @@ import { Garden } from './garden.js';
 import { HANDLES, Handles, spots } from './handles.js';
 import { leafPicture } from './leaves.js';
 import { FILAMENTS } from './plastic.js';
-import { rememberedPlant, rememberPlant } from './saved.js';
-import { change, KNOBS, shapeOf, withPrinter } from './shape.js';
+import { rememberedPlant, rememberPlant, removePole, savedPoles, savePole } from './saved.js';
+import { additions, change, extend, KNOBS, onPrinter, shapeOf, withPrinter } from './shape.js';
 import { Sound } from './sound.js';
 import { SPECIES } from './species.js';
 import { MOOD_NAMES, Stage } from './stage.js';
@@ -23,6 +23,7 @@ import { Workshop } from './workshop.js';
 
 const $ = (id) => document.getElementById(id);
 const STEPS = ['plant', 'pot', 'pole', 'print'];
+const FIXED_ON_A_PRINTED_POLE = ['pole'];
 const FIRST_KNOB = { pot: 'floor', pole: 'height' };
 const MOOD_LABELS = { morning: 'Morning', golden: 'Golden hour', night: 'Night' };
 const MOOD_ICONS = { morning: '☀', golden: '◒', night: '☾' };
@@ -50,6 +51,9 @@ function start(stage, planner) {
     step = 'plant',
     knob = 'floor',
     kit = null,
+    made = null,
+    owned = null,
+    named = '',
     job = null,
     built = false,
     stale = true,
@@ -71,16 +75,24 @@ function start(stage, planner) {
     garden.pole.use(null);
     $('problem').hidden = true;
   };
+  const wanted = () => (owned ? additions(plan, owned.config) : plan);
+  const goods = () => (kit ? made : wanted());
+  const list = ({ parts }) => parts.map(({ id, qty }) => `${qty} × ${PART_NAMES[id]}`).join(', ');
+  const layOut = () => workshop.prepare(goods(), garden.pole.color, small());
   const accept = (next) => {
-    if (cadKey(next.config) !== cadKey(shape.config)) withdraw();
+    const taller = next.config.section_count !== shape.config.section_count;
+    if (cadKey(next.config) !== cadKey(shape.config) || (owned && taller)) withdraw();
     shape = next;
     plan = planner(shape.config);
+    if (kit && !owned) made = plan;
     stale = true;
   };
   const read = (name) => KNOBS[name].read(shape);
   const pull = (name, value) => {
     const before = read(name),
-      { shape: next, stopped } = change(shape, name, value, planner),
+      { shape: next, stopped } = owned
+        ? extend(shape, owned.config, name, value, planner)
+        : change(shape, name, value, planner),
       after = KNOBS[name].read(next);
     focusOn(name);
     if (after !== before) {
@@ -108,6 +120,7 @@ function start(stage, planner) {
     read,
     pull,
     focus: focusOn,
+    stride: (name) => (owned && name === 'height' ? owned.config.section_length : 1),
     release: () => {
       refit = true;
     },
@@ -143,9 +156,19 @@ function start(stage, planner) {
         `The foot will be ${cm(plan.dimensions.anchor_d)} across and fits through the opening of your pot.`;
     },
     pole() {
-      const { section_count, section_length, closed_back_deg, reinforcement } = shape.config;
-      $('sum').textContent =
-        `${section_count} climbing ${section_count === 1 ? 'section' : 'sections'} of ${cm(section_length)}. The tank gives about ${Math.round(plan.dimensions.usable_ml)} ml of water.`;
+      const { section_count, section_length, closed_back_deg, reinforcement } = shape.config,
+        extra = wanted();
+      if (!owned)
+        $('sum').textContent =
+          `${section_count} climbing ${section_count === 1 ? 'section' : 'sections'} of ${cm(section_length)}. The tank gives about ${Math.round(plan.dimensions.usable_ml)} ml of water.`;
+      else if (extra.parts.length)
+        $('sum').textContent =
+          `New: ${list(extra)}.${reinforcement && section_count > owned.config.section_count ? ' The wooden stick inside has to be longer too.' : ''}`;
+      else $('sum').textContent = 'Nothing new yet. Pull the pole taller or change the water tank.';
+      $('poleLead').textContent = owned
+        ? `Each new section adds ${cm(section_length)}, the same as the ones you have.`
+        : 'Pull the pole as tall as you like. Your plant will follow.';
+      $('poleChoices').hidden = Boolean(owned);
       $('back').setAttribute('aria-pressed', String(closed_back_deg > 0));
       $('stick').setAttribute('aria-pressed', String(reinforcement));
       $('stickSize').hidden = !reinforcement;
@@ -153,9 +176,11 @@ function start(stage, planner) {
     },
     print() {
       const making = Boolean(job),
-        total = plan.parts.length;
+        { parts } = goods(),
+        total = parts.length;
       $('make').hidden = Boolean(kit) || making;
-      $('make').textContent = $('problem').hidden ? 'Print my pole' : 'Try again';
+      $('make').disabled = !total;
+      $('make').textContent = !$('problem').hidden ? 'Try again' : owned ? 'Print the new pieces' : 'Print my pole';
       $('making').hidden = !making;
       $('bar').max = total;
       $('bar').value = job?.done ?? 0;
@@ -171,11 +196,21 @@ function start(stage, planner) {
         ['bedZ', bed_z],
       ])
         if (document.activeElement !== $(id)) $(id).value = (value / 10).toFixed(1);
-      $('sum').textContent = kit
-        ? 'These are the real files for your pot.'
-        : `${plan.parts.reduce((sum, { qty }) => sum + qty, 0)} pieces, ${total} different files. All made on this device.`;
+      $('addNote').hidden = !owned;
+      $('ringsNote').hidden = Boolean(owned);
+      $('keepPole').textContent = owned ? `Update ${owned.name}` : 'Save this pole for later';
+      if (owned)
+        $('sum').textContent = kit
+          ? 'These are the real files, only for the new pieces.'
+          : total
+            ? `Only what is new: ${list(goods())}.`
+            : 'Nothing new to print yet. Go back and make the pole taller, or change the water tank.';
+      else
+        $('sum').textContent = kit
+          ? 'These are the real files for your pot.'
+          : `${parts.reduce((sum, { qty }) => sum + qty, 0)} pieces, ${total} different files. All made on this device.`;
       $('files').replaceChildren(
-        ...(kit ? plan.parts : [])
+        ...(kit ? parts : [])
           .toSorted((a, b) => b.id.startsWith('test_') - a.id.startsWith('test_'))
           .map(({ id, qty }) => {
             const row = document.createElement('li'),
@@ -197,9 +232,21 @@ function start(stage, planner) {
     const warnings = plainWarnings(plan);
     $('warnings').textContent = warnings.join(' ');
     $('warnings').hidden = !warnings.length;
-    $('badge').textContent = kit ? 'Exact shape, from your files' : 'Sketch. The exact shape comes when you print';
+    const exact = kit && (step === 'print' || garden.pole.exact);
+    $('badge').textContent = !exact
+      ? 'Sketch. The exact shape comes when you print'
+      : owned && built
+        ? 'New pieces are exact, the rest is a sketch'
+        : 'Exact shape, from your files';
+    $('adding').hidden = !owned;
+    $('addingTo').textContent = owned?.name ?? '';
+    const poles = savedPoles().length;
+    $('shelfButton').textContent = poles ? `My poles (${poles})` : 'My poles';
+    $('welcome').hidden = !poles || Boolean(owned);
     handles.refresh();
   };
+  const open = () => (owned ? STEPS.filter((name) => name !== 'pot') : STEPS);
+  const walk = (by) => go(open()[open().indexOf(step) + by]);
   const go = (next) => {
     step = next;
     say('');
@@ -208,15 +255,20 @@ function start(stage, planner) {
       $(`${name}Step`).hidden = name !== step;
       $(`${name}Tab`).setAttribute('aria-current', name === step ? 'step' : 'false');
     }
-    const at = STEPS.indexOf(step);
+    const steps = open();
+    for (const name of STEPS) {
+      $(`${name}Tab`).hidden = !steps.includes(name);
+      $(`${name}Tab`).querySelector('b').textContent = steps.indexOf(name) + 1;
+    }
+    const at = steps.indexOf(step);
     $('previous').hidden = at === 0;
-    $('next').hidden = at === STEPS.length - 1;
-    handles.show(step);
+    $('next').hidden = at === steps.length - 1;
+    handles.show(step, owned ? FIXED_ON_A_PRINTED_POLE : []);
     if (FIRST_KNOB[step]) {
       knob = FIRST_KNOB[step];
       tape.restart();
     }
-    if (step === 'print' && !kit && !job) workshop.prepare(plan, garden.pole.color, small());
+    if (step === 'print' && !kit && !job) layOut();
     showPlace();
     stale = true;
     paint();
@@ -237,18 +289,19 @@ function start(stage, planner) {
   const make = async () => {
     if (job) return;
     const mine = { abort: new AbortController(), done: 0 },
-      chosen = plan;
+      chosen = wanted();
+    if (!chosen.parts.length) return;
     job = mine;
     built = false;
     $('problem').hidden = true;
-    workshop.prepare(plan, garden.pole.color, small());
+    layOut();
     showPlace();
     frameCamera();
     $('doing').textContent = 'Warming up';
     paint();
     measureMargins();
     try {
-      const made = await makeKit(chosen, {
+      const files = await makeKit(chosen, {
         getAsset,
         signal: mine.abort.signal,
         onStart: (id) => {
@@ -262,7 +315,8 @@ function start(stage, planner) {
         },
       });
       if (job !== mine) return;
-      kit = made;
+      kit = files;
+      made = chosen;
       job = null;
       paint();
       stage.onResize();
@@ -275,7 +329,7 @@ function start(stage, planner) {
       if (job !== mine) return;
       console.error('No kit.', error);
       job = null;
-      workshop.prepare(plan, garden.pole.color, small());
+      layOut();
       $('problem').hidden = false;
       paint();
       stage.onResize();
@@ -283,25 +337,27 @@ function start(stage, planner) {
   };
   workshop.onDone = () => sound.pop(workshop.exact.size);
 
-  const useDesign = (config) => {
+  const useDesign = (config, { look, add } = {}) => {
     const next = shapeOf(config);
     if (planner(next.config).errors.length) {
       say('That design cannot be printed as it is, so your last one is still here.');
       return;
     }
     withdraw();
-    shape = next;
+    owned = add ?? null;
+    shape = look ? { ...next, opening: look.opening } : next;
     plan = planner(shape.config);
     delete $('ownPrinter').dataset.chosen;
-    go(step);
+    if (look) wear(look);
+    go(add ? 'pole' : step);
   };
   const usePrinter = (size) => {
-    const { shape: next, stopped } = withPrinter(shape, size, planner);
+    const { shape: next, stopped } = (owned ? onPrinter : withPrinter)(shape, size, planner);
     if (stopped) say(`Your pole does not fit that printer. ${stopped}`);
     else {
       const resized = cadKey(next.config) !== cadKey(shape.config);
       accept(next);
-      if (!kit) workshop.prepare(plan, garden.pole.color, small());
+      if (!kit) layOut();
       if (resized) say(`The sections are now ${cm(shape.config.section_length)} tall, so they fit your printer.`);
     }
     showPlace();
@@ -350,8 +406,8 @@ function start(stage, planner) {
   }
   for (const name of Object.keys(PRINTERS)) $('printer').add(new Option(name, name), $('printer').options.length - 1);
   for (const name of STEPS) $(`${name}Tab`).addEventListener('click', () => go(name));
-  $('next').addEventListener('click', () => go(STEPS[STEPS.indexOf(step) + 1]));
-  $('previous').addEventListener('click', () => go(STEPS[STEPS.indexOf(step) - 1]));
+  $('next').addEventListener('click', () => walk(1));
+  $('previous').addEventListener('click', () => walk(-1));
   $('shuffle').addEventListener('click', () => {
     pull('pattern', (shape.config.organic_seed + 137) % 1000);
     garden.nudge('pole', 8);
@@ -388,15 +444,19 @@ function start(stage, planner) {
   $('make').addEventListener('click', make);
   $('stop').addEventListener('click', () => {
     withdraw();
-    workshop.prepare(plan, garden.pole.color, small());
+    layOut();
     paint();
   });
   $('kit').addEventListener('click', async () => {
-    const [chosen, files] = [plan, kit];
+    const [chosen, files] = [made, kit];
     try {
       const documents = await kitDocuments();
       if (kit === files)
-        download('rhizome-print-kit.zip', archive(kitFiles(chosen, files, documents)), 'application/zip');
+        download(
+          owned ? 'rhizome-add-on.zip' : 'rhizome-print-kit.zip',
+          archive(kitFiles(chosen, files, documents)),
+          'application/zip',
+        );
     } catch (error) {
       console.error('No download.', error);
       say('The download did not work. Please try again.');
@@ -405,9 +465,12 @@ function start(stage, planner) {
   $('assemble').addEventListener('click', async () => {
     built = true;
     workshop.waiting = [];
+    const standing = made.config.section_count - (made.parts.find(({ id }) => id === 'section')?.qty ?? 0);
     showPlace();
     frameCamera();
-    await garden.assemble(new Map(workshop.exact), sound);
+    const show = garden.assemble(new Map(workshop.exact), sound, owned ? standing : 0);
+    paint();
+    await show;
   });
   $('mood').addEventListener('click', () => {
     const next = MOOD_NAMES[(MOOD_NAMES.indexOf(stage.moodName) + 1) % MOOD_NAMES.length];
@@ -420,6 +483,117 @@ function start(stage, planner) {
     $('sound').setAttribute('aria-pressed', String(sound.toggle()));
     sound.pop(2);
   });
+  const look = () => ({
+    plant: garden.plant.id,
+    opening: shape.opening,
+    filament: garden.pole.color,
+    glaze: garden.pot.glaze,
+  });
+  const wear = ({ plant, filament, glaze }) => {
+    if (SPECIES[plant]) choosePlant(plant);
+    const color = Object.entries(FILAMENTS).find(([, each]) => each === filament);
+    if (color) {
+      garden.pole.paint(filament);
+      $('filaments').querySelector(`[value="${color[0]}"]`).checked = true;
+    }
+    garden.pot.useGlaze(glaze);
+  };
+  const stopAdding = () => {
+    withdraw();
+    owned = null;
+    go(step);
+  };
+  const REFUSED = 'This browser does not let the page keep anything. Save to a file instead.';
+  const button = (text, name, action) => {
+    const made = document.createElement('button');
+    made.type = 'button';
+    made.textContent = text;
+    made.setAttribute('aria-label', `${text}: ${name}`);
+    made.addEventListener('click', () => action(made));
+    return made;
+  };
+  const noteName = () => {
+    const name = $('poleName').value.trim();
+    $('saveNote').textContent = savedPoles().some((pole) => pole.name === name)
+      ? `This replaces the ${name} you saved before.`
+      : '';
+  };
+  const row = ({ name, saved, config, look: worn }) => {
+    const item = document.createElement('li'),
+      title = document.createElement('b'),
+      about = document.createElement('span'),
+      actions = document.createElement('div');
+    title.textContent = name;
+    about.textContent = config
+      ? `${config.section_count} × ${cm(config.section_length)}, tank ${cm(config.reservoir_height)}. Saved ${new Date(saved).toLocaleDateString()}`
+      : 'Made with an older version of the parts. New pieces would not fit it.';
+    const pick = (add) => {
+      $('shelf').close();
+      named = name;
+      useDesign(config, { look: worn, add: add && { name, config } });
+    };
+    if (config)
+      actions.append(
+        button('Add to it', name, () => pick(true)),
+        button('Open', name, () => pick(false)),
+      );
+    actions.firstChild?.classList.add('add');
+    actions.append(
+      button('Remove', name, (made) => {
+        if (made.dataset.sure) {
+          removePole(name);
+          if (owned?.name === name) stopAdding();
+          fillShelf();
+          paint();
+        } else {
+          made.dataset.sure = 'yes';
+          made.textContent = 'Really remove?';
+          made.setAttribute('aria-label', `Really remove: ${name}`);
+        }
+      }),
+    );
+    item.append(leafPicture(SPECIES[worn.plant] ? worn.plant : 'monstera'), title, about, actions);
+    return item;
+  };
+  const fillShelf = () => {
+    $('poles').replaceChildren(...savedPoles().map(row));
+    noteName();
+  };
+  const openShelf = () => {
+    $('saveForm').hidden = Boolean(owned);
+    $('poleName').value = named || SPECIES[garden.plant.id].name;
+    fillShelf();
+    $('shelf').showModal();
+  };
+  for (const id of ['shelfButton', 'welcome']) $(id).addEventListener('click', openShelf);
+  $('closeShelf').addEventListener('click', () => $('shelf').close());
+  $('poleName').addEventListener('input', noteName);
+  $('saveForm').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const name = $('poleName').value.trim();
+    if (!name) return;
+    if (!savePole(name, shape.config, look())) {
+      $('saveNote').textContent = REFUSED;
+      return;
+    }
+    named = name;
+    $('shelf').close();
+    paint();
+    say(`${name} is saved. Come back any time for a taller pole or a bigger tank.`);
+  });
+  $('keepPole').addEventListener('click', () => {
+    if (!owned) {
+      openShelf();
+      return;
+    }
+    if (!savePole(owned.name, shape.config, look())) {
+      say(REFUSED);
+      return;
+    }
+    owned = { ...owned, config: { ...shape.config } };
+    say(`${owned.name} now has the new pieces.`);
+  });
+  $('stopAdding').addEventListener('click', stopAdding);
   $('save').addEventListener('click', () =>
     download('rhizome-design.json', json(designFile(shape.config)), 'application/json'),
   );
@@ -427,6 +601,7 @@ function start(stage, planner) {
   $('file').addEventListener('change', async ({ target }) => {
     const [file] = target.files;
     if (!file) return;
+    $('shelf').close();
     try {
       useDesign(readDesign(JSON.parse(await file.text())));
     } catch {
