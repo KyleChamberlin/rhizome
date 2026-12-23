@@ -4,7 +4,7 @@ Date: 2026-12-22
 
 ## Status
 
-Accepted
+Amended by [ADR 58](0058-run-the-checks-side-by-side.md): several jobs instead of one
 
 ## Context
 

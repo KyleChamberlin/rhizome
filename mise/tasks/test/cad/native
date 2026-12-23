@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Check the browser's meshes against native OpenSCAD"
+set -euo pipefail
+
+uv run --script tests/native_cad.py

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Let water run out of assembled poles"
+set -euo pipefail
+
+uv run --script tests/drainage.py
