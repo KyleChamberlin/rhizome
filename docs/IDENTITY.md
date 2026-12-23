@@ -3,8 +3,8 @@
 How Rhizome looks, moves and talks. It describes the 3D beta (`site/beta.html`), and everything new follows it. The
 classic page still has its own dark look.
 
-The values live in `site/beta/identity.css`. This page says what they mean. `tests/identity.test.mjs` compares the
-names, colours, sizes and times in both.
+The values live in `site/beta/identity.css`. This page says what they mean. `tests/identity.test.ts` compares the names,
+colours, sizes and times in both.
 
 ## The idea: a potting bench by the window
 
@@ -47,19 +47,19 @@ Every colour has one job. Choose by the job, not by the look.
 
 Mixed from those, so they fit on any surface:
 
-| Token                       | Job                                                              |
-| --------------------------- | ---------------------------------------------------------------- |
-| `--wash`, `--wash-strong`   | A quiet button or tile, and the same under the pointer           |
-| `--line`, `--edge`          | A divider; the border of a field, which has to be easy to see    |
-| `--mind`, `--trouble`       | The background of a note to mind; of something that went wrong   |
-| `--glass`, `--glass-thin`   | Paper over the scene: the card and tools; the small badge        |
-| `--shade`                   | Behind an open dialog                                            |
+| Token                     | Job                                                            |
+| ------------------------- | -------------------------------------------------------------- |
+| `--wash`, `--wash-strong` | A quiet button or tile, and the same under the pointer         |
+| `--line`, `--edge`        | A divider; the border of a field, which has to be easy to see  |
+| `--mind`, `--trouble`     | The background of a note to mind; of something that went wrong |
+| `--glass`, `--glass-thin` | Paper over the scene: the card and tools; the small badge      |
+| `--shade`                 | Behind an open dialog                                          |
 
 - Text has a contrast of at least 4.5 to 1, field borders and focus rings 3 to 1. The test holds a list of pairs. Add
   yours when you put text on another surface.
 - Colour never carries a message alone. A chosen tile also has a ring, a mistake also has a sentence.
-- The things in the scene have colours of their own, kept in the script that draws them: light in `stage.js`, plastic in
-  `plastic.js`, pots in `pot.js`, plants in `species.js`. They imitate real materials. Do not use them for controls.
+- The things in the scene have colours of their own, kept in the script that draws them: light in `stage.ts`, plastic in
+  `plastic.ts`, pots in `pot.ts`, plants in `species.ts`. They imitate real materials. Do not use them for controls.
 - The light changes between morning, golden and night. The card stays paper in all of them.
 - In November and December there is a fourth light, snow, and a Santa hat on the card. This is the only seasonal dress
   ([ADR 55](adr/0055-dress-the-beta-for-winter-in-november-and-december.md)). It never changes a control or a word.
@@ -121,7 +121,7 @@ Mixed from those, so they fit on any surface:
 ## Words
 
 - Talk like a friend who knows plants. Short sentences, "you" and "your", British spelling.
-- Use the names a grower uses: foot, buried tube, climbing section, water tank, stick, test ring. `words.js` has them.
+- Use the names a grower uses: foot, buried tube, climbing section, water tank, stick, test ring. `words.ts` has them.
   Never anchor, reservoir, rod, coupon, parameter, STL or mesh. Say plastic, not filament; a spool is a spool. File
   names are the exception.
 - Centimetres with one decimal, whole millilitres, grams in steps of 50, kilograms with one decimal. Millimetres only
@@ -148,9 +148,9 @@ Use one of these before making a new one. They are in `site/beta.html` and `site
 | Question         | `.ask`                 | Only in the guide. `.free` is only outside it                                                        |
 | Handle and label | `.handle`, `.tag`      | A measurement. Pull it or type it                                                                    |
 | Long list        | `.printer select`      | More than about ten choices. Ask for the group first, then show only what is in it                   |
-| Note to mind     | `.warnings`            | Shared by all views; all notes run together in one paragraph. The words are in `words.js`            |
+| Note to mind     | `.warnings`            | Shared by all views; all notes run together in one paragraph. The words are in `words.ts`            |
 | Trouble          | `#problem`             | Something went wrong                                                                                 |
-| What it comes to | `.sum`                 | The result of the choices in this step, in one or two sentences. In ink, set by `PAINT` in `main.js` |
+| What it comes to | `.sum`                 | The result of the choices in this step, in one or two sentences. In ink, set by `PAINT` in `main.ts` |
 | Short message    | `#say`                 | A passing answer. Nothing the grower has to remember                                                 |
 | Introduction     | `.lead`                | One sentence under the headline, in moss                                                             |
 | Advice           | `.first`               | Advice that belongs to a finished kit                                                                |

@@ -14,7 +14,7 @@ Read these completely, in this order:
 1. `docs/IDENTITY.md`: the idea, the job of every token, the words, and the pieces we have.
 2. `site/beta/identity.css`: the values.
 3. The element most like yours: its HTML in `site/beta.html`, its rules in `site/beta/beta.css`, and what fills it. The
-   views are in `site/beta/main.js` (`PAINT`), the wording of limits and notes in `site/beta/words.js`.
+   views are in `site/beta/main.ts` (`PAINT`), the wording of limits and notes in `site/beta/words.ts`.
 
 Then look at the app itself: `mise run dev`, and open `beta.html`. Go through the guide, every line in Design, Print and
 Build.
@@ -39,10 +39,10 @@ what the identity offers instead, and which one you would take.
 
 ## 3. Build
 
-Start with a scenario in `tests/e2e/beta.spec.js`, as `AGENTS.md` asks.
+Start with a scenario in `tests/e2e/beta.spec.ts`, as `AGENTS.md` asks.
 
 - Take every colour, size, corner, shadow and speed from a token. In CSS that is `var(--leaf)`. In the scene it is
-  `color('leaf')` from `site/beta/identity.js`.
+  `color('leaf')` from `site/beta/identity.ts`.
 - Real materials, such as plastic, clay and leaves, keep their colours in their own file. Do not use them for controls.
 - A new or changed token goes into `identity.css` and `docs/IDENTITY.md` together. Text on a new surface goes into the
   contrast test.

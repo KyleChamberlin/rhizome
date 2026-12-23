@@ -132,7 +132,7 @@ def check(pole: Pole, folder: pathlib.Path) -> tuple[str, list[str]]:
 def main() -> None:
     with tempfile.TemporaryDirectory(prefix="rhizome-water-") as tmp:
         folder = pathlib.Path(tmp)
-        made = subprocess.check_output(["node", "tests/drained-poles.mjs", tmp], cwd=ROOT, text=True)
+        made = subprocess.check_output(["node", "tests/drained-poles.ts", tmp], cwd=ROOT, text=True)
         poles = cast("list[Pole]", json.loads(made))
         with concurrent.futures.ProcessPoolExecutor() as pool:
             results = list(pool.map(check, poles, [folder] * len(poles)))

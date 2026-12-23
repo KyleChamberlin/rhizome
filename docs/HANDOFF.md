@@ -6,50 +6,50 @@ evidence in [the validation notes](VALIDATION.md).
 ## Architecture
 
 ```text
-index.html, app.js          classic page: form, checks, downloads, cancelling, schematic
+index.html, app.ts          classic page: form, checks, downloads, cancelling, schematic
 beta.html, beta/            3D beta: handles, sketch, print show, assembly
           |
 core/ (Rust, WebAssembly)   dimension rules, parts, quantities, errors and warnings
-          |                 site/model.js repeats the rules for the first moments, until Rust has loaded
+          |                 site/model.ts repeats the rules for the first moments, until Rust has loaded
           v
 CAD key of the normalised design
           |
           +--> stock STL files, only when the key is the standard design's
           |
-          +--> cad-worker.js   one worker per job, one fresh engine per part
+          +--> cad-worker.ts   one worker per job, one fresh engine per part
                  rhizome.scad + validated -D overrides -> OpenSCAD WASM -> binary STL
-                 stl.js drops collapsed triangles, checks structure, size and closed surface
+                 stl.ts drops collapsed triangles, checks structure, size and closed surface
           |
-Complete kit, or nothing    kit-maker.js, shared by both pages
-          +--> viewer.js       Three.js view of the generated files
-          +--> kit.js, zip-adapter.js   ZIP with manifest, design, CAD source and licences
+Complete kit, or nothing    kit-maker.ts, shared by both pages
+          +--> viewer.ts       Three.ts view of the generated files
+          +--> kit.ts, zip-adapter.ts   ZIP with manifest, design, CAD source and licences
 ```
 
 | File                                                                                    | Responsibility                                                                          |
 | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | `core/src/lib.rs`                                                                       | Planner; `plan_json` is the WebAssembly entry point                                     |
-| `site/model.js`                                                                         | Defaults, presets, input normalisation, CAD key and arguments, JS planner               |
-| `site/app.js`                                                                           | Page state and events                                                                   |
-| `site/cad-adapter.js`, `cad-job.js`, `cad-worker.js`                                    | Engine boundary, one part render, the job running in a worker                           |
-| `site/stl.js`                                                                           | Binary STL checks and clean-up                                                          |
-| `site/placement.js`                                                                     | Where each part stands in the 3D view                                                   |
-| `site/kit-maker.js`                                                                     | Stock files or the CAD worker; a checked, complete kit or an error                      |
-| `site/whole-kit.js`, `plates.js`, `print-guide.js`, `agent-brief.js`, `part-picture.js` | Everything in a kit: places on the plates, guide for people, brief for agents, pictures |
-| `site/orca-project.js`, `orca-profiles.js`                                              | The layout file for OrcaSlicer; preset names, written by `mise run orca:profiles`       |
-| `site/experience.js`                                                                    | Switching between the classic page and the beta, with the design                        |
-| `site/beta/identity.css`, `identity.js`                                                 | Colours, type, shape and speed; explained in [IDENTITY.md](IDENTITY.md)                 |
-| `site/beta/main.js`                                                                     | The beta: the guide, Design, Print and Build; controls and printing                     |
-| `site/beta/shape.js`, `words.js`                                                        | What each handle changes and where it stops; plain wording                              |
-| `site/beta/stage.js`, `framing.js`, `garden.js`, `workshop.js`                          | Light and camera; pot, pole and plant; printer and real parts                           |
-| `site/how-to.js`, `site/beta/acts.js`, `builder.js`, `watering.js`                      | Building the pole: the words, the state after each step, the scenes, water and wick     |
-| `site/beta/season.js`, `snow.js`                                                        | The winter dress in November and December: when, and the snow itself                    |
-| `site/beta/sketch.js`                                                                   | The sketch of each part, drawn by hand to resemble the CAD model                        |
-| `site/beta/species.js`, `leaves.js`, `plant.js`                                         | The plants: facts and growth, leaf pictures, the climbing plant                         |
-| `site/beta/saved.js`                                                                    | Poles, last design, plant and printer kept in the browser                               |
-| `site/beta/printers.js`                                                                 | Printers by brand and model, with the sizes their makers state                          |
-| `site/beta/openings.js`                                                                 | The leaf-shaped openings for the sketch, held to the CAD file by a test                 |
-| `site/kit.js`                                                                           | Contents of a kit; also used to build the stock ZIP                                     |
-| `mise/tasks/assets.js`                                                                  | Keeps `site/assets` equal to `cad/`                                                     |
+| `site/model.ts`                                                                         | Defaults, presets, input normalisation, CAD key and arguments, TypeScript planner       |
+| `site/app.ts`                                                                           | Page state and events                                                                   |
+| `site/cad-adapter.ts`, `cad-job.ts`, `cad-worker.ts`                                    | Engine boundary, one part render, the job running in a worker                           |
+| `site/stl.ts`                                                                           | Binary STL checks and clean-up                                                          |
+| `site/placement.ts`                                                                     | Where each part stands in the 3D view                                                   |
+| `site/kit-maker.ts`                                                                     | Stock files or the CAD worker; a checked, complete kit or an error                      |
+| `site/whole-kit.ts`, `plates.ts`, `print-guide.ts`, `agent-brief.ts`, `part-picture.ts` | Everything in a kit: places on the plates, guide for people, brief for agents, pictures |
+| `site/orca-project.ts`, `orca-profiles.ts`                                              | The layout file for OrcaSlicer; preset names, written by `mise run orca:profiles`       |
+| `site/experience.ts`                                                                    | Switching between the classic page and the beta, with the design                        |
+| `site/beta/identity.css`, `identity.ts`                                                 | Colours, type, shape and speed; explained in [IDENTITY.md](IDENTITY.md)                 |
+| `site/beta/main.ts`                                                                     | The beta: the guide, Design, Print and Build; controls and printing                     |
+| `site/beta/shape.ts`, `words.ts`                                                        | What each handle changes and where it stops; plain wording                              |
+| `site/beta/stage.ts`, `framing.ts`, `garden.ts`, `workshop.ts`                          | Light and camera; pot, pole and plant; printer and real parts                           |
+| `site/how-to.ts`, `site/beta/acts.ts`, `builder.ts`, `watering.ts`                      | Building the pole: the words, the state after each step, the scenes, water and wick     |
+| `site/beta/season.ts`, `snow.ts`                                                        | The winter dress in November and December: when, and the snow itself                    |
+| `site/beta/sketch.ts`                                                                   | The sketch of each part, drawn by hand to resemble the CAD model                        |
+| `site/beta/species.ts`, `leaves.ts`, `plant.ts`                                         | The plants: facts and growth, leaf pictures, the climbing plant                         |
+| `site/beta/saved.ts`                                                                    | Poles, last design, plant and printer kept in the browser                               |
+| `site/beta/printers.ts`                                                                 | Printers by brand and model, with the sizes their makers state                          |
+| `site/beta/openings.ts`                                                                 | The leaf-shaped openings for the sketch, held to the CAD file by a test                 |
+| `site/kit.ts`                                                                           | Contents of a kit; also used to build the stock ZIP                                     |
+| `mise/tasks/assets.ts`                                                                  | Keeps `site/assets` equal to `cad/`                                                     |
 
 ## Data contract
 

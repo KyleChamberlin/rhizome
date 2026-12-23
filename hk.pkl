@@ -8,7 +8,7 @@ local released = List("cad/*.*", "cad/docs/**", "cad/stl/**", "site/assets/**")
 
 steps {
   ["biome"] = (Builtins.biome) {
-    glob = List("*.js", "*.mjs", "*.json", "*.css", "*.html")
+    glob = List("*.ts", "*.json", "*.css", "*.html")
     exclude = released
     check = "biome check --error-on-warnings --no-errors-on-unmatched {{files}}"
     fix = "biome check --write --error-on-warnings --no-errors-on-unmatched {{files}}"
@@ -59,7 +59,7 @@ steps {
     check = "mise run lint:adrs"
   }
   ["assets"] {
-    glob = List("cad/**", "site/assets/**", "site/*.js")
+    glob = List("cad/**", "site/assets/**", "site/*.ts")
     allow_binary = true
     check = "mise run assets check"
   }
@@ -72,7 +72,7 @@ steps {
     check = "mise run test:core"
   }
   ["test-unit"] {
-    glob = List("site/**", "cad/**", "docs/IDENTITY.md", "tests/*.mjs", "tests/*.json", "mise.toml", "mise/tasks/**", "package.json", "pnpm-lock.yaml")
+    glob = List("site/**", "cad/**", "docs/IDENTITY.md", "tests/*.ts", "tests/*.json", "mise.toml", "mise/tasks/**", "package.json", "pnpm-lock.yaml")
     allow_binary = true
     check = "mise run test:unit"
   }
@@ -82,12 +82,12 @@ local dependencies = List("package.json", "pnpm-lock.yaml", "mise.toml")
 
 local acceptance = new Mapping<String, Step> {
   ["test-e2e"] {
-    glob = List("site/**", "core/**", "cad/**", "tests/e2e/**", "*.js", "mise/tasks/**") + dependencies
+    glob = List("site/**", "core/**", "cad/**", "tests/e2e/**", "*.ts", "mise/tasks/**") + dependencies
     allow_binary = true
     check = "mise run test:e2e"
   }
   ["test-cad"] {
-    glob = List("cad/**", "site/*.js", "tests/*cad*", "tests/drain*", "tests/custom-design.mjs", "tests/dimension-limits.json", "pyproject.toml", "uv.lock") + dependencies
+    glob = List("cad/**", "site/*.ts", "tests/*cad*", "tests/drain*", "tests/custom-design.ts", "tests/dimension-limits.json", "pyproject.toml", "uv.lock") + dependencies
     allow_binary = true
     check = "mise run test:cad"
   }

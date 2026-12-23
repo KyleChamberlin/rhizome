@@ -4,7 +4,7 @@ Date: 2026-12-22
 
 ## Status
 
-Accepted
+Accepted. The unbuilt preview was dropped by [ADR 60](0060-write-everything-in-typescript.md). Both planners stay.
 
 ## Context
 

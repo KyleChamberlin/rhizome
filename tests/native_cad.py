@@ -61,7 +61,7 @@ def main() -> None:
         wasm_dir, native_dir = pathlib.Path(tmp, "wasm"), pathlib.Path(tmp, "native")
         wasm_dir.mkdir()
         native_dir.mkdir()
-        made = subprocess.check_output(["node", "tests/custom-design.mjs", str(wasm_dir)], cwd=ROOT, text=True)
+        made = subprocess.check_output(["node", "tests/custom-design.ts", str(wasm_dir)], cwd=ROOT, text=True)
         designs = cast("Designs", json.loads(made))
         with concurrent.futures.ThreadPoolExecutor() as pool:
             for line in pool.map(

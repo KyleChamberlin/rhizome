@@ -2,4 +2,4 @@
 #MISE description="Try the twist lock, the stack and the leaf openings digitally"
 set -euo pipefail
 
-node --test tests/*.cad.mjs
+node --test tests/*.cad.ts

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-#MISE description="JavaScript planner, adapter and asset tests"
+#MISE description="TypeScript planner, adapter and asset tests"
 #USAGE flag "-w --watch" help="Rerun when a file changes"
 set -euo pipefail
 
 if [ "${usage_watch:-false}" = true ]; then
-  exec node --test --watch tests/*.test.mjs
+  exec node --test --watch tests/*.test.ts
 fi
-node --test tests/*.test.mjs
+node --test tests/*.test.ts
