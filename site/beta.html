@@ -45,6 +45,7 @@
         <button type="button" id="potTab"><b>2</b> Pot</button>
         <button type="button" id="poleTab"><b>3</b> Pole</button>
         <button type="button" id="printTab"><b>4</b> Print</button>
+        <button type="button" id="buildTab"><b>5</b> Build</button>
       </nav>
       <div class="body">
         <p id="adding" class="adding" hidden>
@@ -101,7 +102,6 @@
           <div id="ready" hidden>
             <button type="button" id="kit" class="big">Download kit</button>
             <button type="button" id="layout" hidden>Layout for OrcaSlicer</button>
-            <button type="button" id="assemble">Click it together</button>
             <button type="button" id="keepPole">Save this pole for later</button>
             <p class="first" id="addNote" hidden>
               Use the same plastic and printer as last time if you can, so the new pieces click in just like the old
@@ -119,6 +119,19 @@
               <ul id="files"></ul>
             </details>
           </div>
+        </section>
+        <section id="buildStep" hidden>
+          <h1>Put it <em>together</em></h1>
+          <div aria-live="polite">
+            <p class="lead" id="howCount"></p>
+            <h2 id="howTitle">Try the lock</h2>
+            <p id="howText"></p>
+          </div>
+          <div class="choices"><button type="button" id="replay">Play it again</button></div>
+          <details>
+            <summary>All steps</summary>
+            <ol id="howSteps"></ol>
+          </details>
         </section>
         <p id="sum" class="sum"></p>
         <p id="warnings" class="warnings" hidden></p>

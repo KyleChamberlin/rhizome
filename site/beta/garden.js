@@ -21,7 +21,6 @@ export class Garden {
     this.group.add(this.pot.group, this.pole.group, this.plant.group);
     this.potWobble = spring(240, 9);
     this.poleWobble = spring(200, 8);
-    this.assembling = 0;
   }
   show(shape, plan) {
     const { config, dimensions } = plan;
@@ -88,65 +87,5 @@ export class Garden {
     const w = this.poleWobble.value;
     this.pole.group.scale.set(0.1 * (1 - w * 0.5), 0.1 * (1 - w * 0.5), 0.1 * (1 + w));
     this.plant.update(time, step, this.stage.still);
-  }
-  stopAssembly() {
-    this.assembling++;
-    if (this.pot.size && this.pot.soilShare < 1) this.pot.setSoil(1);
-  }
-  async assemble(exact, sound, standing = 0) {
-    const run = ++this.assembling,
-      { stage, pole, pot, plant } = this,
-      current = () => run === this.assembling;
-    pole.use(exact);
-    pole.build(this.plan);
-    pole.hide();
-    if (standing) plant.grow((standing * this.plan.config.section_length) / 10 + 3);
-    else {
-      plant.grow(0);
-      pot.setSoil(0);
-      pot.cut(1);
-    }
-    const show = (part) => {
-      if (part) part.visible = true;
-    };
-    let sections = 0,
-      guides = 0;
-    const alreadyThere = (id) => {
-      if (id === 'section') return sections < standing;
-      if (id === 'rod_guide') return guides++ < standing;
-      return standing && ['anchor', 'base'].includes(id);
-    };
-    if (standing) show(pole.extras.stick);
-    await stage.play(700, () => {});
-    for (const node of pole.nodes) {
-      if (!current()) return;
-      if (alreadyThere(node.id)) {
-        node.joint.visible = true;
-        if (node.id === 'section') show(pole.extras.moss[sections++]);
-        continue;
-      }
-      const twists = ['base', 'section', 'reservoir'].includes(node.id);
-      node.joint.visible = true;
-      await stage.play(
-        node.id === 'rod_guide' ? 260 : 420,
-        (t) => current() && pole.lift(node, (1 - t) * 260, twists ? 1 : 0),
-        { ease: (t) => 1 - (1 - t) ** 3 },
-      );
-      if (twists) await stage.play(300, (t) => current() && pole.lift(node, 0, 1 - t));
-      if (!current()) return;
-      stage.shake = 0.35;
-      sound.snap();
-      if (node.id === 'base') {
-        await stage.play(900, (t) => current() && pot.setSoil(Math.max(0.02, t)));
-        show(pole.extras.stick);
-      }
-      if (node.id === 'section') show(pole.extras.moss[sections++]);
-      if (node.id === 'reservoir') show(pole.extras.water);
-    }
-    if (!current()) return;
-    this.openPot(0);
-    plant.grow(this.climb + 3);
-    plant.rustle(1);
-    await stage.play(1200, () => {});
   }
 }

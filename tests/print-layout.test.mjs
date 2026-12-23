@@ -5,6 +5,7 @@ import { strFromU8, unzipSync } from 'fflate';
 import { BRIEF } from '../site/agent-brief.js';
 import { PRINTERS } from '../site/beta/printers.js';
 import { additions, change, shapeOf, withPrinter } from '../site/beta/shape.js';
+import { howTo } from '../site/how-to.js';
 import { DEFAULT, PRESETS, referencePlan } from '../site/model.js';
 import { ORCA_PROFILES } from '../site/orca-profiles.js';
 import { HOW_TO_PRINT } from '../site/plates.js';
@@ -145,6 +146,9 @@ test('a kit for a pole that grows has only the new pieces and no test rings', ()
   );
   assert(!files[GUIDE].includes('test rings first'));
   assert.match(files[GUIDE], /new pieces click in/);
+});
+test('the guide in the kit explains the same steps as the app', () => {
+  for (const { title } of howTo(standard)) assert(kit['Start here.html'].includes(title), title);
 });
 test('an agent can rebuild the layout from its brief alone', () => {
   const brief = kit[BRIEF],

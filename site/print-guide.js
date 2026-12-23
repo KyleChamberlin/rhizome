@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { howTo } from './how-to.js';
 import { HOW_TO_PRINT } from './plates.js';
 
 export const GUIDE = 'Start here.html';
@@ -111,9 +112,11 @@ ${plates ? `<h2>What goes on each plate</h2>\n<div class="plates">${plates.map((
 <h2>The pieces</h2>
 <ul class="pieces">${rows.join('')}</ul>
 <h2>Put it together</h2>
+<p>The page where you made this kit shows every step in motion, under “Build”.</p>
 <ol>
-<li>Line up the short mark on the upper piece with the mark on the lower one, and push them together.</li>
-<li>Turn the upper piece clockwise until it clicks. The long mark is now over the lower mark.</li>
+${howTo(plan)
+  .map(({ title, text }) => `<li><b>${safe(title)}.</b> ${safe(text)}</li>`)
+  .join('\n')}
 </ol>
 </main></body>
 </html>

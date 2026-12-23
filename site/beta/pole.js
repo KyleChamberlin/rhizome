@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: MIT
 import * as THREE from 'three';
+import { stickLength } from '../how-to.js';
 import { placeParts } from '../placement.js';
 import { FILAMENTS, plastic, printAll } from './plastic.js';
 import { Sketchbook } from './sketch.js';
 import { moss } from './textures.js';
+import { cord, pool } from './watering.js';
 
-const LOCK_TURN = (35 * Math.PI) / 180;
+export const LOCK_TURN = (35 * Math.PI) / 180;
 export const CAD_SCALE = 0.1;
 
 export class Pole {
@@ -27,6 +29,7 @@ export class Pole {
       clearcoat: 1,
     });
     this.wooden = new THREE.MeshStandardMaterial({ color: '#c99a5b', roughness: 0.7 });
+    this.cotton = new THREE.MeshStandardMaterial({ color: '#b4501f', roughness: 0.9 });
     this.nodes = [];
     this.exact = null;
   }
@@ -47,7 +50,7 @@ export class Pole {
     this.plan = plan;
     this.group.clear();
     printAll(this.solid);
-    this.extras = { moss: [], water: null, stick: null };
+    this.extras = { moss: [], filling: null, cap: null, water: null, wick: null, stick: null };
     const { config, dimensions } = plan,
       r = config.pole_d / 2;
     this.nodes = placeParts(plan, 0).map(({ id, x, z, flipped }) => {
@@ -70,21 +73,24 @@ export class Pole {
         this.extras.moss.push(filling);
       }
       if (id === 'reservoir') {
-        const from = 27,
-          to = config.reservoir_height - 10;
-        const pool = new THREE.Mesh(
-          new THREE.CylinderGeometry(r - 3.7, r - 3.7, Math.max(1, to - from), 48),
-          this.water,
-        );
-        pool.rotation.x = Math.PI / 2;
-        pool.position.z = (from + to) / 2;
-        joint.add(pool);
-        this.extras.water = pool;
+        this.extras.water = new THREE.Mesh(pool(config, 1), this.water);
+        this.extras.wick = new THREE.Mesh(cord(config, 'resting'), this.cotton);
+        joint.add(this.extras.water, this.extras.wick);
       }
       return { id, joint, home: joint.position.clone() };
     });
+    const stuffing = (from, to) => {
+      const made = new THREE.Mesh(new THREE.CylinderGeometry(r - 8.4, r - 8.4, to - from, 40), this.mossy);
+      made.rotation.x = Math.PI / 2;
+      made.position.set(dimensions.anchor_x, 0, (from + to) / 2);
+      this.group.add(made);
+      return made;
+    };
+    const shoulder = config.soil_height + config.section_count * config.section_length;
+    this.extras.filling = stuffing(24, config.soil_height + 16);
+    this.extras.cap = stuffing(shoulder + 2.6, shoulder + 17);
     if (config.reinforcement) {
-      const tall = config.soil_height + config.section_count * config.section_length + 8,
+      const tall = stickLength(config),
         stick = new THREE.Mesh(new THREE.CylinderGeometry(config.rod_d / 2, config.rod_d / 2, tall, 24), this.wooden);
       stick.rotation.x = Math.PI / 2;
       stick.position.set(dimensions.anchor_x, 0, 3 + tall / 2);
@@ -96,9 +102,5 @@ export class Pole {
   lift(node, height, turned) {
     node.joint.position.z = node.home.z + height;
     node.joint.rotation.z = turned * LOCK_TURN;
-  }
-  hide() {
-    for (const { joint } of this.nodes) joint.visible = false;
-    for (const part of [...this.extras.moss, this.extras.water, this.extras.stick]) if (part) part.visible = false;
   }
 }

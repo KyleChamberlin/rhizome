@@ -214,6 +214,7 @@ disc override or use a larger bed if needed.
   for tall thin pieces if needed; remove elephant foot from the socket mouth.
 - Print the fit coupons before a long print. Increase radial clearance in 0.05–0.10 mm steps if the parts bind. If the
   joint wobbles, decrease cautiously; test with the same filament, machine and orientation.
+- Put loose moss in the buried base too, so the moss above does not sink into it. This has not been tried.
 - Fill sections with damp long-fiber sphagnum moss, not tightly compressed. Guide aerial roots through apertures or
   against the moss; soft plant ties can hold stems temporarily. Do not force growing roots through a narrow hole. Once
   roots colonize the pole, disassembly can damage them. Add new sections at the top, moving the reservoir up with

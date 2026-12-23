@@ -256,7 +256,7 @@ test.describe('printing', () => {
       page.getByRole('button', { name: 'Download Lid' }).click(),
     ]);
     expect(checkBinaryStl(new Uint8Array(await readFile(await file.path()))).size[0]).toBeGreaterThan(60);
-    await page.getByRole('button', { name: 'Click it together' }).click();
+    await page.getByRole('button', { name: 'Put it together' }).click();
     await expect(page.locator('#badge')).toContainText('Exact shape');
   });
   test('changing the pot takes the old files away', async ({ beta, page }) => {
@@ -449,8 +449,11 @@ test.describe('coming back for more', () => {
       section_count: 3,
       reservoir_height: 140,
     });
-    await page.getByRole('button', { name: 'Click it together' }).click();
+    await page.getByRole('button', { name: 'Put it together' }).click();
     await expect(page.locator('#badge')).toContainText('the rest is a sketch');
+    await expect(page.locator('#howTitle')).toHaveText('Take off the tank');
+    await beta.goTo('Print');
+    await expect(page.getByRole('button', { name: 'Download kit' })).toBeVisible();
     await page.getByRole('button', { name: 'Update Kitchen' }).click();
     await expect(page.locator('#say')).toContainText('Kitchen now has the new pieces');
     await beta.arrive();
@@ -519,17 +522,59 @@ test.describe('coming back for more', () => {
   });
 });
 
+test.describe('putting it together', () => {
+  const title = (page) => page.locator('#howTitle');
+  const next = (page) => page.getByRole('button', { name: 'Next', exact: true });
+
+  test('someone comes back with printed pieces and is led from the test rings to the plant', async ({ beta, page }) => {
+    await beta.arrive();
+    await beta.goTo('Build');
+    await expect(title(page)).toHaveText('Try the lock');
+    await expect(page.locator('#badge')).toContainText('Sketch');
+    const seen = [];
+    while (await next(page).isVisible()) {
+      seen.push(await title(page).textContent());
+      await next(page).click();
+    }
+    expect(seen).toContain('Hang the wick in the tank');
+    expect(seen.indexOf('Fill it with damp moss')).toBeGreaterThan(seen.indexOf('Add the soil and your plant'));
+    await expect(title(page)).toHaveText('Let it climb');
+    await page.getByRole('button', { name: 'Play it again' }).click();
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await expect(title(page)).toHaveText('Tie your plant to the pole');
+    await page.getByText('All steps').click();
+    await page.getByRole('button', { name: 'Try it over a glass' }).click();
+    await expect(title(page)).toHaveText('Try it over a glass');
+    await expect(page.locator('#howText')).toContainText('after an hour');
+  });
+  test('going back from the first step leads to printing', async ({ beta, page }) => {
+    await beta.arrive();
+    await beta.goTo('Build');
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Print my pole' })).toBeVisible();
+  });
+  test('a pole without a stick has no step for it', async ({ beta, page }) => {
+    await beta.open();
+    await beta.goTo('Pole');
+    await page.getByRole('button', { name: 'Wooden stick inside' }).click();
+    await beta.goTo('Build');
+    await page.getByText('All steps').click();
+    await expect(page.locator('#howSteps')).toContainText('Click on the buried tube');
+    await expect(page.locator('#howSteps')).not.toContainText('stick');
+  });
+});
+
 test.describe('on a phone, with less motion', () => {
   test.use({ viewport: { width: 390, height: 780 }, contextOptions: { reducedMotion: 'reduce' } });
   test('every step fits the screen and the kit can be printed', async ({ beta, page }) => {
     await beta.open();
-    for (const step of ['Plant', 'Pot', 'Pole', 'Print']) {
+    for (const step of ['Plant', 'Pot', 'Pole', 'Build', 'Print']) {
       await beta.goTo(step);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
       for (const grip of await page.getByRole('slider').all()) await expect(grip).toBeInViewport({ ratio: 0.9 });
     }
     await beta.print();
-    await page.getByRole('button', { name: 'Click it together' }).click();
+    await page.getByRole('button', { name: 'Put it together' }).click();
     await expect(page.locator('#badge')).toContainText('Exact shape');
   });
 });

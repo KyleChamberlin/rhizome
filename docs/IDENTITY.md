@@ -125,7 +125,7 @@ Mixed from those, so they fit on any surface:
 - Centimetres with one decimal, whole millilitres, grams in steps of 50, kilograms with one decimal. Millimetres only
   inside the files.
 - A number we worked out roughly gets "about", and is rounded to the side that is safe for the grower.
-- A button says what happens: "Print my pole", "Click it together". Not "Submit", "OK" or "Generate".
+- A button says what happens: "Print my pole", "Put it together". Not "Submit", "OK" or "Generate".
 - At a limit, say what limits it: "Any further and the pole would touch the side of the pot."
 - A note to mind says what is the case, then what to do about it. It never stops the grower.
 - When something fails, say what happened, what is safe and what to do. Never blame, never show a code.
@@ -150,6 +150,7 @@ Use one of these before making a new one. They are in `site/beta.html` and `site
 | Introduction     | `.lead`                | One sentence under the headline, in moss                                                             |
 | Advice           | `.first`               | Advice that belongs to a finished kit                                                                |
 | Mode             | `.adding`              | Says that the grower is adding to a printed pole, and how to stop                                    |
+| Instruction      | `#buildStep`           | One thing to do with the hands: a title, a few sentences, and a scene that plays it                  |
 | Waiting          | `progress`             | Something that takes more than a second                                                              |
 | More             | `details`              | What most growers never need                                                                         |
 | Sketch or exact  | `#badge`               | Says whether the picture is a sketch or the real files                                               |

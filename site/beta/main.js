@@ -10,6 +10,7 @@ import { LAYOUT } from '../print-guide.js';
 import { loadRustPlanner } from '../rust-adapter.js';
 import { layoutFile, layOut as layPieces, wholeKit } from '../whole-kit.js';
 import { archive } from '../zip-adapter.js';
+import { Builder } from './builder.js';
 import { Confetti } from './confetti.js';
 import { Garden } from './garden.js';
 import { HANDLES, Handles, spots } from './handles.js';
@@ -35,7 +36,7 @@ import { cm, PART_NAMES, plainWarnings, plateWarning } from './words.js';
 import { Workshop } from './workshop.js';
 
 const $ = (id) => document.getElementById(id);
-const STEPS = ['plant', 'pot', 'pole', 'print'];
+const STEPS = ['plant', 'pot', 'pole', 'print', 'build'];
 const PLANTS = Object.keys(SPECIES);
 const SURPRISE = 'surprise';
 const PLATE = ['bedX', 'bedY', 'bedZ'];
@@ -60,8 +61,9 @@ function start(stage, planner) {
   const garden = new Garden(stage),
     workshop = new Workshop(stage, garden.pole.sketches),
     tape = new Tape(),
-    confetti = new Confetti();
-  stage.scene.add(garden.group, workshop.group, tape.group, confetti.mesh);
+    confetti = new Confetti(),
+    builder = new Builder(garden, sound);
+  stage.scene.add(builder.group, garden.group, workshop.group, tape.group, confetti.mesh);
   let shape = shapeOf(DEFAULT),
     plan = planner(shape.config),
     step = 'plant',
@@ -73,7 +75,7 @@ function start(stage, planner) {
     printer = null,
     brand = '',
     job = null,
-    built = false,
+    scene = 0,
     stale = true,
     refit = false,
     hush = 0;
@@ -88,8 +90,7 @@ function start(stage, planner) {
     job?.abort.abort();
     job = null;
     kit = null;
-    built = false;
-    garden.stopAssembly();
+    scene = 0;
     garden.pole.use(null);
     $('problem').hidden = true;
   };
@@ -131,8 +132,10 @@ function start(stage, planner) {
     tape.restart();
   }
   const small = () => innerWidth < 700;
-  const place = () =>
-    step === 'print' && !built ? workshop.frame() : garden.frame(step === 'print' ? 'pole' : step, small());
+  const place = () => {
+    if (step === 'build') return builder.frame(small());
+    return step === 'print' ? workshop.frame() : garden.frame(step, small());
+  };
   const frameCamera = () => stage.lookAt(place());
   const handles = new Handles($('handles'), {
     stage,
@@ -265,6 +268,29 @@ function start(stage, planner) {
           }),
       );
     },
+    build() {
+      const { steps } = builder,
+        { title, text } = steps[scene];
+      $('howCount').textContent = `Step ${scene + 1} of ${steps.length}`;
+      $('howTitle').textContent = title;
+      $('howText').textContent = text;
+      $('sum').textContent = '';
+      $('howSteps').replaceChildren(
+        ...steps.map((each, i) => {
+          const row = document.createElement('li'),
+            pick = document.createElement('button');
+          pick.type = 'button';
+          pick.textContent = each.title;
+          if (i === scene) pick.setAttribute('aria-current', 'step');
+          pick.addEventListener('click', () => {
+            playScene(i);
+            $('howSteps').children[i].firstChild.focus();
+          });
+          row.append(pick);
+          return row;
+        }),
+      );
+    },
   };
   const paint = () => {
     PAINT[step]();
@@ -275,7 +301,7 @@ function start(stage, planner) {
     const exact = kit && (step === 'print' || garden.pole.exact);
     $('badge').textContent = !exact
       ? 'Sketch. The exact shape comes when you print'
-      : owned && built
+      : owned && step !== 'print'
         ? 'New pieces are exact, the rest is a sketch'
         : 'Exact shape, from your files';
     $('adding').hidden = !owned;
@@ -286,7 +312,26 @@ function start(stage, planner) {
     handles.refresh();
   };
   const open = () => (owned ? STEPS.filter((name) => name !== 'pot') : STEPS);
-  const walk = (by) => go(open()[open().indexOf(step) + by]);
+  const walk = (by) => {
+    if (step === 'build' && builder.steps[scene + by]) playScene(scene + by);
+    else go(open()[open().indexOf(step) + by]);
+  };
+  const playScene = (at) => {
+    scene = at;
+    builder.play(at);
+    paint();
+    paintWalk();
+    measureMargins();
+    frameCamera();
+  };
+  const paintWalk = () => {
+    const steps = open(),
+      last = step === 'build' && scene === builder.steps.length - 1;
+    $('previous').hidden = step === steps[0];
+    $('next').hidden = last;
+    $('next').textContent = step === 'print' ? 'Put it together' : 'Next';
+    $('next').classList.toggle('big', step !== 'print');
+  };
   const go = (next) => {
     step = next;
     say('');
@@ -300,9 +345,6 @@ function start(stage, planner) {
       $(`${name}Tab`).hidden = !steps.includes(name);
       $(`${name}Tab`).querySelector('b').textContent = steps.indexOf(name) + 1;
     }
-    const at = steps.indexOf(step);
-    $('previous').hidden = at === 0;
-    $('next').hidden = at === steps.length - 1;
     handles.show(step, owned ? FIXED_ON_A_PRINTED_POLE : []);
     if (FIRST_KNOB[step]) {
       knob = FIRST_KNOB[step];
@@ -310,19 +352,29 @@ function start(stage, planner) {
     }
     if (step === 'print' && !kit && !job) layOut();
     showPlace();
+    if (step === 'build') {
+      garden.pole.use(kit && new Map(workshop.exact));
+      garden.show(shape, plan);
+      stale = false;
+      builder.open(wanted());
+      playScene(Math.min(scene, builder.steps.length - 1));
+      return;
+    }
     stale = true;
     paint();
+    paintWalk();
     measureMargins();
     frameCamera();
   };
   const showPlace = () => {
-    const atWork = step === 'print' && !built,
+    const atWork = step === 'print',
       measuring = Boolean(FIRST_KNOB[step]);
     garden.group.visible = !atWork;
     workshop.group.visible = atWork;
     tape.group.visible = measuring;
     stage.steady = measuring;
-    if (step !== 'print') garden.stopAssembly();
+    if (step === 'build') return;
+    builder.close();
     garden.openPot(step === 'pot' ? 1 : 0);
   };
 
@@ -332,7 +384,6 @@ function start(stage, planner) {
       chosen = wanted();
     if (!chosen.parts.length) return;
     job = mine;
-    built = false;
     $('problem').hidden = true;
     layOut();
     showPlace();
@@ -362,7 +413,7 @@ function start(stage, planner) {
       stage.onResize();
       const { run } = workshop;
       await workshop.printing;
-      if (run !== workshop.run || step !== 'print' || built) return;
+      if (run !== workshop.run || step !== 'print') return;
       confetti.throw(stage, stage.goal.target);
       sound.cheer();
     } catch (error) {
@@ -545,16 +596,7 @@ function start(stage, planner) {
         : 'Open it in OrcaSlicer. Plate 1 has the test rings.',
     );
   });
-  $('assemble').addEventListener('click', async () => {
-    built = true;
-    workshop.waiting = [];
-    const standing = made.config.section_count - (made.parts.find(({ id }) => id === 'section')?.qty ?? 0);
-    showPlace();
-    frameCamera();
-    const show = garden.assemble(new Map(workshop.exact), sound, owned ? standing : 0);
-    paint();
-    await show;
-  });
+  $('replay').addEventListener('click', () => playScene(scene));
   $('mood').addEventListener('click', () => {
     const next = MOOD_NAMES[(MOOD_NAMES.indexOf(stage.moodName) + 1) % MOOD_NAMES.length];
     stage.setMood(next);

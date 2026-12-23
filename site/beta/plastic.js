@@ -49,7 +49,7 @@ export const plastic = (color, { clear = false } = {}) => {
         clearcoat: 0.3,
         clearcoatRoughness: 0.35,
         side: THREE.DoubleSide,
-        ...(clear ? { transparent: true, opacity: 0.42, depthWrite: false, roughness: 0.2 } : {}),
+        ...(clear ? { transparent: true, opacity: 0.26, depthWrite: false, roughness: 0.2 } : {}),
       }),
       layer,
     );

@@ -162,14 +162,15 @@ header > * {
 }
 nav {
   display: flex;
-  gap: 4px;
   padding: 4px;
   border-radius: var(--round-pill);
   background: var(--wash);
 }
 nav button {
-  flex: 1;
-  padding: 7px 4px;
+  flex: auto;
+  padding: 8px 4px;
+  font-size: var(--size-small);
+  white-space: nowrap;
   background: none;
 }
 nav b {
@@ -204,6 +205,9 @@ h1 em {
 }
 .lead {
   color: var(--soft);
+}
+.sum:empty {
+  display: none;
 }
 .sum {
   padding-top: 12px;
@@ -362,12 +366,12 @@ legend {
   font-size: var(--size-strong);
 }
 #layout,
-#assemble,
 #keepPole {
   width: 100%;
   margin-bottom: 14px;
 }
-#doing {
+#doing,
+#howTitle {
   margin: 0 0 8px;
   font-family: var(--display);
   font-size: var(--size-strong);
@@ -398,6 +402,29 @@ progress::-moz-progress-bar {
 }
 #stop {
   margin-bottom: 14px;
+}
+#howCount {
+  margin-bottom: 4px;
+  font-size: var(--size-small);
+}
+#howText {
+  margin: 0 0 16px;
+}
+#howSteps {
+  margin: 8px 0 0;
+  padding-left: 24px;
+  font-size: var(--size-small);
+}
+#howSteps button {
+  padding: 5px 11px;
+  text-align: left;
+  background: none;
+}
+#howSteps button:hover {
+  background: var(--wash);
+}
+#howSteps [aria-current="step"] {
+  background: var(--sprout);
 }
 .first {
   font-size: var(--size-small);

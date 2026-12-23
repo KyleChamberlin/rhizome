@@ -16,7 +16,7 @@ Read these completely, in this order:
 3. The element most like yours: its HTML in `site/beta.html`, its rules in `site/beta/beta.css`, and what fills it. The
    steps are in `site/beta/main.js` (`PAINT`), the wording of limits and notes in `site/beta/words.js`.
 
-Then look at the app itself: `mise run dev`, and open `beta.html`. Go through all four steps.
+Then look at the app itself: `mise run dev`, and open `beta.html`. Go through all steps.
 
 ## 2. Design
 

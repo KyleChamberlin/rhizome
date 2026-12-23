@@ -7,7 +7,7 @@ import { lattice, plantOpening } from './openings.js';
 const radians = (degrees) => (degrees * Math.PI) / 180;
 const share = (x) => Math.min(1, Math.max(0, x));
 const upright = (geometry) => geometry.rotateX(Math.PI / 2);
-const turned = (points, around = 64) =>
+export const turned = (points, around = 64) =>
   upright(
     new THREE.LatheGeometry(
       points.map(([r, z]) => new THREE.Vector2(r, z)),
@@ -45,13 +45,15 @@ const pilot = (r, z) => {
       [120, 20],
       [240, 20],
     ].map(([at, wide]) => {
-      const lug = new THREE.CylinderGeometry(
-        outer + 1.8,
-        outer + 0.4,
-        5,
+      const lug = new THREE.LatheGeometry(
+        [
+          [outer - 0.5, -2.5],
+          [outer + 0.4, -2.5],
+          [outer + 1.8, 2.5],
+          [outer + 1.8, 2.5],
+          [outer - 0.5, 2.5],
+        ].map(([x, y]) => new THREE.Vector2(x, y)),
         12,
-        1,
-        false,
         radians(90 + at - wide / 2),
         radians(wide),
       );
@@ -177,6 +179,30 @@ const shell = (config) => {
   return geometry;
 };
 
+export const tankOutline = ({ pole_d, reservoir_height: h }) => {
+  const r = pole_d / 2,
+    waist = (z) => {
+      const t = share((z - 21) / (h - 21));
+      return r - 1.1 * Math.sin(Math.PI * t) ** 2 * (0.72 + 0.28 * Math.sin(2 * Math.PI * t));
+    },
+    walls = Array.from({ length: 25 }, (_, i) => 21 + ((h - 21) * i) / 24);
+  return [
+    [r - 4.9, 0],
+    [r, 0],
+    ...walls.map((z) => [waist(z), z]),
+    [r - 3.5, h],
+    [r - 3.5, 27.2],
+    [r - 8.5, 27.2],
+    [5, 27.2 + (r - 13.5) / 0.92],
+    [5, h - 11],
+    [4, h - 10],
+    [3, h - 11],
+    [3, 18.7 + (r - 7.8) / 0.92],
+    [r - 4.9, 18.7],
+    [r - 4.9, 0],
+  ];
+};
+
 const SHAPES = {
   anchor: ({ pole_d }, { anchor_d, anchor_x }) => foot(pole_d / 2, anchor_d / 2, anchor_x),
   base: ({ pole_d }, { base_h }) => solid(tube(pole_d / 2, pole_d / 2 - 3.8, 0, base_h), pilot(pole_d / 2, base_h)),
@@ -185,29 +211,7 @@ const SHAPES = {
       top = config.section_length;
     return solid(tube(r, r - 4.9, 0, 21), shell(config), tube(r, r - 5, top - 9, top), pilot(r, top));
   },
-  reservoir: ({ pole_d, reservoir_height: h }) => {
-    const r = pole_d / 2,
-      waist = (z) => {
-        const t = share((z - 21) / (h - 21));
-        return r - 1.1 * Math.sin(Math.PI * t) ** 2 * (0.72 + 0.28 * Math.sin(2 * Math.PI * t));
-      },
-      walls = Array.from({ length: 25 }, (_, i) => 21 + ((h - 21) * i) / 24);
-    return turned([
-      [r - 4.9, 0],
-      [r, 0],
-      ...walls.map((z) => [waist(z), z]),
-      [r - 3.5, h],
-      [r - 3.5, 27.2],
-      [r - 8.5, 27.2],
-      [5, 27.2 + (r - 13.5) / 0.92],
-      [5, h - 11],
-      [4, h - 10],
-      [3, h - 11],
-      [3, 18.7 + (r - 7.8) / 0.92],
-      [r - 4.9, 18.7],
-      [r - 4.9, 0],
-    ]);
-  },
+  reservoir: (config) => turned(tankOutline(config)),
   lid: ({ pole_d }) => {
     const r = pole_d / 2,
       tab = upright(new THREE.CylinderGeometry(2, 2, 2.4, 20)).translate(r, 0, 1.2);
@@ -226,6 +230,11 @@ const SHAPES = {
       tab,
     );
   },
+  test_male: ({ pole_d }) => {
+    const r = pole_d / 2;
+    return solid(tube(r, r - 8.2, 0, 3), pilot(r, 3));
+  },
+  test_female: ({ pole_d }) => tube(pole_d / 2, pole_d / 2 - 4.9, 0, 21),
   rod_guide: ({ pole_d, rod_d }) => {
     const reach = pole_d / 2 - 8.45,
       hub = rod_d / 2 + 0.6,
@@ -241,6 +250,8 @@ const NEEDS = {
   section: (c) => [c.pole_d, c.section_length, c.closed_back_deg, c.organic_seed, c.bark_relief, c.leaf_shape],
   reservoir: (c) => [c.pole_d, c.reservoir_height],
   lid: (c) => [c.pole_d],
+  test_male: (c) => [c.pole_d],
+  test_female: (c) => [c.pole_d],
   rod_guide: (c) => [c.pole_d, c.rod_d],
 };
 
