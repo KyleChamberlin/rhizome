@@ -8,13 +8,13 @@ Accepted
 
 ## Context
 
-Kyle asked to let people say which plant will climb the pole, and to show that plant. He named the first six. He also
-asked for the top leaves to get huge when the pole gets taller.
+Kyle asked to let people say which plant will climb the pole, and to show that plant. He named the first six, and
+*Philodendron verrucosum* a little later. He also asked for the top leaves to get huge when the pole gets taller.
 
 ## Decision
 
-- The first step of the beta asks for the plant: Monstera, blue star fern, dragon tail, silver monstera, golden pothos
-  or elephant ear philodendron.
+- The first step of the beta asks for the plant: Monstera, blue star fern, dragon tail, silver monstera, golden pothos,
+  elephant ear philodendron or Verrucosum.
 - Each plant has three ages of leaf. Height on the pole decides the age and the size, so a taller pole grows bigger
   leaves at the top.
 - The choice changes the picture only, and the page says so. It is not in the design file or the kit.

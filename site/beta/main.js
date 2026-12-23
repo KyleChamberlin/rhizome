@@ -368,7 +368,11 @@ function start(stage, planner) {
   const choosePlant = (id) => {
     garden.plant.become(id);
     garden.plant.rustle(1);
-    $('plants').querySelector(`[value="${id}"]`).checked = true;
+    const input = $('plants').querySelector(`[value="${id}"]`),
+      row = $('plants').getBoundingClientRect(),
+      card = input.parentElement.getBoundingClientRect();
+    input.checked = true;
+    $('plants').scrollLeft += card.left + card.width / 2 - row.left - row.width / 2;
     rememberPlant(id);
     stale = true;
     refit = true;

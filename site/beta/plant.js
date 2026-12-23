@@ -27,23 +27,41 @@ const visible = (mesh) => {
   return mesh;
 };
 
+const withUnderside = (material) => {
+  const under = { value: new THREE.Vector4() };
+  material.userData.under = under;
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.under = under;
+    const after = (chunk, code) => {
+      const include = `#include <${chunk}>`;
+      shader.fragmentShader = shader.fragmentShader.replace(include, `${include}\n${code}`);
+    };
+    after('common', 'uniform vec4 under;');
+    after('map_fragment', 'if (!gl_FrontFacing) diffuseColor.rgb = mix(diffuseColor.rgb, under.rgb, under.a);');
+    after('emissivemap_fragment', 'if (!gl_FrontFacing) totalEmissiveRadiance *= 1.0 - under.a;');
+  };
+  material.customProgramCacheKey = () => 'underside';
+  return material;
+};
+
 export class Plant {
   constructor() {
     this.group = new THREE.Group();
     this.stemMaterial = new THREE.MeshStandardMaterial({ roughness: 0.6 });
+    this.stalkMaterial = new THREE.MeshStandardMaterial({ roughness: 0.8 });
     this.stem = visible(new THREE.Mesh(new THREE.BufferGeometry(), this.stemMaterial));
     const sheet = leafSheet();
     this.leaves = [0, 1, 2].map(() =>
       visible(
         new THREE.InstancedMesh(
           sheet,
-          new THREE.MeshPhysicalMaterial({
-            alphaTest: 0.5,
-            side: THREE.DoubleSide,
-            roughness: 0.42,
-            sheen: 0.4,
-            emissiveIntensity: 0.1,
-          }),
+          withUnderside(
+            new THREE.MeshPhysicalMaterial({
+              alphaTest: 0.5,
+              side: THREE.DoubleSide,
+              emissiveIntensity: 0.1,
+            }),
+          ),
           LEAVES,
         ),
       ),
@@ -51,7 +69,7 @@ export class Plant {
     this.stalks = visible(
       new THREE.InstancedMesh(
         new THREE.CylinderGeometry(0.11, 0.17, 1, 6).translate(0, 0.5, 0),
-        this.stemMaterial,
+        this.stalkMaterial,
         LEAVES,
       ),
     );
@@ -69,7 +87,9 @@ export class Plant {
     this.species = SPECIES[id];
     this.buds = budsOf(id);
     this.key = null;
-    this.stemMaterial.color.set(this.species.stem.color);
+    const { stem, under, rough = 0.42, sheen = 0.4 } = this.species;
+    this.stemMaterial.color.set(stem.color);
+    this.stalkMaterial.color.set(stem.stalk ?? stem.color);
     const maps = leafTextures(id),
       color = new THREE.Color(),
       filled = [0, 0, 0];
@@ -78,6 +98,10 @@ export class Plant {
       mesh.material.emissiveMap = maps[age];
       mesh.material.emissive.set(this.species.colors[0]);
       mesh.material.sheenColor.set(this.species.vein);
+      mesh.material.roughness = rough;
+      mesh.material.sheen = sheen;
+      const { r, g, b } = new THREE.Color(under ?? '#000000');
+      mesh.material.userData.under.value.set(r, g, b, under ? 0.8 : 0);
       mesh.material.needsUpdate = true;
     }
     for (const [i, bud] of this.buds.entries()) {

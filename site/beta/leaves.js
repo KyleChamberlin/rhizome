@@ -98,11 +98,11 @@ const PATTERNS = {
     }
     ctx.globalAlpha = 1;
   },
-  silver(ctx, { vein }) {
+  halo(ctx, { vein }) {
     ctx.strokeStyle = vein;
     for (const side of SIDES)
-      for (let i = 0; i < 7; i++) {
-        const y = NECK + 12 + i * 66;
+      for (let i = 0; i < 6; i++) {
+        const y = NECK + 20 + i * 74;
         for (const [width, alpha] of [
           [26, 0.16],
           [12, 0.4],
@@ -111,7 +111,7 @@ const PATTERNS = {
           ctx.globalAlpha = alpha;
           ctx.beginPath();
           ctx.moveTo(MIDDLE, y);
-          ctx.quadraticCurveTo(MIDDLE + side * 130, y + 6, MIDDLE + side * 250, y + 104);
+          ctx.quadraticCurveTo(MIDDLE + side * 120, y - 2, MIDDLE + side * 250, y + 84);
           ctx.stroke();
         }
       }

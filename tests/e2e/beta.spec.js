@@ -110,6 +110,19 @@ test.describe('choosing a plant', () => {
   });
 });
 
+test.describe('choosing a plant on a phone', () => {
+  test.use({ viewport: { width: 390, height: 780 }, contextOptions: { reducedMotion: 'reduce' } });
+  test('a plant further down the row can be reached, and is in view the next time', async ({ beta, page }) => {
+    await beta.arrive();
+    await page.getByText('Verrucosum').click();
+    await expect(page.locator('#sum')).toContainText('Philodendron verrucosum');
+    await beta.arrive();
+    await expect(page.getByRole('radio', { name: 'Verrucosum' })).toBeChecked();
+    await expect(page.getByText('Verrucosum', { exact: true })).toBeInViewport({ ratio: 0.9 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  });
+});
+
 test.describe('designing by hand', () => {
   test('dragging a handle changes the measurement', async ({ beta, page }) => {
     await beta.open();

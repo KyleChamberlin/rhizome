@@ -61,7 +61,7 @@ export const SPECIES = Object.freeze({
     story: 'Silver leaves with dark veins. Higher up they turn greener and get holes.',
     colors: ['#c3d6cb', '#9dbbad', '#6f9685'],
     vein: '#2f5f4a',
-    pattern: 'silver',
+    pattern: 'halo',
     ages: [
       { blade: 'lance', wide: 196 },
       { blade: 'lance', wide: 212 },
@@ -104,6 +104,26 @@ export const SPECIES = Object.freeze({
     wide: 1.05,
     stalk: 0.5,
     stem: { color: '#6a9a48', radius: 0.62 },
+  },
+  verrucosum: {
+    name: 'Verrucosum',
+    latin: 'Philodendron verrucosum',
+    story: 'Dark velvet hearts with glowing veins, on fuzzy red stalks. Peek underneath: wine red.',
+    colors: ['#2f6b38', '#143f26', '#08261a'],
+    vein: '#cdeb9a',
+    pattern: 'halo',
+    under: '#8c1f45',
+    ages: [
+      { blade: 'heart', wide: 210, lobe: 84 },
+      { blade: 'heart', wide: 226, lobe: 100 },
+      { blade: 'heart', wide: 238, lobe: 110 },
+    ],
+    size: [9, 38],
+    wide: 0.98,
+    stalk: 0.55,
+    rough: 0.85,
+    sheen: 0.08,
+    stem: { color: '#7a6a3c', radius: 0.4, stalk: '#a8443a' },
   },
 });
 
