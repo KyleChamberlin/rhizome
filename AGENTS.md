@@ -17,6 +17,7 @@ user can use a tape measure and has never 3D printed
   before removing a comment that is already committed.
 - ALWAYS use the newest version of every dependency and tool, looked up at its official release channel, never from
   memory. Read `.agents/skills/newest-versions/SKILL.md` before adding, updating or naming a version.
+- Before you change anything a grower sees or hears, read `.agents/skills/visual-identity/SKILL.md`.
 - Markdown is wrapped at 120 characters and its tables line up. `mise run fix` does both; keep table cells short.
 - Tasks are scripts in `mise/tasks/`. Declare metadata with `#MISE` and arguments with `#USAGE`; do not parse `$1`.
 

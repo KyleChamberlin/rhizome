@@ -46,6 +46,7 @@ Take the first row that fits.
 | Something is broken, or is in `docs/issues`      | Look there first: it may be known. Make it fail on demand. The commit that fixes a known one deletes its file                                                     | 3       |
 | Tidying code, same behaviour                     | Start with the tests green, change no test, and commit it apart from other changes                                                                                | 4       |
 | Adding or updating a dependency                  | `newest-versions`; `mise run update` for everything at once                                                                                                       | 5       |
+| Something a grower sees or hears                 | `visual-identity`: answer its questions before writing code                                                                                                       | 2       |
 | `lint:comments` stops your change                | `write-without-comments`: say it elsewhere and remove the comment                                                                                                 | 5       |
 | A comment that was already committed             | `delete-comment`, in a commit of its own                                                                                                                          | 5       |
 | A new rule for agents                            | A skill, one line in `AGENTS.md`, and a task and hook if a tool can check it                                                                                      | 5       |
@@ -57,6 +58,7 @@ pictures (`mise run cad:render`), new fixtures and a record.
 ## What only Kyle decides
 
 - Anything that makes printed parts incompatible, or weakens a connector or a check.
+- A new colour, font, panel or step in the app, or a change to a principle in `docs/IDENTITY.md`.
 - What a grower is asked for, and what the app does when a pot does not fit (ADR 3).
 - Using an older version because the newest does not work.
 - Dropping the JavaScript planner (ADR 9).
