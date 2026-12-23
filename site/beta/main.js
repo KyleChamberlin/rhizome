@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import '@fontsource-variable/fraunces/full.css';
+import '@fontsource-variable/fraunces/full-italic.css';
 import { switchTo, takeDesign } from '../experience.js';
 import { download, getAsset, kitDocuments } from '../files.js';
 import { json, kitFiles } from '../kit.js';

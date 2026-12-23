@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { color } from './identity.js';
 import { plastic, printAll, printTo } from './plastic.js';
 import { CAD_SCALE } from './pole.js';
 import { plateGrid } from './textures.js';
@@ -24,7 +25,7 @@ export class Workshop {
     this.plate.receiveShadow = true;
     this.steel = new THREE.MeshStandardMaterial({ color: '#d5dbe0', roughness: 0.3, metalness: 0.8 });
     this.ghost = new THREE.MeshBasicMaterial({ color: '#fff6dc', transparent: true, opacity: 0.3, depthWrite: false });
-    this.red = new THREE.MeshStandardMaterial({ color: '#d4552c', roughness: 0.45 });
+    this.red = new THREE.MeshStandardMaterial({ color: color('clay-toy'), roughness: 0.45 });
     this.nozzle = new THREE.Group();
     const tip = new THREE.Mesh(
         new THREE.ConeGeometry(0.55, 1.3, 24).rotateX(Math.PI).translate(0, 0.65, 0),
@@ -32,7 +33,7 @@ export class Workshop {
       ),
       block = new THREE.Mesh(
         new THREE.BoxGeometry(2.8, 2.4, 2.4).translate(0, 2.5, 0),
-        new THREE.MeshStandardMaterial({ color: '#e4572e', roughness: 0.4 }),
+        new THREE.MeshStandardMaterial({ color: color('clay-toy'), roughness: 0.4 }),
       ),
       hot = new THREE.Mesh(
         new THREE.SphereGeometry(0.22, 16, 12),

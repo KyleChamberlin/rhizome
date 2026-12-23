@@ -35,6 +35,7 @@ Complete kit, or nothing    kit-maker.js, shared by both pages
 | `site/placement.js`                                  | Where each part stands in the 3D view                                     |
 | `site/kit-maker.js`                                  | Stock files or the CAD worker; a checked, complete kit or an error        |
 | `site/experience.js`                                 | Switching between the classic page and the beta, with the design          |
+| `site/beta/identity.css`, `identity.js`              | Colours, type, shape and speed; explained in [IDENTITY.md](IDENTITY.md)   |
 | `site/beta/main.js`                                  | The beta: steps, controls, printing                                       |
 | `site/beta/shape.js`, `words.js`                     | What each handle changes and where it stops; plain wording                |
 | `site/beta/stage.js`, `garden.js`, `workshop.js`     | Light and camera; pot, pole and plant; printer and real parts             |

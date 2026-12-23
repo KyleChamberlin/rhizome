@@ -68,7 +68,7 @@ steps {
     check = "mise run test:core"
   }
   ["test-unit"] {
-    glob = List("site/**", "cad/**", "tests/*.mjs", "tests/*.json", "mise.toml", "mise/tasks/**", "package.json", "pnpm-lock.yaml")
+    glob = List("site/**", "cad/**", "docs/IDENTITY.md", "tests/*.mjs", "tests/*.json", "mise.toml", "mise/tasks/**", "package.json", "pnpm-lock.yaml")
     allow_binary = true
     check = "mise run test:unit"
   }
@@ -83,7 +83,7 @@ local acceptance = new Mapping<String, Step> {
     check = "mise run test:e2e"
   }
   ["test-cad"] {
-    glob = List("cad/**", "site/*.js", "tests/*cad*", "tests/custom-design.mjs", "tests/dimension-limits.json") + dependencies
+    glob = List("cad/**", "site/*.js", "tests/*cad*", "tests/drain*", "tests/custom-design.mjs", "tests/dimension-limits.json") + dependencies
     allow_binary = true
     check = "mise run test:cad"
   }

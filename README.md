@@ -42,15 +42,15 @@ mise run update             # move every tool and dependency to its newest relea
 compare the generated meshes with native OpenSCAD. On `main`, GitHub runs every test again and publishes the site only
 if all pass.
 
-| Path          | Contents                                                                              |
-| ------------- | ------------------------------------------------------------------------------------- |
-| `cad/`        | OpenSCAD model, stock STL files and [printing notes](cad/README.md)                   |
-| `core/`       | Dimension rules in Rust, compiled to WebAssembly                                      |
-| `site/`       | The app, with the 3D beta in `site/beta`; `site/assets` mirrors `cad/`                |
-| `tests/`      | Unit tests, `tests/e2e` behaviour specs and the native CAD check                      |
-| `mise/tasks/` | Build, test and maintenance tasks                                                     |
-| `docs/adr/`   | [Decisions](docs/adr) and their reasons                                               |
-| `docs/`       | [Architecture and backlog](docs/HANDOFF.md), [design history](docs/DESIGN_HISTORY.md) |
+| Path          | Contents                                                                                                                   |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `cad/`        | OpenSCAD model, stock STL files and [printing notes](cad/README.md)                                                        |
+| `core/`       | Dimension rules in Rust, compiled to WebAssembly                                                                           |
+| `site/`       | The app, with the 3D beta in `site/beta`; `site/assets` mirrors `cad/`                                                     |
+| `tests/`      | Unit tests, `tests/e2e` behaviour specs and the native CAD check                                                           |
+| `mise/tasks/` | Build, test and maintenance tasks                                                                                          |
+| `docs/adr/`   | [Decisions](docs/adr) and their reasons                                                                                    |
+| `docs/`       | [Architecture and backlog](docs/HANDOFF.md), [design history](docs/DESIGN_HISTORY.md), [visual identity](docs/IDENTITY.md) |
 
 ## Licences
 

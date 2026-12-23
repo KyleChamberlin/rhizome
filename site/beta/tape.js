@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { color } from './identity.js';
 import { measuringTape, TAPE_CM } from './textures.js';
 
 export class Tape {
@@ -14,7 +15,7 @@ export class Tape {
     );
     this.box = new THREE.Mesh(
       new RoundedBoxGeometry(2.6, 2.9, 1.5, 4, 0.5),
-      new THREE.MeshStandardMaterial({ color: '#e4572e', roughness: 0.35, depthTest: true, transparent: true }),
+      new THREE.MeshStandardMaterial({ color: color('clay-toy'), roughness: 0.35, depthTest: true, transparent: true }),
     );
     this.strip.renderOrder = 20;
     this.box.renderOrder = 21;

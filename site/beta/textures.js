@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import * as THREE from 'three';
+import { color } from './identity.js';
 import { randomFrom } from './random.js';
 
 export const canvas = (width, height, draw) => {
@@ -151,7 +152,7 @@ export const TAPE_CM = 100;
 export const measuringTape = () =>
   texture(
     canvas(4096, 72, (ctx, w, h) => {
-      ctx.fillStyle = '#ffd23f';
+      ctx.fillStyle = color('tape');
       ctx.fillRect(0, 0, w, h);
       ctx.fillStyle = '#1b1b1b';
       ctx.font = '700 25px system-ui, sans-serif';

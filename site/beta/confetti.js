@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT
 import * as THREE from 'three';
+import { color } from './identity.js';
 import { paperLeaf } from './leaves.js';
 
 const COUNT = 90;
-const COLORS = ['#ffd23f', '#e4572e', '#7fb069', '#8fd0c4', '#ffffff', '#b7e07a'];
+const COLORS = ['tape', 'clay-toy', 'leaf', 'sky', 'field', 'sprout'];
 
 export class Confetti {
   constructor() {
@@ -14,7 +15,8 @@ export class Confetti {
     );
     this.mesh.frustumCulled = false;
     this.mesh.visible = false;
-    for (let i = 0; i < COUNT; i++) this.mesh.setColorAt(i, new THREE.Color(COLORS[i % COLORS.length]));
+    const colors = COLORS.map(color);
+    for (let i = 0; i < COUNT; i++) this.mesh.setColorAt(i, new THREE.Color(colors[i % COLORS.length]));
   }
   throw(stage, from) {
     if (stage.still) return;
