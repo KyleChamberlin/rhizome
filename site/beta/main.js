@@ -3,11 +3,11 @@ import '@fontsource-variable/fraunces/full.css';
 import '@fontsource-variable/fraunces/full-italic.css';
 import { switchTo, takeDesign } from '../experience.js';
 import { download, getAsset, kitDocuments } from '../files.js';
-import { stickLength } from '../how-to.js';
+import { asMeasured, stickLength } from '../how-to.js';
 import { json } from '../kit.js';
 import { makeKit } from '../kit-maker.js';
 import { CONNECTOR, cadKey, DEFAULT, designFile, readDesign } from '../model.js';
-import { LAYOUT } from '../print-guide.js';
+import { LAYOUT, ringPlates } from '../print-guide.js';
 import { loadRustPlanner } from '../rust-adapter.js';
 import { layoutFile, layOut as layPieces, wholeKit } from '../whole-kit.js';
 import { archive } from '../zip-adapter.js';
@@ -37,7 +37,7 @@ import { Sound } from './sound.js';
 import { SPECIES } from './species.js';
 import { MOOD_NAMES, Stage } from './stage.js';
 import { Tape } from './tape.js';
-import { cm, PART_NAMES, plainWarnings, plateWarning, standing } from './words.js';
+import { cm, footing, PART_NAMES, plainWarnings, plateWarning, standing } from './words.js';
 import { Workshop } from './workshop.js';
 
 const $ = (id) => document.getElementById(id);
@@ -47,6 +47,7 @@ const QUESTIONS = ['plant', 'pot', 'pole', 'printer'];
 const FIXED_IN_THE_GUIDE = ['pole', 'water'];
 const NOT_WHEN_ADDING = ['pot', 'stick'];
 const KEEP_EVERY_S = 1;
+const NARROW = 480;
 const PLANTS = Object.keys(SPECIES);
 const SURPRISE = 'surprise';
 const EVERYTHING = Object.freeze({ plant: true, pot: true, soil: true });
@@ -84,7 +85,7 @@ function start(stage, planner) {
     keptAt = 0,
     knob = 'floor',
     kit = null,
-    made = null,
+    printed = null,
     owned = null,
     named = '',
     printer = null,
@@ -110,7 +111,10 @@ function start(stage, planner) {
     $('problem').hidden = true;
   };
   const wanted = () => (owned ? additions(plan, owned.config) : plan);
-  const goods = () => (kit ? made : wanted());
+  const goods = () => {
+    if (!kit) return wanted();
+    return printed ? additions(plan, printed) : plan;
+  };
   const list = ({ parts }) => parts.map(({ id, qty }) => `${qty} × ${PART_NAMES[id]}`).join(', ');
   const printing = () => ({ printer, color: garden.pole.color });
   const layOut = () => workshop.prepare(goods(), garden.pole.color, small());
@@ -119,7 +123,6 @@ function start(stage, planner) {
     if (cadKey(next.config) !== cadKey(shape.config) || (owned && taller)) withdraw();
     shape = next;
     plan = planner(shape.config);
-    if (kit && !owned) made = plan;
     stale = true;
   };
   const read = (name) => KNOBS[name].read(shape);
@@ -146,7 +149,7 @@ function start(stage, planner) {
     knob = name;
     tape.restart();
   }
-  const small = () => innerWidth < 700;
+  const small = () => innerWidth - stage.margins.left - stage.margins.right < NARROW;
   const atWork = () => ['print', 'printer'].includes(step);
   const place = () => {
     if (step === 'build') return builder.frame(small());
@@ -170,9 +173,9 @@ function start(stage, planner) {
 
   const measureMargins = () => {
     const card = $('card').getBoundingClientRect(),
-      wide = innerWidth > 820;
+      beside = card.right < innerWidth * 0.75;
     stage.setMargins(
-      wide
+      beside
         ? { left: card.right + 10, right: 24, top: 84, bottom: 40 }
         : { left: 0, right: 0, top: 112, bottom: innerHeight - card.top + 6 },
     );
@@ -198,6 +201,7 @@ function start(stage, planner) {
   const paintPrinter = () => {
     const mine = brand === (printer?.brand ?? ''),
       models = PRINTERS[brand];
+    $('printerFields').disabled = Boolean(job);
     $('brand').value = brand;
     $('modelField').hidden = !models;
     if (models && $('model').dataset.brand !== brand) {
@@ -222,7 +226,7 @@ function start(stage, planner) {
       plant: surprise ? 'Surprise me' : SPECIES[garden.plant.id].name,
       pot: `${cm(config.pot_bottom_d)}, ${cm(config.soil_height)} deep`,
       pole: `${cm(config.section_count * config.section_length)} tall, ${cm(config.pole_d)} thick`,
-      stick: config.reinforcement ? `${cm(config.rod_d)} thick` : 'None',
+      stick: config.reinforcement ? `${asMeasured(config.rod_d)} cm thick` : 'None',
       printer: !printer ? 'Not chosen yet' : listed(printer) ? `${printer.brand} ${printer.model}` : 'My own size',
     };
     for (const [name, value] of Object.entries(values)) {
@@ -249,8 +253,7 @@ function start(stage, planner) {
       const { anchor_bias } = shape.config;
       for (const input of $('potStep').querySelectorAll('[name="place"]'))
         input.checked = Number(input.value) === anchor_bias;
-      $('sum').textContent =
-        `The foot will be ${cm(plan.dimensions.anchor_d)} across and fits through the opening of your pot. ${standing(plan, shape.opening)}`;
+      $('sum').textContent = `${footing(plan, shape.opening)} ${standing(plan, shape.opening)}`;
     },
     pole() {
       const { section_count, section_length, closed_back_deg } = shape.config;
@@ -292,9 +295,8 @@ function start(stage, planner) {
       $('bar').max = total;
       $('bar').value = job?.done ?? 0;
       $('ready').hidden = !kit;
-      $('printerFields').disabled = making;
       paintPrinter();
-      const laid = kit && layPieces(made, printer);
+      const laid = kit && layPieces(goods(), printer);
       $('layout').hidden = !(laid?.profile && laid.plates);
       $('addNote').hidden = !owned;
       $('ringsNote').hidden = Boolean(owned);
@@ -369,6 +371,23 @@ function start(stage, planner) {
     $('shelfButton').textContent = poles ? `My poles (${poles})` : 'My poles';
     $('welcome').hidden = !poles || Boolean(owned);
     handles.refresh();
+    paintWalk();
+    followFocus();
+  };
+  let focused = null;
+  $('card').addEventListener('focusin', ({ target }) => {
+    focused = target;
+  });
+  $('card').addEventListener('focusout', ({ target }) => {
+    if (target.checkVisibility()) focused = null;
+  });
+  const focusHeading = () => {
+    const heading = [...$('card').querySelectorAll('h1')].find((each) => each.checkVisibility());
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  };
+  const followFocus = () => {
+    if (focused && !focused.checkVisibility()) focusHeading();
   };
   const placeOf = (name) => (PLACES.includes(name) ? name : 'design');
   const walk = (by) => {
@@ -376,6 +395,7 @@ function start(stage, planner) {
       const next = QUESTIONS[QUESTIONS.indexOf(step) + by];
       if (next) go(next);
       else finishGuide();
+      focusHeading();
     } else if (step === 'build') {
       if (builder.steps[scene + by]) playScene(scene + by);
       else go('print');
@@ -393,7 +413,6 @@ function start(stage, planner) {
     scene = at;
     builder.play(at);
     paint();
-    paintWalk();
     measureMargins();
     frameCamera();
   };
@@ -410,12 +429,12 @@ function start(stage, planner) {
     else if (step === 'print') $('next').textContent = 'Put it together';
     else $('next').textContent = kit || job ? 'See my prints' : owned ? 'Print the new pieces' : 'Print my pole';
     $('restart').hidden = !free || placeOf(step) !== 'design';
-    delete $('restart').dataset.sure;
-    $('restart').textContent = 'Start over';
   };
   const go = (next) => {
     step = next;
     say('');
+    delete $('restart').dataset.sure;
+    $('restart').textContent = 'Start over';
     document.body.dataset.way = free ? 'free' : 'guide';
     for (const name of PLACES) {
       $(`${name}Step`).hidden = name !== placeOf(step);
@@ -439,13 +458,13 @@ function start(stage, planner) {
       garden.pole.use(kit && new Map(workshop.exact));
       garden.show(shape, plan);
       stale = false;
-      builder.open(wanted());
+      const pieces = goods();
+      builder.open(pieces.parts.length ? pieces : plan);
       playScene(Math.min(scene, builder.steps.length - 1));
       return;
     }
     stale = true;
     paint();
-    paintWalk();
     if (step === 'plant') centrePlant();
     if (free && TOPICS.includes(step)) $(`${step}Topic`).scrollIntoView({ block: small() ? 'start' : 'nearest' });
     measureMargins();
@@ -474,7 +493,7 @@ function start(stage, planner) {
 
   const make = async () => {
     if (job) return;
-    const mine = { abort: new AbortController(), done: 0 },
+    const mine = { abort: new AbortController(), done: 0, printed: owned?.config ?? null },
       chosen = wanted();
     if (!chosen.parts.length) return;
     job = mine;
@@ -501,7 +520,7 @@ function start(stage, planner) {
       });
       if (job !== mine) return;
       kit = files;
-      made = chosen;
+      printed = mine.printed;
       job = null;
       paint();
       stage.onResize();
@@ -558,10 +577,12 @@ function start(stage, planner) {
       printer = chosen;
       brand = chosen.brand;
       rememberPrinter(chosen);
-      const resized = cadKey(next.config) !== cadKey(shape.config);
+      const resized = cadKey(next.config) !== cadKey(shape.config),
+        shorter = KNOBS.height.read(shape) - KNOBS.height.read(next) > next.config.section_count;
       accept(next);
       if (!kit) layOut();
-      if (resized) say(`The sections are now ${cm(shape.config.section_length)} tall, so they fit your printer.`);
+      if (shorter) say(`The pole is now ${cm(read('height'))} tall, the most this printer can make.`);
+      else if (resized) say(`The sections are now ${cm(shape.config.section_length)} tall, so they fit your printer.`);
     }
     showPlace();
     paint();
@@ -685,7 +706,7 @@ function start(stage, planner) {
     paint();
   });
   $('kit').addEventListener('click', async () => {
-    const [chosen, files] = [made, kit];
+    const [chosen, files] = [goods(), kit];
     try {
       const documents = await kitDocuments();
       if (kit === files)
@@ -700,12 +721,10 @@ function start(stage, planner) {
     }
   });
   $('layout').addEventListener('click', () => {
-    download(LAYOUT, layoutFile(made, kit, printing()), 'model/3mf');
-    say(
-      owned
-        ? 'Open it in OrcaSlicer. Every new piece is in place.'
-        : 'Open it in OrcaSlicer. Plate 1 has the test rings.',
-    );
+    download(LAYOUT, layoutFile(goods(), kit, printing()), 'model/3mf');
+    const rings = ringPlates(layPieces(goods(), printer).plates),
+      where = rings > 1 ? 'Plates 1 and 2 have the test rings.' : 'Plate 1 has the test rings.';
+    say(`Open it in OrcaSlicer. ${rings ? where : 'Every new piece is in place.'}`);
   });
   $('replay').addEventListener('click', () => playScene(scene));
   const festive = isFestive(),
@@ -730,7 +749,9 @@ function start(stage, planner) {
     glaze: garden.pot.glaze,
   });
   const wear = ({ plant, filament, glaze }) => {
-    matchPlant(PLANTS.find((id) => id === plant));
+    const grown = PLANTS.find((id) => id === plant);
+    if (owned && grown) showPlant(grown);
+    else matchPlant(grown);
     const color = Object.entries(FILAMENTS).find(([, each]) => each === filament);
     if (color) {
       garden.pole.paint(filament);
@@ -746,6 +767,7 @@ function start(stage, planner) {
   const startOver = () => {
     withdraw();
     forgetLast();
+    kept = '';
     owned = null;
     named = '';
     shown = { ...EVERYTHING };
@@ -917,7 +939,7 @@ function start(stage, planner) {
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b),
     last = lastDesign(),
     carried = takeDesign(),
-    brought = carried && !same(carried, DEFAULT) && !same(carried, last?.config) ? { config: carried } : last;
+    brought = carried && !same(carried, last?.config) ? { config: carried } : last;
   let first = 'plant';
   if (brought) {
     const { config, look: worn, adding } = brought,
@@ -935,7 +957,7 @@ function start(stage, planner) {
   }
   settlePrinter(free ? onPrinter : withPrinter);
   if (free && brought.look) wear(brought.look);
-  else if (shape.config.leaf_shape) matchPlant();
+  else if (free) matchPlant();
   else choosePlant(PLANTS.find((id) => id === rememberedPlant()) ?? SURPRISE);
   garden.show(shape, plan);
   go(first);

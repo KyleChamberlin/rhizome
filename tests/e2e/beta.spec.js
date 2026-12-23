@@ -69,7 +69,11 @@ const test = base.extend({
 const classic = (page) => expect(page.locator('#runtime')).toHaveText('Rust / WASM ready');
 
 test.describe('switching between the two designers', () => {
-  test('the banner invites the grower, and the measurements travel there and back', async ({ designer, beta }) => {
+  test('the banner invites the grower, and the measurements travel there and back', async ({
+    designer,
+    beta,
+    page,
+  }) => {
     await designer.open();
     await designer.measure({ 'Floor diameter': 164, 'Soil depth': 95 });
     await beta.page
@@ -79,11 +83,34 @@ test.describe('switching between the two designers', () => {
     await beta.ready();
     await expect(beta.handle('Pot floor')).toHaveAttribute('aria-valuenow', '16.4');
     await expect(beta.handle('Soil depth')).toHaveAttribute('aria-valuenow', '9.5');
+    await beta.goTo('Plant');
+    await expect(page.locator('#sum')).toContainText('classic leaf shape');
+    await beta.goTo('Pot');
     await beta.measure('Soil depth', 11.2);
     await beta.page.getByRole('switch', { name: 'Beta' }).click();
     await classic(beta.page);
     await expect(designer.field('Floor diameter')).toHaveValue('164');
     await expect(designer.field('Soil depth')).toHaveValue('112');
+  });
+  test('a standard design chosen on the classic page replaces the one in the beta', async ({ beta, page }) => {
+    await beta.open('Pot');
+    await beta.measure('Pot floor', 21);
+    await page.getByRole('switch', { name: 'Beta' }).click();
+    await classic(page);
+    await page.getByRole('button', { name: 'Reset', exact: true }).click();
+    await page.getByRole('switch', { name: 'Beta' }).click();
+    await beta.ready();
+    await beta.goTo('Pot');
+    await expect(beta.handle('Pot floor')).toHaveAttribute('aria-valuenow', '18.0');
+  });
+  test('a foot that is wider than the opening is not called a fit', async ({ designer, beta, page }) => {
+    await designer.open();
+    await designer.openDesign({ schema_version: 1, cad_version: '0.6.0', config: { pot_path_min_d: 150 } });
+    await page.getByRole('switch', { name: 'Beta' }).click();
+    await beta.ready();
+    await expect(page.locator('#sum')).toContainText('does not fit through the opening');
+    await beta.measure('Pot opening', 15.1);
+    await expect(page.locator('#sum')).toContainText('fits through the opening');
   });
   test('the choice is remembered until the grower switches back', async ({ designer, beta }) => {
     await designer.open();
@@ -171,6 +198,25 @@ test.describe('the quick guide', () => {
     await expect(beta.handle('Pot floor')).toHaveAttribute('aria-valuenow', '18.0');
     await beta.arrive();
     await expect(page.locator('#asked')).toHaveText('1 of 4');
+  });
+  test('the guide can be walked with the keyboard, and each question gets the focus', async ({ beta, page }) => {
+    await beta.arrive();
+    await next(page).press('Enter');
+    await expect(page.getByRole('heading', { name: 'Make it your pot' })).toBeFocused();
+    await skip(page).press('Enter');
+    await expect(design(page)).toBeFocused();
+    await page.locator('#potLine').press('Enter');
+    await expect(page.locator('#potLine')).toBeFocused();
+  });
+  test('the same design is kept again after starting over', async ({ beta, page }) => {
+    await beta.open('Plant');
+    await page.locator('#plants').getByText('Dragon tail').click();
+    await beta.arrive();
+    await page.getByRole('button', { name: 'Start over' }).click();
+    await page.getByRole('button', { name: 'Really start over?' }).click();
+    await skip(page).click();
+    await beta.arrive();
+    await expect(design(page)).toBeVisible();
   });
   test('an untouched classic designer leads to the guide', async ({ designer, beta, page }) => {
     await designer.open();
@@ -297,7 +343,7 @@ test.describe('designing by hand', () => {
     await page.mouse.down();
     await page.mouse.move(x + width / 2 + 60, y + height / 2, { steps: 6 });
     await page.mouse.up();
-    expect(Number(await grip.getAttribute('aria-valuenow'))).toBeGreaterThan(22.5);
+    await expect.poll(async () => Number(await grip.getAttribute('aria-valuenow'))).toBeGreaterThan(22.5);
   });
   test('a handle works from the keyboard', async ({ beta }) => {
     await beta.open();
@@ -392,6 +438,25 @@ test.describe('printing', () => {
     await page.getByRole('button', { name: 'Put it together' }).click();
     await expect(page.locator('#badge')).toContainText('Exact shape');
   });
+  test('a pole pulled taller while its files are made comes out that tall', async ({ beta, page }) => {
+    await beta.open('Pole');
+    await page.locator('#next').click();
+    await beta.goTo('Pole');
+    await beta.measure('Climbing height', 54);
+    await beta.goTo('Print');
+    await expect(page.getByRole('button', { name: 'Download kit' })).toBeVisible({ timeout: 60_000 });
+    const { design, manifest } = await beta.downloadKit();
+    expect(design.config.section_count).toBe(3);
+    expect(manifest.parts.find(({ file }) => file === 'stl/section.stl').qty).toBe(3);
+  });
+  test('the printer can be chosen again after a change stopped the files', async ({ beta, page }) => {
+    await beta.open('Stick');
+    await page.locator('#next').click();
+    await beta.goTo('Stick');
+    await page.getByRole('button', { name: 'Wooden stick inside' }).click();
+    await beta.goTo('Printer');
+    await expect(page.getByLabel('Brand')).toBeEnabled();
+  });
   test('changing the pot takes the old files away', async ({ beta, page }) => {
     await beta.open();
     await beta.goTo('Print');
@@ -472,6 +537,13 @@ test.describe('choosing a printer', () => {
     await page.getByLabel('Brand').selectOption('Elegoo');
     await page.getByLabel('Model').selectOption('Another model');
     await expect(page.getByLabel('Wide')).toHaveValue('30.0');
+  });
+  test('a small printer that makes the tallest pole shorter says so', async ({ beta, page }) => {
+    await beta.open('Pole');
+    await beta.measure('Climbing height', 216);
+    await beta.goTo('Printer');
+    await beta.choosePrinter('Prusa', 'MINI+');
+    await expect(page.locator('#say')).toContainText('The pole is now 194.4 cm tall');
   });
   test('a printer that is too small for the pole is not taken', async ({ beta, page }) => {
     await beta.open();
@@ -619,12 +691,37 @@ test.describe('coming back for more', () => {
     await expect(page.getByRole('button', { name: 'Print my pole' })).toBeEnabled();
     await expect(page.locator('#sum')).toContainText('8 different files');
   });
-  test('adding to a pole survives a reload, so nothing is printed twice', async ({ beta, page }) => {
+  test('new pieces lead from Design to the files and on to putting them together', async ({ beta, page }) => {
     await beta.open();
+    await save(page, 'Shelf');
+    await addTo(page, 'Shelf');
+    await beta.goTo('Build');
+    await expect(page.locator('#howTitle')).toHaveText('Try the lock');
+    await beta.goTo('Pole');
+    await expect(page.locator('#next')).toBeDisabled();
+    await beta.measure('Climbing height', 54);
+    await expect(page.locator('#next')).toBeEnabled();
+    await page.locator('#next').click();
+    await expect(page.getByRole('button', { name: 'Download kit' })).toBeVisible({ timeout: 60_000 });
+    await beta.choosePrinter('Elegoo', 'Neptune 4 Plus');
+    await expect(page.getByRole('button', { name: 'Layout for OrcaSlicer' })).toBeVisible();
+    await page.getByRole('button', { name: 'Update Shelf' }).click();
+    const { design, manifest } = await beta.downloadKit();
+    expect(design.config.bed_x).toBe(320);
+    expect(manifest.parts.map(({ file }) => file)).toEqual(['stl/section.stl', 'stl/rod_guide.stl']);
+    await page.getByRole('button', { name: 'Put it together' }).click();
+    await expect(page.locator('#howSteps')).toContainText('Click on the new section');
+  });
+  test('adding to a pole survives a reload, so nothing is printed twice', async ({ beta, page }) => {
+    await beta.open('Plant');
+    await page.locator('#plants').getByText('Verrucosum').click();
     await save(page, 'Attic');
     await addTo(page, 'Attic');
     await beta.measure('Climbing height', 54);
+    await beta.goTo('Plant');
+    await page.locator('#plants').getByText('Silver monstera').click();
     await beta.arrive();
+    await expect(page.locator('#plantLine')).toContainText('Silver monstera');
     await expect(page.locator('#adding')).toContainText('Adding to Attic');
     await beta.goTo('Print');
     await expect(page.locator('#sum')).toContainText('1 × Climbing section');
@@ -752,5 +849,64 @@ test.describe('on a phone, with less motion', () => {
     await beta.print();
     await page.getByRole('button', { name: 'Put it together' }).click();
     await expect(page.locator('#badge')).toContainText('Exact shape');
+  });
+});
+
+test.describe('on screens of every size', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+  const collisions = (page) =>
+    page.evaluate(() => {
+      const seen = (selector) => [...document.querySelectorAll(selector)].filter((each) => each.checkVisibility());
+      const name = (each) => each.querySelector('span')?.textContent || each.id || each.ariaLabel;
+      const labels = seen('.tag'),
+        others = seen('#badge, #card, .tools, .grip');
+      const found = [];
+      for (const [i, label] of labels.entries()) {
+        const a = label.getBoundingClientRect();
+        if (a.left < 0 || a.top < 0 || a.right > innerWidth || a.bottom > innerHeight)
+          found.push(`${name(label)} leaves the screen`);
+        for (const other of [...others, ...labels.slice(i + 1)]) {
+          const b = other.getBoundingClientRect();
+          if (Math.min(a.right, b.right) - Math.max(a.left, b.left) < 1) continue;
+          if (Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) < 1) continue;
+          found.push(`${name(label)} and ${name(other)}`);
+        }
+      }
+      return found;
+    });
+  for (const [width, height] of [
+    [390, 780],
+    [320, 568],
+    [844, 390],
+    [667, 375],
+    [1024, 600],
+  ])
+    test(`at ${width} by ${height} every label can be read`, async ({ beta, page }) => {
+      await page.setViewportSize({ width, height });
+      await beta.open('Pot');
+      await page.waitForTimeout(800);
+      expect(await collisions(page)).toEqual([]);
+      await beta.goTo('Pole');
+      for (const tall of [6, 36, 216]) {
+        await beta.measure('Climbing height', tall);
+        await page.waitForTimeout(800);
+        expect(await collisions(page), `a pole of ${tall} cm`).toEqual([]);
+      }
+      expect(await page.locator('.body').evaluate((body) => body.clientHeight)).toBeGreaterThan(110);
+    });
+  test('behind the tallest pole on a phone there is still a sky', async ({ beta, page }) => {
+    await page.setViewportSize({ width: 390, height: 780 });
+    await beta.open('Pole');
+    await beta.measure('Climbing height', 216);
+    await page.waitForTimeout(1500);
+    const picture = (await page.screenshot({ clip: { x: 0, y: 110, width: 30, height: 60 } })).toString('base64');
+    const light = await page.evaluate(async (data) => {
+      const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob()),
+        ctx = new OffscreenCanvas(image.width, image.height).getContext('2d');
+      ctx.drawImage(image, 0, 0);
+      const { data: pixels } = ctx.getImageData(0, 0, image.width, image.height);
+      return pixels.reduce((sum, value, i) => sum + (i % 4 === 3 ? 0 : value), 0) / (pixels.length * 0.75);
+    }, picture);
+    expect(light).toBeGreaterThan(60);
   });
 });

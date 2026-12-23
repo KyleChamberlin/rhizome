@@ -13,6 +13,10 @@ export const PART_NAMES = Object.freeze({
 export const cm = (mm) => `${(mm / 10).toFixed(1)} cm`;
 const atLeast = (text) => (Math.ceil(Number(text.match(/at least ([\d.]+)/)[1])) / 10).toFixed(1);
 
+export const footing = ({ dimensions: { anchor_d } }, opening) =>
+  anchor_d > opening
+    ? `The foot is ${cm(anchor_d)} across and does not fit through the opening of your pot. Change the opening, and the foot is made to fit.`
+    : `The foot will be ${cm(anchor_d)} across and fits through the opening of your pot.`;
 export const standing = ({ config, dimensions: { anchor_x } }, opening) => {
   const narrowest = Math.min(config.pot_bottom_d, opening),
     room = Math.floor(narrowest / 2 - anchor_x - config.pole_d / 2 + 1e-6) / 10;

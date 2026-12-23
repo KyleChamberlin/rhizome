@@ -19,6 +19,7 @@ before every release.
 | Drainage                        | `mise run test:cad`                       | Twelve assembled poles, three of them in the middle of the pot, on a 0.5 mm grid, gaps under 3 mm counted as blocked: all but 0.1 ml flows down and out through the foot, and separately into the soil; every hole under the foot reaches its edge |
 | How to build the pole           | `mise run test:unit`, `mise run test:e2e` | Order of the steps, length of stick and wick, a scene for every step, additions only show what changes. The scenes were looked at by hand, on a desktop and at phone width                                                                         |
 | Guide and settings              | `mise run test:unit`, `mise run test:e2e` | Guide to a finished kit, back and skip, every setting from Design, things put away, last design and an addition after a reload, starting over. The look was checked by hand, on a desktop and at phone width                                       |
+| Small screens                   | `mise run test:e2e`                       | Labels, handles, card and badge never overlap, for a short, a normal and the tallest pole, on five screens from 320 by 568 to 1024 by 600                                                                                                          |
 | Winter dress                    | `mise run test:unit`, `mise run test:e2e` | Snow and hat on the first and last day, no trace of them the day before and after. The look was checked by hand                                                                                                                                    |
 | Print layout                    | `mise run test:unit`                      | Four poles on every listed printer: all copies placed, apart and inside the plate, rings first, no supports, no G-code. Opened by hand in OrcaSlicer 2.4.2 for one printer                                                                         |
 
@@ -30,5 +31,6 @@ before every release.
   section 6 of [the design history](DESIGN_HISTORY.md).
 - **Whether the anchor passes through the pot mouth.** The beta asks for the opening and makes the foot 3 mm smaller; no
   real pot has been tried. The classic page only knows the floor diameter.
-- **Firefox, Safari and real phones.** The specs run in Chromium, one of them at phone width.
+- **Real phones, and Safari itself.** The specs run in Chromium. On 2026-12-23 all of them also passed by hand in
+  Firefox and in WebKit, the engine of Safari, on a Mac.
 - **Memory use** and generation time on slow devices.
