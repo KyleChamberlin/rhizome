@@ -5,7 +5,8 @@
 An original modular FDM-printable support for Monstera, Philodendron and other aerial-rooting climbers. Parts join with
 a keyed twist lock: push, turn 35 degrees clockwise, click. The buried anchor stands off centre, the shell has
 leaf-shaped openings, and a removable reservoir waters the moss through wicks. No external CAD libraries are required.
-**Prototype release: checked digitally, not physically printed or load-tested.**
+**Prototype release: checked digitally. Only the lock has been tried in print: it fits, but its click does not hold.
+Nothing has been load-tested.**
 
 **Since version 0.7.0 every piece stands with its narrow end down.** Water then runs from each piece into the next, and
 the leaf-shaped openings hang tip down. Print anchor, base, reservoir and rod guide from older versions again. Sections,

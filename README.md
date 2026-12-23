@@ -11,8 +11,9 @@ together. Save a pole there to come back later for more sections or a bigger wat
 A pole is a flat anchor on the pot floor, a closed base up to the soil line, rooting sections that stack as the plant
 grows, and a water reservoir with a lid. Two small fit coupons come with every kit. Print them first.
 
-The hardware is a prototype. The files have been checked digitally, but nobody has printed, loaded or watered a pole
-yet. See [what has not been checked](docs/REQUIREMENTS.md#what-has-not-been-checked).
+The hardware is a prototype. The files have been checked digitally. Only the lock has been tried in print: it fits, but
+its click does not hold. Nobody has loaded or watered a pole yet. See
+[what has not been checked](docs/REQUIREMENTS.md#what-has-not-been-checked).
 
 ## Run it
 

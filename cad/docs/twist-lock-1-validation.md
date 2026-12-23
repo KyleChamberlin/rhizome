@@ -18,7 +18,7 @@ mm.
 | ------------------------------------------------------ | --------: | -------------------------------------- |
 | Pushing in, then turning 35°, tongue left out          |        36 | no overlap                             |
 | At rest, before and after the turn, tongue included    |         2 | no overlap                             |
-| Halfway, tongue included                               |         1 | 1.4 to 1.5 mm³: the click              |
+| Halfway, tongue included, parts centred                |         1 | 1.4 to 1.5 mm³: the click              |
 | Pulled up 0.45 mm when locked                          |         1 | blocked                                |
 | Turned past the stop                                   |         1 | blocked, barely at 30 mm with 0.8 gap  |
 | Wrong angles, centred and pushed aside by the full gap |       190 | blocked every time                     |
@@ -35,7 +35,9 @@ Overlap in mm³ at the default gap:
 |        80 |      14.0 |          17.9 |                36.4 |
 |       120 |      21.9 |          29.4 |                59.1 |
 
-Tilting the parts against each other was not tried.
+Tilting the parts against each other was not tried. Neither was the click with the parts pushed aside. Kyle's print
+showed on 23 December that it does not hold. Measured afterwards at 45 mm: pushed away from the bump by the full gap,
+0.035 mm³ of overlap is left.
 
 ## The stack
 
