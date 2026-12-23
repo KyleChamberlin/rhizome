@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { LAYOUT, ORDER, STANDS, settings } from './print-guide.js';
+import { LAYOUT, ORDER, ringPlates, STANDS, settings, some } from './print-guide.js';
 
 export const BRIEF = 'AGENTS.md';
 const DESIGNER = 'https://kylechamberlin.github.io/rhizome/';
@@ -13,13 +13,14 @@ const plateText = ({ name, items }, i, names) =>
     ...items.map(({ id, x, y }) => `- ${names[id]} (\`stl/${id}.stl\`), centre at x ${mm(x)}, y ${mm(y)}`),
   ].join('\n');
 
-export function agentBrief({ plan, plates, area, names, printer, hasLayout }) {
+export function agentBrief({ plan, plates, area, names, printer, hasLayout, notes }) {
   const { pole_d, bed_z, lock_radial_gap, pot_bottom_d, soil_height, reinforcement, rod_d } = plan.config,
     parts = plan.parts.toSorted((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)),
     total = parts.reduce((sum, { qty }) => sum + qty, 0),
     rings = parts.some(({ id }) => id.startsWith('test_')),
     room = `${mm(area.width)} × ${mm(area.depth)} × ${mm(bed_z)} mm`,
-    count = plates?.length ?? 0;
+    count = plates?.length ?? 0,
+    apart = ringPlates(plates) > 1;
   const table = [
     row(['Piece', 'File', 'Copies', 'Size in mm', 'Which way up', 'Settings']),
     row(Array(6).fill('---')),
@@ -28,7 +29,7 @@ export function agentBrief({ plan, plates, area, names, printer, hasLayout }) {
     ),
   ];
   const start = hasLayout
-    ? `**In OrcaSlicer:** open \`${LAYOUT}\` as a project. It already has the ${count} plates below, every copy in place and the
+    ? `**In OrcaSlicer:** open \`${LAYOUT}\` as a project. It already has the ${some(count, 'plate')} below, every copy in place and the
 settings per piece. Do not arrange or orient it again. It names OrcaSlicer's own preset for the printer; if the user has
 a preset of their own for it, ask which one they want. If the printer is missing in OrcaSlicer, it has to be added first.
 
@@ -51,8 +52,8 @@ names of the pieces from the table.
 
 ## What the user needs
 
-${rings ? 'All pieces of one moss pole, a support for a climbing plant in a pot.' : 'New pieces for a moss pole they already have. Only what is new is in this kit.'} The pole is ${mm(pole_d)} mm thick. That is ${total} pieces from
-${parts.length} files.
+${rings ? 'All pieces of one moss pole, a support for a climbing plant in a pot.' : 'New pieces for a moss pole they already have. Only what is new is in this kit.'} The pole is ${mm(pole_d)} mm thick. That is ${some(total, 'piece')} from
+${some(parts.length, 'file')}.${notes.map((note) => ` ${note}`).join('')}
 
 ${table.join('\n')}
 
@@ -97,7 +98,7 @@ ${layout}
 
 Arrange the pieces again, by these rules:
 
-- ${rings ? 'The two test rings are alone on the first plate.' : 'Flat pieces and tall pieces go on separate plates.'}
+- ${rings ? (apart ? 'The two test rings come first, on the first two plates.' : 'The two test rings are alone on the first plate.') : 'Flat pieces and tall pieces go on separate plates.'}
 - ${rings ? 'Then the foot, lid and stick guides. Then the tubes and the water tank, at most four of them on a plate.' : 'At most four tubes or water tanks go on a plate.'}
 - Leave at least 4 mm from brim to brim, or from piece to piece where there is no brim, and 5 mm to the edge if there is
   room. Some printers keep a corner free. The program shows it.
@@ -111,7 +112,7 @@ Arrange the pieces again, by these rules:
 - Every piece lies on the plate, inside the printable area, with the distances above.
 - The sizes in the program match the table.
 - Supports are off, and nothing was scaled or turned over.
-${rings ? '- The test rings are on a plate of their own, and the user knows to print that one first.\n' : ''}
+${rings ? `- The test rings are on ${apart ? 'the first two plates' : 'a plate of their own'}, and the user knows to print ${apart ? 'those' : 'that one'} first.\n` : ''}
 Then tell the user what is on each plate, what you changed, and what you could not check.
 
 ## ${rings ? 'After the test rings' : 'Fit with the old pieces'}

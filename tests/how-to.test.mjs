@@ -37,6 +37,10 @@ test('without a stick nobody reads about a stick', () => {
   const steps = howTo(plan({ reinforcement: false }));
   assert(!steps.some(({ id, title, text }) => ['stick', 'guide'].includes(id) || /stick/i.test(title + text)));
 });
+test('a measured stick is named as exactly as it was measured', () => {
+  assert.match(textOf(howTo(plan({ rod_d: 25.4 })), 'stick'), /stick of 2\.54 cm thick/);
+  assert.match(textOf(howTo(plan({ rod_d: 25 })), 'stick'), /stick of 2\.5 cm thick/);
+});
 test('the stick stands on the foot and ends inside the last ring', () => {
   for (const section_count of [1, 2, 5]) {
     const { config } = plan({ section_count }),

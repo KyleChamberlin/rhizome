@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { agentBrief, BRIEF } from './agent-brief.js';
 import { listed } from './beta/printers.js';
-import { PART_NAMES } from './beta/words.js';
+import { PART_NAMES, plainWarnings } from './beta/words.js';
 import { kitFiles } from './kit.js';
 import { readMesh } from './mesh.js';
 import { ORCA_PROFILES } from './orca-profiles.js';
@@ -24,8 +24,9 @@ function areaOf({ config }, profile) {
 export function layOut(plan, printer) {
   const { bed_x, bed_y, bed_z } = plan.config,
     name = listed(printer)?.join() === [bed_x, bed_y, bed_z].join() ? `${printer.brand} ${printer.model}` : '',
-    profile = ORCA_PROFILES[name],
-    area = areaOf(plan, profile);
+    known = ORCA_PROFILES[name],
+    profile = plan.parts.every(({ size }) => size[2] <= known?.bed[2]) ? known : undefined,
+    area = areaOf(plan, known);
   return { name, profile, area, plates: layPlates(plan.parts, area) };
 }
 
@@ -41,7 +42,15 @@ export function wholeKit(plan, stls, documents, { printer, color = FERN } = {}) 
     meshes = readAll(plan, stls),
     layout = layoutOf(laid, meshes, color),
     { plates, area, name } = laid,
-    facts = { plan, plates, area, names: PART_NAMES, printer: name, hasLayout: Boolean(layout) },
+    facts = {
+      plan,
+      plates,
+      area,
+      names: PART_NAMES,
+      printer: name,
+      hasLayout: Boolean(layout),
+      notes: plainWarnings(plan),
+    },
     pictures = new Map([...meshes].map(([id, mesh]) => [id, drawPart(mesh, rgb(color))]));
   return {
     [GUIDE]: printGuide({ ...facts, pictures }),

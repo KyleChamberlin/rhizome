@@ -30,7 +30,16 @@ const safe = (text) => String(text).replace(/[&<>"]/g, (sign) => `&#${sign.charC
 const image = (bytes) =>
   `data:image/png;base64,${btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''))}`;
 const cm = (mm) => (mm / 10).toFixed(1).replace(/\.0$/, '');
-const pieces = (count) => `${count} ${count === 1 ? 'piece' : 'pieces'}`;
+export const some = (count, thing) => `${count} ${thing}${count === 1 ? '' : 's'}`;
+export const ringPlates = (plates) =>
+  plates?.filter(({ items }) => items.some(({ id }) => id.startsWith('test_'))).length ?? 0;
+const firstPlates = (plates) => {
+  const slice = 'Choose plate 1, press “Slice plate” and print it';
+  if (ringPlates(plates) > 1)
+    return `The test rings are on plates 1 and 2. ${slice}, then plate 2. Try the rings before you go on.`;
+  if (ringPlates(plates)) return `${slice}. Try the rings before you go on.`;
+  return plates?.length > 1 ? `${slice}. Then do the next plate.` : `${slice}.`;
+};
 
 export const settings = (id) => {
   const { walls, infill, brim, bottom } = HOW_TO_PRINT[id];
@@ -49,7 +58,7 @@ const plateDrawing = ({ name, items }, i, { width, depth }, parts, names) => {
   return `<figure><svg viewBox="-2 -2 ${width + 4} ${depth + 4}" role="img" aria-label="Plate ${i + 1}: ${safe(words)}"><rect width="${width}" height="${depth}" rx="8"/>${drawn.join('')}</svg><figcaption><b>Plate ${i + 1}. ${safe(name)}</b><br>${safe(words)}</figcaption></figure>`;
 };
 
-export function printGuide({ plan, plates, area, names, pictures, printer, hasLayout }) {
+export function printGuide({ plan, plates, area, names, pictures, printer, hasLayout, notes }) {
   const parts = plan.parts.toSorted((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)),
     total = parts.reduce((sum, { qty }) => sum + qty, 0),
     rings = parts.some(({ id }) => id.startsWith('test_')),
@@ -62,8 +71,8 @@ export function printGuide({ plan, plates, area, names, pictures, printer, hasLa
   const withLayout = `<ol>
 <li>Open OrcaSlicer. If you have never used it with your <b>${safe(printer)}</b>, add that printer first.</li>
 <li>Open <b>${LAYOUT}</b> from this folder. If Orca asks, open it as a project.</li>
-<li>You see ${count} ${count === 1 ? 'plate' : 'plates'} with every piece in place. Check that Orca shows your printer and choose the plastic you have.</li>
-<li>Choose plate 1, press “Slice plate” and print it. ${rings ? 'Try the rings before you go on.' : 'Then do the next plate.'}</li>
+<li>You see ${some(count, 'plate')} with every piece in place. Check that Orca shows your printer and choose the plastic you have.</li>
+<li>${firstPlates(plates)}</li>
 </ol>
 <p>The layout file holds the pieces, the plates and how strong each piece should be. It is not sliced, so nothing prints before you say so.</p>`;
   const withoutLayout = `<ol>
@@ -97,16 +106,16 @@ text{font:700 20px system-ui;text-anchor:middle;dominant-baseline:central;fill:#
 </head>
 <body><main>
 <h1>Print your <em>moss pole</em></h1>
-<p>${pieces(total)} for a pole ${cm(plan.config.pole_d)} cm thick.${printer ? ` Laid out for your ${safe(printer)}.` : ` Laid out for a printer with a plate of ${room}.`}</p>
+<p>${some(total, 'piece')} for a pole ${cm(plan.config.pole_d)} cm thick.${printer ? ` Laid out for your ${safe(printer)}.` : ` Laid out for a printer with a plate of ${room}.`}</p>
 <p class="note">This is a prototype that nobody has tested with a plant yet.${rings ? ' <b>Print the two test rings first.</b> They should twist together by hand and click. If they do not, print nothing else yet.' : ' Use the same plastic and printer as last time if you can, so the new pieces click in just like the old ones.'}</p>
-<h2>How to start</h2>
+${notes.map((note) => `<p class="note">${safe(note)}</p>\n`).join('')}<h2>How to start</h2>
 ${hasLayout ? withLayout : withoutLayout}
 ${plates ? `<h2>What goes on each plate</h2>\n<div class="plates">${plates.map((plate, i) => plateDrawing(plate, i, area, parts, names)).join('')}</div>\n<p class="small">Seen from above, the front of the printer at the bottom. The numbers are those of the pieces below.</p>` : ''}
 <h2>For every piece</h2>
 <ul>
 <li>The files already stand the right way up. Do not tip, scale or mirror them.</li>
 <li>Leave supports off. The pieces are shaped to print without them.</li>
-<li>Use PETG, which copes well with water, and the same plastic for every piece, the test rings too.</li>
+<li>Use PETG, which copes well with water, and the same plastic for every piece${rings ? ', the test rings too' : ''}.</li>
 <li>Use a 0.4 mm nozzle and layers of 0.2 mm.</li>
 </ul>
 <h2>The pieces</h2>

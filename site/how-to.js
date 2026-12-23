@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 const cm = (mm) => (mm / 10).toFixed(1);
+export const asMeasured = (mm) => String(Number((mm / 10).toFixed(2)));
 export const stickLength = ({ soil_height, section_count, section_length }) =>
   soil_height + section_count * section_length + 8;
 
@@ -30,7 +31,7 @@ const WORDS = {
   ],
   stick: ({ config }) => [
     'Put in the stick',
-    `Cut a straight stick of ${cm(config.rod_d)} cm thick so that it is ${cm(stickLength(config))} cm long. Varnish it if it is bare wood, because it stays damp. Push it down through the tube until it stands on the foot.`,
+    `Cut a straight stick of ${asMeasured(config.rod_d)} cm thick so that it is ${cm(stickLength(config))} cm long. Varnish it if it is bare wood, because it stays damp. Push it down through the tube until it stands on the foot.`,
   ],
   filling: () => [
     'Put moss in the tube',

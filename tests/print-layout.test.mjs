@@ -189,3 +189,41 @@ test('the brief only speaks of files that are in the kit', () => {
 test('the brief tells an agent to leave slicing and printing to the user', () => {
   assert.match(kit[BRIEF], /Slice, export or send something to the printer only when they ask/);
 });
+const textsOf = (plan, printer) => {
+  const files = wholeKit(plan, stls, {}, { printer });
+  return { files, guide: files[GUIDE], brief: files[BRIEF] };
+};
+test('no layout is offered for a piece taller than OrcaSlicer lets the printer make', () => {
+  const printer = { brand: 'Bambu Lab', model: 'P1S' },
+    size = PRINTERS['Bambu Lab'].P1S,
+    { files, brief } = textsOf(planOn({ ...DEFAULT, soil_height: 255 }, size), printer);
+  assert(planOn({ ...DEFAULT, soil_height: 255 }, size).parts.some((part) => part.size[2] > 250));
+  assert.equal(files[LAYOUT], undefined);
+  assert.match(brief, /no ready-made project/);
+  assert(textsOf(planOn(DEFAULT, size), printer).files[LAYOUT]);
+});
+test('when each test ring needs a plate of its own, both are printed before trying them', () => {
+  const printer = { brand: 'Bambu Lab', model: 'A1 mini' },
+    wide = { ...PRESETS.small, pole_d: 120, pot_bottom_d: 170, reinforcement: false, reservoir_height: 120 },
+    plan = planOn(wide, PRINTERS['Bambu Lab']['A1 mini']),
+    { guide, brief } = textsOf(plan, printer),
+    { plates } = layOut(plan, printer);
+  assert.equal(plates.filter(({ items }) => items.some(({ id }) => id.startsWith('test_'))).length, 2);
+  assert.match(guide, /plates 1 and 2/);
+  assert(!brief.includes('alone on the first plate'));
+  assert.match(brief, /first two plates/);
+});
+test('a kit with one new tank speaks of one piece and of no test rings', () => {
+  const plan = additions(standard, { ...standard.config, reservoir_height: 90 }),
+    { files, guide, brief } = textsOf(plan, neptune);
+  assert.match(brief, /That is 1 piece from\s+1 file\./);
+  assert(!/\b1 (pieces|plates|files)\b/.test(brief + guide));
+  assert(!/coupons|test rings/i.test(files['print-manifest.json'] + guide));
+  assert(!guide.includes('next plate'));
+  assert.match(kit['print-manifest.json'], /coupons first/);
+});
+test('a kit that is only for test prints says so in the guide and the brief', () => {
+  const { guide, brief } = textsOf(planOn(PRESETS.test, PRINTERS.Elegoo['Neptune 4 Plus']), neptune);
+  for (const text of [guide, brief]) assert.match(text, /only for test prints/);
+  assert(!/only for test prints/.test(kit[GUIDE] + kit[BRIEF]));
+});

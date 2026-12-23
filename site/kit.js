@@ -7,7 +7,8 @@ export const KIT_DOCUMENTS = Object.freeze({
   NOTICE: 'HARDWARE-NOTICE.txt',
 });
 export function kitFiles(plan, meshes, documents) {
-  const files = {};
+  const files = {},
+    rings = plan.parts.some(({ id }) => id.startsWith('test_'));
   for (const { id } of plan.parts) files[`stl/${id}.stl`] = meshes.get(id);
   return {
     ...files,
@@ -19,7 +20,7 @@ export function kitFiles(plan, meshes, documents) {
       connector: { version: CONNECTOR, pole_d: plan.config.pole_d },
       units: 'mm',
       parts: plan.parts.map(({ id, qty, size }) => ({ file: `stl/${id}.stl`, qty, size })),
-      note: 'Print fit coupons first; physical testing required. Parts fit only the same connector version and pole diameter, never the older screw-thread parts.',
+      note: `${rings ? 'Print fit coupons first; physical' : 'Physical'} testing required. Parts fit only the same connector version and pole diameter, never the older screw-thread parts.`,
     }),
   };
 }
