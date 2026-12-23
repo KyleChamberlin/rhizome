@@ -17,8 +17,10 @@ What the pole must do, what nobody has checked, and how to find out. Only the lo
 
 - **Printing.** Parts were sliced with supports off, for one printer. Whether they come out well is unknown.
 - **Fit and strength.** Kyle printed the lock on 23 December 2026: the parts fit, but it does not click and turns back
-  by itself. The bump sits on one side, and the play lets the part slide away from it. No ring has been measured and no
-  load applied. There is no safe height or load.
+  by itself. The bump sits on one side, and the play lets the part slide away from it. A test piece with three springs
+  around the ring clicks reasonably well, but he finds the springs, 1.8 mm thick, too flimsy and wants them as thick as
+  the wall. The test pieces also had some elephant foot. No ring has been measured and no load applied. There is no safe
+  height or load.
 - **Water.** No tank has been filled. That joints stay dry on the outside is a calculation, and how fast a wick waters
   the moss is unknown. In the standard tank it has to lift water 90 mm.
 - **Plants.** Roots, moss and algae have not met this design.
