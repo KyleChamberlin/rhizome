@@ -3,11 +3,13 @@ import { strFromU8, unzipSync } from 'fflate';
 import { checkBinaryStl } from '../../site/stl.js';
 import { test as base, expect } from './designer.js';
 
+const A_SUMMER_DAY = new Date('2026-06-21T12:00:00');
 const skip = (page) => page.getByRole('button', { name: 'Skip to all settings' });
 
 const test = base.extend({
   beta: async ({ designer }, use) => {
     const { page } = designer;
+    await page.clock.setFixedTime(A_SUMMER_DAY);
     const goTo = async (name) => {
       const place = ['Print', 'Build'].includes(name) ? name : 'Design',
         line = page.locator(`#${name.toLowerCase()}Line`);
