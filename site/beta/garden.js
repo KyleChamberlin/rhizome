@@ -11,6 +11,8 @@ const settle = (state, step) => {
   state.value += state.speed * small;
 };
 
+const ROOM_FOR_LABELS = 64;
+
 export class Garden {
   constructor(stage) {
     this.stage = stage;
@@ -67,10 +69,11 @@ export class Garden {
         tilt: 0.24,
       };
     const bare = !pot.shown.pot && !pot.shown.soil,
+      labels = narrow && step === 'pole' ? ROOM_FOR_LABELS : 24,
       foot = this.plan.dimensions.anchor_d / 10;
     return {
       target: new THREE.Vector3(0, tall * 0.5, 0),
-      width: Math.max(bare ? foot * 1.15 : wide * 1.25, 24, this.plant.away ? 0 : this.plant.span * 0.92),
+      width: Math.max(bare ? foot * 1.15 : wide * 1.25, labels, this.plant.away ? 0 : this.plant.span * 0.92),
       height: tall * 1.16 + 3,
       turn: ['plant', 'design'].includes(step) ? -0.12 : 0.3,
       tilt: 0.1,

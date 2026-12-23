@@ -998,6 +998,42 @@ summary {
     font-size: var(--size-label);
   }
 }
+@media (max-width: 350px) {
+  header {
+    padding-inline: 8px;
+  }
+  .tools button {
+    padding: 8px;
+  }
+  .left .tag {
+    padding-left: 8px;
+  }
+  .right .tag {
+    padding-right: 8px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #card {
+    left: 8px;
+    right: auto;
+    top: 56px;
+    bottom: auto;
+    translate: none;
+    width: min(336px, 40vw);
+    max-height: calc(100dvh - 64px);
+    padding: 9px;
+  }
+  #hat {
+    right: -18px;
+    top: -40px;
+    width: 60px;
+  }
+  #badge {
+    top: auto;
+    right: 12px;
+    bottom: 8px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;

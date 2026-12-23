@@ -5,7 +5,11 @@ import { cm } from './words.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const OVERSHOOT = 25;
-const TAG_ROOM = 164;
+const TAG_GAP = 28;
+const STACKED_IS_SLIMMER = 18;
+const MAY_SHIFT = 16;
+const TAG_TALL = 48;
+const EDGE = 24;
 
 export const HANDLES = Object.freeze({
   floor: { step: 'pot', label: 'Pot floor', hint: 'inside, across the bottom', side: 1 },
@@ -89,7 +93,7 @@ export class Handles {
     tag.append(title, input, unit);
     root.append(grip, tag);
     host.append(root);
-    const item = { name, about, root, grip, input };
+    const item = { name, about, root, grip, tag, input };
     for (const element of [grip, input]) element.addEventListener('focus', () => this.focus(name));
     root.addEventListener('pointerenter', () => {
       if (!this.held) this.focus(name);
@@ -178,12 +182,36 @@ export class Handles {
     this.spots = spotsNow;
     const { clientWidth: w, clientHeight: h } = this.stage.host,
       { top, bottom, left } = this.stage.margins;
-    for (const { name, root, about } of this.items) {
-      if (root.hidden) continue;
-      const { x, y } = this.stage.project(spotsNow[name].at);
-      const fits = about.side > 0 ? x + TAG_ROOM < w : x > TAG_ROOM;
-      root.classList.toggle('stacked', !fits);
-      root.style.translate = `${Math.min(w - 26, Math.max(left + 26, x)).toFixed(1)}px ${Math.min(h - bottom - 24, Math.max(top + 24, y)).toFixed(1)}px`;
+    const seen = this.items
+      .filter(({ root }) => !root.hidden)
+      .map(({ name, root, about, tag }) => {
+        const wide = tag.offsetWidth,
+          { x, y } = this.stage.project(spotsNow[name].at),
+          room = TAG_GAP + wide + (root.classList.contains('stacked') ? STACKED_IS_SLIMMER : 0),
+          stacked = (about.side > 0 ? w - x : x - left) < room - MAY_SHIFT,
+          under = stacked && name === 'floor',
+          inner = stacked ? wide / 2 + 4 : 26,
+          outer = stacked ? inner : TAG_GAP + wide,
+          [before, after] = about.side > 0 ? [inner, outer] : [outer, inner],
+          above = stacked && !under ? EDGE + TAG_TALL : EDGE,
+          below = under ? EDGE + TAG_TALL : EDGE,
+          at = {
+            x: Math.min(w - after, Math.max(left + before, x)),
+            y: Math.min(h - bottom - below, Math.max(top + above, y)),
+          },
+          start = stacked ? at.x - wide / 2 : about.side > 0 ? at.x + 26 : at.x - TAG_GAP - wide,
+          high = stacked ? at.y + (under ? 26 : -28 - TAG_TALL) : at.y - 29;
+        return { root, tag, stacked, at, start, end: start + wide + 8, high };
+      });
+    const placed = [];
+    for (const { root, tag, stacked, at, start, end, high } of seen.toSorted((a, b) => a.high - b.high)) {
+      let now = high;
+      for (const other of placed)
+        if (start < other.end && end > other.start && now < other.low && now + TAG_TALL > other.high) now = other.low;
+      placed.push({ start, end, high: now, low: now + TAG_TALL + 2 });
+      root.classList.toggle('stacked', stacked);
+      root.style.translate = `${at.x.toFixed(1)}px ${at.y.toFixed(1)}px`;
+      tag.style.translate = now === high ? '' : `${stacked ? '-50%' : '0'} ${(now - high).toFixed(1)}px`;
     }
   }
 }
