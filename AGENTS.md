@@ -21,6 +21,8 @@ user can use a tape measure and has never 3D printed
 - Markdown is wrapped at 120 characters and its tables line up. `mise run fix` does both; keep table cells short.
 - Python runs with `uv run`, and its packages are in `pyproject.toml`. Every function has types, and data from outside
   gets a `TypedDict` or a small class where it comes in. `mise run lint:types` checks it.
+- Scripts are TypeScript; Node and mise run them as they are. No `any`, no `!`: data from outside is `unknown` until a
+  function has checked it, and `sure()` in `site/typed.ts` says what is missing. `mise run lint:types` checks this too.
 - Tasks are scripts in `mise/tasks/`. Declare metadata with `#MISE` and arguments with `#USAGE`; do not parse `$1`.
 
 | When                          | Run                                       |

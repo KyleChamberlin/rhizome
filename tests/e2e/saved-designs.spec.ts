@@ -1,3 +1,4 @@
+import type { designFile } from '../../site/model.ts';
 import { expect, test } from './designer.ts';
 
 test.describe('Coming back to a design later', () => {
@@ -29,7 +30,7 @@ test.describe('Coming back to a design later', () => {
       { schema_version: 1, cad_version: '0.2.0', config: { pole_d: '65;cube(10)' } },
       'pole_d must be a finite number',
     ],
-  ]) {
+  ] as const) {
     test(`a file that ${problem} is refused and the current design kept`, async ({ designer }) => {
       await designer.measure({ 'Floor diameter': 164 });
       await designer.openDesign(contents);
@@ -41,7 +42,8 @@ test.describe('Coming back to a design later', () => {
   test('an opened design keeps a closed back the slider would round away', async ({ designer }) => {
     await designer.openDesign({ schema_version: 1, cad_version: '0.6.0', config: { closed_back_deg: 5 } });
     const { bytes } = await designer.saveDesign();
-    expect(JSON.parse(new TextDecoder().decode(bytes)).config.closed_back_deg).toBe(5);
+    const saved = JSON.parse(new TextDecoder().decode(bytes)) as ReturnType<typeof designFile>;
+    expect(saved.config.closed_back_deg).toBe(5);
   });
 
   test('reset returns to the standard design', async ({ designer, page }) => {

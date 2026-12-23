@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
-const site = (file) => fileURLToPath(new URL(`./site/${file}`, import.meta.url));
+const site = (file: string) => fileURLToPath(new URL(`./site/${file}`, import.meta.url));
 export default defineConfig({
   root: site(''),
   base: './',

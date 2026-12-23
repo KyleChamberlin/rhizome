@@ -1,16 +1,26 @@
 // SPDX-License-Identifier: MIT
 import * as THREE from 'three';
+import { sure } from '../typed.ts';
 import { color } from './identity.ts';
 import { randomFrom } from './random.ts';
 
-export const canvas = (width, height, draw) => {
+export type Draw = (ctx: CanvasRenderingContext2D) => void;
+
+export const canvas = (
+  width: number,
+  height: number,
+  draw: (ctx: CanvasRenderingContext2D, width: number, height: number) => void,
+) => {
   const element = document.createElement('canvas');
   element.width = width;
   element.height = height;
-  draw(element.getContext('2d'), width, height);
+  draw(sure(element.getContext('2d'), 'A 2d canvas'), width, height);
   return element;
 };
-export const texture = (element, { color = true, repeat } = {}) => {
+export const texture = (
+  element: HTMLCanvasElement,
+  { color = true, repeat }: { color?: boolean; repeat?: [number, number] } = {},
+) => {
   const made = new THREE.CanvasTexture(element);
   if (color) made.colorSpace = THREE.SRGBColorSpace;
   if (repeat) {
@@ -20,11 +30,18 @@ export const texture = (element, { color = true, repeat } = {}) => {
   }
   return made;
 };
-const speckles = (ctx, width, height, count, seed, paint) => {
+const speckles = (
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  count: number,
+  seed: number,
+  paint: (ctx: CanvasRenderingContext2D, x: number, y: number, random: () => number) => void,
+) => {
   const random = randomFrom(seed);
   for (let i = 0; i < count; i++) paint(ctx, random() * width, random() * height, random);
 };
-const dot = (ctx, x, y, radius, color) => {
+const dot = (ctx: CanvasRenderingContext2D, x: number, y: number, radius: number, color: string) => {
   ctx.fillStyle = color;
   ctx.beginPath();
   ctx.arc(x, y, radius, 0, Math.PI * 2);
@@ -51,7 +68,7 @@ export const earth = () =>
       ctx.fillStyle = '#3a271c';
       ctx.fillRect(0, 0, w, h);
       const shades = ['#2a1a12', '#4d3526', '#5d432f', '#1f130d', '#6b4c33'];
-      speckles(ctx, w, h, 5200, 5, (c, x, y, r) => dot(c, x, y, 1 + r() * 5, shades[Math.floor(r() * 5)]));
+      speckles(ctx, w, h, 5200, 5, (c, x, y, r) => dot(c, x, y, 1 + r() * 5, sure(shades[Math.floor(r() * 5)])));
       speckles(ctx, w, h, 70, 9, (c, x, y, r) => dot(c, x, y, 2 + r() * 4, '#e9e2d2'));
     }),
     { repeat: [1, 1] },
@@ -64,7 +81,7 @@ export const moss = () =>
       ctx.fillRect(0, 0, w, h);
       const shades = ['#7d8f3c', '#46561f', '#94a34d', '#38461a', '#a8a35c'];
       speckles(ctx, w, h, 5200, 3, (c, x, y, r) => {
-        c.strokeStyle = shades[Math.floor(r() * 5)];
+        c.strokeStyle = sure(shades[Math.floor(r() * 5)]);
         c.lineWidth = 1 + r() * 2;
         const turn = r() * 6.3,
           reach = 6 + r() * 16;
@@ -172,7 +189,7 @@ export const glow = () =>
     }),
   );
 
-export const measuringTape = (long, every) =>
+export const measuringTape = (long: number, every: number) =>
   texture(
     canvas(4096, 72, (ctx, w, h) => {
       ctx.fillStyle = color('tape');

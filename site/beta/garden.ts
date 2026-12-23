@@ -1,11 +1,16 @@
 // SPDX-License-Identifier: MIT
 import * as THREE from 'three';
+import type { Plan } from '../model.ts';
+import { sure } from '../typed.ts';
 import { Plant } from './plant.ts';
 import { Pole } from './pole.ts';
 import { Pot } from './pot.ts';
+import type { Shown } from './saved.ts';
+import type { KnobName, Shape } from './shape.ts';
+import type { Stage, View } from './stage.ts';
 
-const spring = (stiff, damp) => ({ value: 0, speed: 0, stiff, damp });
-const settle = (state, step) => {
+const spring = (stiff: number, damp: number) => ({ value: 0, speed: 0, stiff, damp });
+const settle = (state: ReturnType<typeof spring>, step: number) => {
   const small = Math.min(step, 0.03);
   state.speed += (-state.value * state.stiff - state.speed * state.damp) * small;
   state.value += state.speed * small;
@@ -14,17 +19,23 @@ const settle = (state, step) => {
 const ROOM_FOR_LABELS = 64;
 
 export class Garden {
-  constructor(stage) {
+  stage: Stage;
+  pot = new Pot();
+  pole = new Pole();
+  plant = new Plant();
+  group = new THREE.Group();
+  potWobble = spring(240, 9);
+  poleWobble = spring(200, 8);
+  shape: Shape | undefined;
+  plan: Plan | undefined;
+  potKey: string | undefined;
+  axis = 0;
+  opening = 0;
+  constructor(stage: Stage) {
     this.stage = stage;
-    this.pot = new Pot();
-    this.pole = new Pole();
-    this.plant = new Plant();
-    this.group = new THREE.Group();
     this.group.add(this.pot.group, this.pole.group, this.plant.group);
-    this.potWobble = spring(240, 9);
-    this.poleWobble = spring(200, 8);
   }
-  show(shape, plan) {
+  show(shape: Shape, plan: Plan) {
     const { config, dimensions } = plan;
     this.shape = shape;
     this.plan = plan;
@@ -45,19 +56,19 @@ export class Garden {
     this.plant.grow(this.climb + 3);
   }
   get climb() {
-    const { config } = this.plan;
+    const { config } = sure(this.plan, 'The plan');
     return (config.section_count * config.section_length) / 10;
   }
   get tall() {
-    return this.plan.dimensions.total_h / 10;
+    return sure(this.plan, 'The plan').dimensions.total_h / 10;
   }
-  nudge(knob, amount) {
+  nudge(knob: KnobName, amount: number) {
     const push = Math.max(-1.1, Math.min(1.1, amount * 0.12));
     if (['floor', 'opening', 'soil'].includes(knob)) this.potWobble.speed += push * 0.5;
     else this.poleWobble.speed += push * 0.4;
     this.plant.rustle(Math.abs(push) * 0.5);
   }
-  frame(step, narrow) {
+  frame(step: string, narrow: boolean): View {
     const { pot, tall } = this,
       wide = pot.radius(pot.height) * 2;
     if (step === 'pot')
@@ -70,7 +81,7 @@ export class Garden {
       };
     const bare = !pot.shown.pot && !pot.shown.soil,
       labels = narrow && step === 'pole' ? ROOM_FOR_LABELS : 24,
-      foot = this.plan.dimensions.anchor_d / 10;
+      foot = sure(this.plan, 'The plan').dimensions.anchor_d / 10;
     return {
       target: new THREE.Vector3(0, tall * 0.5, 0),
       width: Math.max(bare ? foot * 1.15 : wide * 1.25, labels, this.plant.away ? 0 : this.plant.span * 0.92),
@@ -79,7 +90,7 @@ export class Garden {
       tilt: 0.1,
     };
   }
-  reveal({ plant, pot, soil }) {
+  reveal({ plant, pot, soil }: Shown) {
     this.plant.away = !plant;
     this.pot.shown = { pot, soil };
     this.pot.dress();
@@ -88,15 +99,15 @@ export class Garden {
     this.group.position.y = this.pot.shown.pot ? 0 : this.stage.ground({ x: 0, z: 0 });
   }
   holdPot() {
-    this.opening = (this.opening ?? 0) + 1;
+    this.opening += 1;
     return this.opening;
   }
-  openPot(open) {
+  openPot(open: number) {
     const from = this.pot.open;
     const run = this.holdPot();
     if (from !== open) this.stage.play(900, (t) => run === this.opening && this.pot.cut(from + (open - from) * t));
   }
-  update(time, step) {
+  update(time: number, step: number) {
     if (!this.stage.still) {
       settle(this.potWobble, step);
       settle(this.poleWobble, step);

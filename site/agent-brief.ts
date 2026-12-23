@@ -1,19 +1,20 @@
 // SPDX-License-Identifier: MIT
-import { LAYOUT, ORDER, ringPlates, STANDS, settings, some } from './print-guide.ts';
+import type { Plate } from './plates.ts';
+import { type KitFacts, LAYOUT, ORDER, ringPlates, STANDS, settings, some } from './print-guide.ts';
 
 export const BRIEF = 'AGENTS.md';
 const DESIGNER = 'https://kylechamberlin.github.io/rhizome/';
-const mm = (value) => String(Number(value.toFixed(1)));
-const row = (cells) => `| ${cells.join(' | ')} |`;
+const mm = (value: number) => String(Number(value.toFixed(1)));
+const row = (cells: (string | number)[]) => `| ${cells.join(' | ')} |`;
 
-const plateText = ({ name, items }, i, names) =>
+const plateText = ({ name, items }: Plate, i: number, names: KitFacts['names']) =>
   [
     `### Plate ${i + 1}: ${name}`,
     '',
     ...items.map(({ id, x, y }) => `- ${names[id]} (\`stl/${id}.stl\`), centre at x ${mm(x)}, y ${mm(y)}`),
   ].join('\n');
 
-export function agentBrief({ plan, plates, area, names, printer, hasLayout, notes }) {
+export function agentBrief({ plan, plates, area, names, printer, hasLayout, notes }: KitFacts) {
   const { pole_d, bed_z, lock_radial_gap, pot_bottom_d, soil_height, reinforcement, rod_d } = plan.config,
     parts = plan.parts.toSorted((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)),
     total = parts.reduce((sum, { qty }) => sum + qty, 0),
@@ -23,7 +24,7 @@ export function agentBrief({ plan, plates, area, names, printer, hasLayout, note
     apart = ringPlates(plates) > 1;
   const table = [
     row(['Piece', 'File', 'Copies', 'Size in mm', 'Which way up', 'Settings']),
-    row(Array(6).fill('---')),
+    row(Array<string>(6).fill('---')),
     ...parts.map(({ id, qty, size }) =>
       row([names[id], `\`stl/${id}.stl\``, qty, size.map(mm).join(' × '), STANDS[id], settings(id)]),
     ),

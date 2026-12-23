@@ -1,43 +1,68 @@
 // SPDX-License-Identifier: MIT
 import { agentBrief, BRIEF } from './agent-brief.ts';
-import { listed } from './beta/printers.ts';
+import { listed, type Printer } from './beta/printers.ts';
 import { PART_NAMES, plainWarnings } from './beta/words.ts';
-import { kitFiles } from './kit.ts';
-import { readMesh } from './mesh.ts';
+import { type Documents, type Files, kitFiles, type Meshes } from './kit.ts';
+import { type Mesh, readMesh } from './mesh.ts';
+import type { PartId, Plan } from './model.ts';
 import { ORCA_PROFILES } from './orca-profiles.ts';
-import { orcaProject } from './orca-project.ts';
-import { drawPart } from './part-picture.ts';
-import { layPlates } from './plates.ts';
+import { type OrcaPreset, orcaProject } from './orca-project.ts';
+import { drawPart, type Rgb } from './part-picture.ts';
+import { type Area, layPlates, type Plate } from './plates.ts';
 import { GUIDE, LAYOUT, printGuide } from './print-guide.ts';
+import { sure } from './typed.ts';
 
 const FERN = '#7fb069';
-const rgb = (color) => [1, 3, 5].map((at) => Number.parseInt(color.slice(at, at + 2), 16));
+const rgb = (color: string): Rgb => {
+  const channel = (at: number) => Number.parseInt(color.slice(at, at + 2), 16);
+  return [channel(1), channel(3), channel(5)];
+};
 
-function areaOf({ config }, profile) {
+function areaOf({ config }: Plan, profile: OrcaPreset | undefined): Area {
   const { bed_x, bed_y } = config;
   if (!profile) return { width: bed_x, depth: bed_y };
   const [width, depth] = [Math.min(bed_x, profile.bed[0]), Math.min(bed_y, profile.bed[1])],
-    space = [(profile.bed[0] - width) / 2, (profile.bed[1] - depth) / 2];
-  return { width, depth, avoid: profile.avoid?.map((edge, i) => edge - space[i % 2]) };
+    [sideX, sideY] = [(profile.bed[0] - width) / 2, (profile.bed[1] - depth) / 2],
+    { avoid } = profile;
+  return { width, depth, avoid: avoid && [avoid[0] - sideX, avoid[1] - sideY, avoid[2] - sideX, avoid[3] - sideY] };
 }
 
-export function layOut(plan, printer) {
+export function layOut(plan: Plan, printer: Printer | null | undefined) {
   const { bed_x, bed_y, bed_z } = plan.config,
-    name = listed(printer)?.join() === [bed_x, bed_y, bed_z].join() ? `${printer.brand} ${printer.model}` : '',
+    name =
+      printer && listed(printer)?.join() === [bed_x, bed_y, bed_z].join() ? `${printer.brand} ${printer.model}` : '',
     known = ORCA_PROFILES[name],
-    profile = plan.parts.every(({ size }) => size[2] <= known?.bed[2]) ? known : undefined,
+    profile = known && plan.parts.every(({ size }) => size[2] <= known.bed[2]) ? known : undefined,
     area = areaOf(plan, known);
   return { name, profile, area, plates: layPlates(plan.parts, area) };
 }
 
-const layoutOf = ({ profile, area, plates }, meshes, color) =>
-  profile && plates ? orcaProject({ meshes, plates, names: PART_NAMES, profile, area, color }) : null;
-const readAll = (plan, stls) => new Map(plan.parts.map(({ id }) => [id, readMesh(stls.get(id))]));
+export type Kit = Files & { [GUIDE]: string; [BRIEF]: string; [LAYOUT]?: Uint8Array<ArrayBuffer> };
+interface Printing {
+  printer?: Printer | null | undefined;
+  color?: string;
+}
+interface Laid {
+  profile: OrcaPreset | undefined;
+  area: Area;
+  plates: Plate[] | null;
+}
 
-export const layoutFile = (plan, stls, { printer, color = FERN } = {}) =>
+const layoutOf = ({ profile, area, plates }: Laid, meshes: Map<PartId, Mesh>, color: string) =>
+  profile && plates ? orcaProject({ meshes, plates, names: PART_NAMES, profile, area, color }) : null;
+const readAll = (plan: Plan, stls: Meshes) =>
+  new Map(plan.parts.map(({ id }) => [id, readMesh(sure(stls.get(id), id))]));
+
+export const layoutFile = (plan: Plan, stls: Meshes, { printer, color = FERN }: Printing = {}) =>
   layoutOf(layOut(plan, printer), readAll(plan, stls), color);
 
-export function wholeKit(plan, stls, documents, { printer, color = FERN } = {}) {
+export type WholeKit = typeof wholeKit;
+export function wholeKit(
+  plan: Plan,
+  stls: Meshes,
+  documents: Documents,
+  { printer, color = FERN }: Printing = {},
+): Kit {
   const laid = layOut(plan, printer),
     meshes = readAll(plan, stls),
     layout = layoutOf(laid, meshes, color),

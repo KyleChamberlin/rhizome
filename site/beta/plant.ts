@@ -2,15 +2,16 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { leafTextures } from './leaves.ts';
-import { budsOf, SPECIES, TALLEST } from './species.ts';
+import { type Age, type Bud, budsOf, SPECIES, type Species, type SpeciesId, TALLEST } from './species.ts';
 
 const LEAVES = 60;
 const STEM_STEPS = 460;
 const STEM_SIDES = 7;
+const AGES = [0, 1, 2] satisfies Age[];
 
 const leafSheet = () => {
   const sheet = new THREE.PlaneGeometry(1, 1.25, 12, 16).translate(0, -0.47, 0),
-    { position } = sheet.attributes;
+    position = sheet.getAttribute('position');
   for (let i = 0; i < position.count; i++) {
     const x = position.getX(i),
       y = position.getY(i);
@@ -20,19 +21,18 @@ const leafSheet = () => {
   return sheet;
 };
 
-const visible = (mesh) => {
+const visible = <M extends THREE.Mesh>(mesh: M) => {
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   mesh.frustumCulled = false;
   return mesh;
 };
 
-const withUnderside = (material) => {
+const withUnderside = <M extends THREE.Material>(material: M) => {
   const under = { value: new THREE.Vector4() };
-  material.userData.under = under;
   material.onBeforeCompile = (shader) => {
     shader.uniforms.under = under;
-    const after = (chunk, code) => {
+    const after = (chunk: string, code: string) => {
       const include = `#include <${chunk}>`;
       shader.fragmentShader = shader.fragmentShader.replace(include, `${include}\n${code}`);
     };
@@ -41,31 +41,51 @@ const withUnderside = (material) => {
     after('emissivemap_fragment', 'if (!gl_FrontFacing) totalEmissiveRadiance *= 1.0 - under.a;');
   };
   material.customProgramCacheKey = () => 'underside';
-  return material;
+  return Object.assign(material, { under });
 };
 
+const leafMesh = (sheet: THREE.PlaneGeometry) =>
+  visible(
+    new THREE.InstancedMesh(
+      sheet,
+      withUnderside(
+        new THREE.MeshPhysicalMaterial({
+          alphaTest: 0.5,
+          side: THREE.DoubleSide,
+          emissiveIntensity: 0.1,
+        }),
+      ),
+      LEAVES,
+    ),
+  );
+type Leaves = ReturnType<typeof leafMesh>;
+
 export class Plant {
+  group = new THREE.Group();
+  stemMaterial: THREE.MeshStandardMaterial;
+  stalkMaterial: THREE.MeshStandardMaterial;
+  stem: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+  leaves: [young: Leaves, grown: Leaves, old: Leaves];
+  stalks: THREE.InstancedMesh<THREE.CylinderGeometry, THREE.MeshStandardMaterial>;
+  roots: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+  gust = 0;
+  height = 0;
+  goal = 0;
+  id: SpeciesId = 'monstera';
+  species: Species = SPECIES.monstera;
+  buds: (Bud & { slot: number })[] = [];
+  key: string | null = null;
+  axis = 0;
+  soil = 0;
+  pole = 0;
+  path: THREE.CatmullRomCurve3 | undefined;
+  away = false;
   constructor() {
-    this.group = new THREE.Group();
     this.stemMaterial = new THREE.MeshStandardMaterial({ roughness: 0.6 });
     this.stalkMaterial = new THREE.MeshStandardMaterial({ roughness: 0.8 });
     this.stem = visible(new THREE.Mesh(new THREE.BufferGeometry(), this.stemMaterial));
     const sheet = leafSheet();
-    this.leaves = [0, 1, 2].map(() =>
-      visible(
-        new THREE.InstancedMesh(
-          sheet,
-          withUnderside(
-            new THREE.MeshPhysicalMaterial({
-              alphaTest: 0.5,
-              side: THREE.DoubleSide,
-              emissiveIntensity: 0.1,
-            }),
-          ),
-          LEAVES,
-        ),
-      ),
-    );
+    this.leaves = [leafMesh(sheet), leafMesh(sheet), leafMesh(sheet)];
     this.stalks = visible(
       new THREE.InstancedMesh(
         new THREE.CylinderGeometry(0.11, 0.17, 1, 6).translate(0, 0.5, 0),
@@ -77,23 +97,21 @@ export class Plant {
       new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: '#a98a58', roughness: 0.9 })),
     );
     this.group.add(this.stem, ...this.leaves, this.stalks, this.roots);
-    this.gust = 0;
-    this.height = 0;
-    this.goal = 0;
     this.become('monstera');
   }
-  become(id) {
+  become(id: SpeciesId) {
     this.id = id;
     this.species = SPECIES[id];
-    this.buds = budsOf(id);
+    this.buds = budsOf(id).map((bud) => Object.assign(bud, { slot: 0 }));
     this.key = null;
     const { stem, under, rough = 0.42, sheen = 0.4 } = this.species;
     this.stemMaterial.color.set(stem.color);
     this.stalkMaterial.color.set(stem.stalk ?? stem.color);
     const maps = leafTextures(id),
       color = new THREE.Color(),
-      filled = [0, 0, 0];
-    for (const [age, mesh] of this.leaves.entries()) {
+      filled: [number, number, number] = [0, 0, 0];
+    for (const age of AGES) {
+      const mesh = this.leaves[age];
       mesh.material.map = maps[age];
       mesh.material.emissiveMap = maps[age];
       mesh.material.emissive.set(this.species.colors[0]);
@@ -101,14 +119,15 @@ export class Plant {
       mesh.material.roughness = rough;
       mesh.material.sheen = sheen;
       const { r, g, b } = new THREE.Color(under ?? '#000000');
-      mesh.material.userData.under.value.set(r, g, b, under ? 0.8 : 0);
+      mesh.material.under.value.set(r, g, b, under ? 0.8 : 0);
       mesh.material.needsUpdate = true;
     }
     for (const [i, bud] of this.buds.entries()) {
       bud.slot = filled[bud.age]++;
       this.leaves[bud.age].setColorAt(bud.slot, color.setHSL(0.2 + bud.phase * 0.012, 0.12, 0.88 - (i % 5) * 0.05));
     }
-    for (const [age, mesh] of this.leaves.entries()) {
+    for (const age of AGES) {
+      const mesh = this.leaves[age];
       mesh.count = filled[age];
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     }
@@ -119,7 +138,7 @@ export class Plant {
       shown = this.buds.filter(({ y }) => y < this.goal);
     return 2 * (this.pole + Math.max(0, ...shown.map(({ size }) => size * (stalk + 0.76))));
   }
-  place({ axis, pole, soil }) {
+  place({ axis, pole, soil }: { axis: number; pole: number; soil: number }) {
     if (this.key === [axis, pole, soil].join()) return;
     this.key = [axis, pole, soil].join();
     this.axis = axis;
@@ -147,19 +166,19 @@ export class Plant {
       }),
     );
   }
-  stemPoint(y) {
+  stemPoint(y: number) {
     const wander = Math.sin(y * 0.16) * 0.5 + Math.sin(y * 0.071 + 1) * 0.25,
       reach = this.pole + 0.28 + this.species.stem.radius,
       lean = Math.exp(-y * 0.22) * 4.5;
     return new THREE.Vector3(Math.sin(wander) * reach, this.soil + y, this.axis + Math.cos(wander) * reach + lean);
   }
-  grow(goal) {
+  grow(goal: number) {
     this.goal = Math.min(goal, TALLEST - 5);
   }
-  rustle(strength) {
+  rustle(strength: number) {
     this.gust = Math.min(1.6, this.gust + strength);
   }
-  update(time, step, still) {
+  update(time: number, step: number, still: boolean) {
     if (!this.path) return;
     this.height += (this.goal - this.height) * (still ? 1 : 1 - Math.exp(-step * 3.4));
     this.gust *= Math.exp(-step * 1.6);

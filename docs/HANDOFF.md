@@ -63,10 +63,10 @@ Customizer-compatible JSON format. No silent migration of incompatible versioned
 
 `Plan` contains normalized config, human-readable errors and warnings, dimensions (`anchor_d`, `anchor_x`, `base_h`,
 `connector_engagement`, `guide_seat_depth`, `total_h`, `capacity_ml`, `usable_ml`, minimum dimensions), and `parts` of
-`{id,qty,size:[x,y,z],fits}`. Rust and JS must match within numeric tolerance, including validation at boundaries. SCAD
-asserts are still authoritative and may reject unanticipated combinations. `cadKey` serializes ordered normalized CAD
-params; it is conservative and may cause harmless unnecessary re-renders. Future persistent caches must also include CAD
-version/source hash and engine version.
+`{id,qty,size:[x,y,z],fits}`. Rust and TypeScript must match within numeric tolerance, including validation at
+boundaries. SCAD asserts are still authoritative and may reject unanticipated combinations. `cadKey` serializes ordered
+normalized CAD params; it is conservative and may cause harmless unnecessary re-renders. Future persistent caches must
+also include CAD version/source hash and engine version.
 
 `Worker` receives `{config,parts,source}`. Messages are `progress`, `part` (binary `Uint8Array` and bounds metadata),
 `done` or `error`. Each job has its own worker, which is stopped when the job ends. Commit the mesh map only when all

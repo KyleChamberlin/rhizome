@@ -3,9 +3,9 @@ import { spawnSync } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { test } from 'node:test';
+import { type TestContext, test } from 'node:test';
 
-async function lint(t, source) {
+async function lint(t: TestContext, source: string) {
   const dir = await mkdtemp(join(tmpdir(), 'scad-'));
   t.after(() => rm(dir, { recursive: true }));
   await writeFile(join(dir, 'part.scad'), source);
@@ -29,7 +29,7 @@ for (const [name, source, finding] of [
   ],
   ['an unused variable', 'module peg() { spare = 3; cube(1); }\npeg();\n', /part\.scad:1:16: W2007: Variable `spare`/],
   ['a leftover debug modifier', '#cube(1);\n', /part\.scad:1:1: I0003/],
-])
+] as const)
   test(`OpenSCAD lint reports ${name}`, async (t) => {
     const { status, stderr } = await lint(t, source);
     assert.equal(status, 1);

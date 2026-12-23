@@ -1,5 +1,11 @@
 import { expect, test } from './designer.ts';
 
+declare global {
+  interface Window {
+    draws: number;
+  }
+}
+
 test.describe('Seeing the pole before printing it', () => {
   test('the drawing and key dimensions follow the measurements', async ({ designer, page }) => {
     await designer.open();
@@ -34,14 +40,14 @@ test.describe('Seeing the pole before printing it', () => {
       };
     });
     const draws = () => page.evaluate(() => window.draws);
-    const drawnWhile = async (action) => {
+    const drawnWhile = async (action: () => Promise<unknown>) => {
       const before = await draws();
       await action();
       return (await draws()) - before;
     };
     const comesToRest = () =>
       expect.poll(() => drawnWhile(() => page.waitForTimeout(300)), { timeout: 20_000 }).toBe(0);
-    const redrawsAfter = async (action) => {
+    const redrawsAfter = async (action: () => Promise<unknown>) => {
       const before = await draws();
       await action();
       await expect.poll(draws).toBeGreaterThan(before);
@@ -57,8 +63,9 @@ test.describe('Seeing the pole before printing it', () => {
     await redrawsAfter(() => canvas.dragTo(canvas, { targetPosition: { x: 40, y: 40 } }));
     await redrawsAfter(() => page.setViewportSize({ width: 900, height: 700 }));
     await redrawsAfter(() =>
-      canvas.evaluate(async (element) => {
-        const context = element.getContext('webgl2').getExtension('WEBGL_lose_context');
+      canvas.evaluate(async (element: HTMLCanvasElement) => {
+        const context = element.getContext('webgl2')?.getExtension('WEBGL_lose_context');
+        if (!context) throw Error('No WebGL context to lose');
         const lost = new Promise((resolve) => element.addEventListener('webglcontextlost', resolve, { once: true }));
         context.loseContext();
         await lost;
@@ -70,9 +77,10 @@ test.describe('Seeing the pole before printing it', () => {
   test('without 3D graphics the kit still works and the drawing remains', async ({ designer, page }) => {
     await page.addInitScript(() => {
       const getContext = HTMLCanvasElement.prototype.getContext;
-      HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
-        return type.startsWith('webgl') ? null : getContext.call(this, type, ...rest);
-      };
+      HTMLCanvasElement.prototype.getContext = new Proxy(getContext, {
+        apply: (target, canvas: unknown, args) =>
+          String(args[0]).startsWith('webgl') ? null : Reflect.apply(target, canvas, args),
+      });
     });
     await designer.open();
     await designer.generate();

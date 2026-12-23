@@ -4,6 +4,7 @@ import "hk:/Builtins.pkl"
 min_hk_version = "2.18.0"
 fail_fast = false
 
+local dependencies = List("package.json", "pnpm-lock.yaml", "mise.toml")
 local released = List("cad/*.*", "cad/docs/**", "cad/stl/**", "site/assets/**")
 
 steps {
@@ -16,7 +17,7 @@ steps {
   ["ruff"] = Builtins.ruff
   ["ruff-format"] = Builtins.ruff_format
   ["types"] {
-    glob = List("**/*.py", "pyproject.toml", "uv.lock")
+    glob = List("**/*.py", "**/*.ts", "core/**", "tsconfig.json", "pyproject.toml", "uv.lock") + dependencies
     check = "mise run lint:types"
   }
   ["rustfmt"] {
@@ -77,8 +78,6 @@ steps {
     check = "mise run test:unit"
   }
 }
-
-local dependencies = List("package.json", "pnpm-lock.yaml", "mise.toml")
 
 local acceptance = new Mapping<String, Step> {
   ["test-e2e"] {

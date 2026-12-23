@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
-import { standingSections } from '../how-to.ts';
+import { type StepId, standingSections } from '../how-to.ts';
+import type { Config, Plan } from '../model.ts';
 
 const NOTHING = {
   rings: 0,
@@ -24,25 +25,38 @@ const NOTHING = {
   climb: 0,
   cut: 1,
 };
-const STANDING = Object.fromEntries(
-  ['foot', 'tube', 'stick', 'filling', 'soil', 'plant', 'cap', 'wick', 'tank', 'water', 'lid', 'ties'].map((key) => [
-    key,
-    1,
-  ]),
-);
-export const startOf = (plan) => {
+export type BuildState = typeof NOTHING;
+interface Act {
+  time: number;
+  to: Partial<BuildState>;
+}
+const STANDING = {
+  foot: 1,
+  tube: 1,
+  stick: 1,
+  filling: 1,
+  soil: 1,
+  plant: 1,
+  cap: 1,
+  wick: 1,
+  tank: 1,
+  water: 1,
+  lid: 1,
+  ties: 1,
+};
+export const startOf = (plan: Plan): BuildState => {
   const sections = standingSections(plan);
   return plan.parts.some(({ id }) => id === 'anchor')
     ? { ...NOTHING, reach: plan.config.section_count }
     : { ...NOTHING, ...STANDING, sections, moss: sections, guides: sections, reach: sections, cut: 0 };
 };
 
-const level = ({ sections }, { reinforcement }, pace = 1) => [
+const level = ({ sections }: Pick<BuildState, 'sections'>, { reinforcement }: Config, pace = 1): Act[] => [
   { time: 1300 * pace, to: { sections: sections + 1 } },
   { time: 1500 * pace, to: { moss: sections + 1 } },
   ...(reinforcement ? [{ time: 800 * pace, to: { guides: sections + 1 } }] : []),
 ];
-export const ACTS = {
+export const ACTS: Record<StepId, (state: BuildState, config: Config) => Act[]> = {
   rings: () => [{ time: 2600, to: { rings: 1 } }],
   off: () => [
     { time: 900, to: { lid: 0, water: 0 } },

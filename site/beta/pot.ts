@@ -1,21 +1,56 @@
 // SPDX-License-Identifier: MIT
 import * as THREE from 'three';
+import { sure } from '../typed.ts';
 import { randomFrom } from './random.ts';
+import type { Shown } from './saved.ts';
 import { snowOnRim } from './snow.ts';
 import { clay, earth } from './textures.ts';
 
 const WALL = 0.75;
 const LIP = 2.6;
 const CUT_HALF_ANGLE = 1.2;
-const GLAZES = ['#c96a45', '#e9dcc3', '#2f5d73', '#7c9a6a', '#e0a63a'];
+const GLAZES = ['#c96a45', '#e9dcc3', '#2f5d73', '#7c9a6a', '#e0a63a'] satisfies [string, ...string[]];
+
+export interface PotSize {
+  floor: number;
+  opening: number;
+  soil: number;
+  axis: number;
+  pole: number;
+}
+type Surface = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+interface Rim {
+  x: number;
+  y: number;
+  z: number;
+  t: number;
+  facing: THREE.Vector3;
+  first: boolean;
+}
 
 export class Pot {
+  group = new THREE.Group();
+  planes: [THREE.Plane, THREE.Plane] = [new THREE.Plane(), new THREE.Plane()];
+  open = 0;
+  soilShare = 1;
+  glaze = 0;
+  snow = 0;
+  shown: Pick<Shown, 'pot' | 'soil'> = { pot: true, soil: true };
+  size: PotSize | undefined;
+  clay: THREE.MeshStandardMaterial;
+  clayInside: THREE.MeshStandardMaterial;
+  earth: THREE.MeshStandardMaterial;
+  earthInside: THREE.MeshStandardMaterial;
+  stone: THREE.MeshStandardMaterial;
+  body: Surface;
+  saucer: Surface;
+  top: Surface;
+  side: Surface;
+  earthCut: Surface;
+  clayCut: Surface;
+  rimSnow: Surface;
+  stones: THREE.InstancedMesh<THREE.IcosahedronGeometry, THREE.MeshStandardMaterial>;
   constructor() {
-    this.group = new THREE.Group();
-    this.planes = [new THREE.Plane(), new THREE.Plane()];
-    this.open = 0;
-    this.soilShare = 1;
-    this.glaze = 0;
     const cut = { clippingPlanes: this.planes, clipIntersection: true, clipShadows: true },
       bump = clay(),
       ground = earth();
@@ -31,7 +66,7 @@ export class Pot {
     this.earth = new THREE.MeshStandardMaterial({ map: ground, bumpMap: ground, bumpScale: 3, roughness: 1, ...cut });
     this.earthInside = new THREE.MeshStandardMaterial({ map: ground, roughness: 1, side: THREE.DoubleSide });
     this.stone = new THREE.MeshStandardMaterial({ color: '#efe8d8', roughness: 0.9, ...cut });
-    const mesh = (material, shadow = true) => {
+    const mesh = (material: THREE.MeshStandardMaterial, shadow = true): Surface => {
       const made = new THREE.Mesh(new THREE.BufferGeometry(), material);
       made.castShadow = shadow;
       made.receiveShadow = true;
@@ -42,8 +77,6 @@ export class Pot {
     this.saucer = mesh(this.clay);
     this.top = mesh(this.earth, false);
     this.side = mesh(this.earth);
-    this.shown = { pot: true, soil: true };
-    this.snow = 0;
     this.earthCut = mesh(this.earthInside, false);
     this.clayCut = mesh(this.clayInside, false);
     this.rimSnow = mesh(new THREE.MeshStandardMaterial({ color: '#dde7f6', roughness: 0.8, ...cut }), false);
@@ -52,7 +85,7 @@ export class Pot {
     this.stones.frustumCulled = false;
     this.group.add(this.stones);
   }
-  snowed(amount) {
+  snowed(amount: number) {
     this.snow = amount;
     this.rimSnow.scale.y = Math.max(0.01, amount);
     this.dress();
@@ -73,26 +106,28 @@ export class Pot {
   nextGlaze() {
     this.useGlaze(this.glaze + 1);
   }
-  useGlaze(number) {
+  useGlaze(number: number) {
     this.glaze = number % GLAZES.length;
-    this.clay.color.set(GLAZES[this.glaze]);
-    this.clayInside.color.set(GLAZES[this.glaze]).multiplyScalar(0.72);
+    const color = GLAZES[this.glaze];
+    if (color === undefined) return;
+    this.clay.color.set(color);
+    this.clayInside.color.set(color).multiplyScalar(0.72);
   }
   get height() {
-    return this.size.soil + LIP;
+    return sure(this.size, 'The pot size').soil + LIP;
   }
-  radius(y) {
-    const { floor, opening } = this.size,
+  radius(y: number) {
+    const { floor, opening } = sure(this.size, 'The pot size'),
       share = Math.min(1, Math.max(0, y / this.height)),
       belly = Math.max(0, floor - opening) * 0.35;
     return (floor + (opening - floor) * share) / 2 + Math.sin(share * Math.PI) * belly;
   }
-  set(size) {
+  set(size: PotSize) {
     this.size = size;
     const { height } = this,
       steps = 18,
       outside = [new THREE.Vector2(0.01, -WALL)],
-      inside = [];
+      inside: THREE.Vector2[] = [];
     for (let i = 0; i <= steps; i++) {
       const y = (i / steps) * (height - 2.2);
       outside.push(new THREE.Vector2(this.radius(y) + WALL, i ? y : -WALL));
@@ -111,33 +146,36 @@ export class Pot {
     this.replace(
       this.saucer,
       new THREE.LatheGeometry(
-        [
-          [0.01, -1.45],
-          [foot + 1.6, -1.45],
-          [foot + 2.7, 0.1],
-          [foot + 2.3, 0.15],
-          [foot + 1.4, -0.85],
-          [0.01, -0.85],
-        ].map(([x, y]) => new THREE.Vector2(x, y)),
+        (
+          [
+            [0.01, -1.45],
+            [foot + 1.6, -1.45],
+            [foot + 2.7, 0.1],
+            [foot + 2.3, 0.15],
+            [foot + 1.4, -0.85],
+            [0.01, -0.85],
+          ] satisfies [number, number][]
+        ).map(([x, y]) => new THREE.Vector2(x, y)),
         96,
       ),
     );
     this.setSoil(this.soilShare);
   }
-  replace(mesh, geometry) {
+  replace(mesh: Surface, geometry: THREE.BufferGeometry) {
     mesh.geometry.dispose();
     mesh.geometry = geometry;
   }
-  setSoil(share) {
+  setSoil(share: number) {
     this.soilShare = share;
-    const level = this.size.soil * share,
+    const level = sure(this.size, 'The pot size').soil * share,
       rings = 9,
       around = 72,
       reach = this.radius(level),
-      places = [],
-      uvs = [],
-      index = [],
-      lump = (x, z) => Math.sin(x * 1.7) * Math.cos(z * 1.3) * 0.16 + Math.sin(x * 0.6 + z * 0.9) * 0.18;
+      places: number[] = [],
+      uvs: number[] = [],
+      index: number[] = [],
+      lump = (x: number, z: number) =>
+        Math.sin(x * 1.7) * Math.cos(z * 1.3) * 0.16 + Math.sin(x * 0.6 + z * 0.9) * 0.18;
     for (let ring = 0; ring <= rings; ring++)
       for (let i = 0; i <= around; i++) {
         const r = (ring / rings) * reach,
@@ -179,19 +217,26 @@ export class Pot {
     this.stones.instanceMatrix.needsUpdate = true;
     this.cut(this.open);
   }
-  cut(open) {
+  cut(open: number) {
     this.open = open;
-    const { axis, pole } = this.size,
+    const { axis, pole, soil } = sure(this.size, 'The pot size'),
       half = open * CUT_HALF_ANGLE,
-      earthStrips = [],
-      clayStrips = [];
-    for (const [i, side] of [1, -1].entries()) {
-      const along = new THREE.Vector3(Math.sin(half) * side, 0, Math.cos(half)),
+      earthStrips: Rim[] = [],
+      clayStrips: Rim[] = [];
+    for (const [i, plane] of this.planes.entries()) {
+      const side = i ? -1 : 1,
+        along = new THREE.Vector3(Math.sin(half) * side, 0, Math.cos(half)),
         facing = new THREE.Vector3(-Math.cos(half) * side, 0, Math.sin(half)),
         middle = axis * along.z;
-      this.planes[i].setFromNormalAndCoplanarPoint(facing.clone().negate(), new THREE.Vector3(0, 0, axis));
-      const reach = (r) => -middle + Math.sqrt(Math.max(0, middle * middle - axis * axis + r * r));
-      const strip = (into, from, to, bottom, top) => {
+      plane.setFromNormalAndCoplanarPoint(facing.clone().negate(), new THREE.Vector3(0, 0, axis));
+      const reach = (r: number) => -middle + Math.sqrt(Math.max(0, middle * middle - axis * axis + r * r));
+      const strip = (
+        into: Rim[],
+        from: (y: number) => number,
+        to: (y: number) => number,
+        bottom: number,
+        top: number,
+      ) => {
         for (let step = 0; step <= 20; step++) {
           const y = bottom + ((top - bottom) * step) / 20;
           for (const t of [from(y), to(y)])
@@ -203,7 +248,7 @@ export class Pot {
         () => pole * 0.98,
         (y) => reach(this.radius(y)),
         0,
-        this.size.soil * this.soilShare,
+        soil * this.soilShare,
       );
       strip(
         clayStrips,
@@ -224,10 +269,11 @@ export class Pot {
     this.replace(this.clayCut, this.sheet(clayStrips));
     this.dress();
   }
-  sheet(points) {
+  sheet(points: Rim[]) {
     const geometry = new THREE.BufferGeometry(),
-      index = [];
-    for (let i = 2; i < points.length; i += 2) if (!points[i].first) index.push(i - 2, i - 1, i, i, i - 1, i + 1);
+      index: number[] = [];
+    for (const [i, { first }] of points.entries())
+      if (i % 2 === 0 && !first) index.push(i - 2, i - 1, i, i, i - 1, i + 1);
     geometry.setAttribute(
       'position',
       new THREE.Float32BufferAttribute(

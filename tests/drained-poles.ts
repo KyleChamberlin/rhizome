@@ -3,9 +3,10 @@ import { join } from 'node:path';
 import { renderPart } from '../site/cad-job.ts';
 import { DEFAULT, PRESETS, referencePlan } from '../site/model.ts';
 import { placeParts } from '../site/placement.ts';
+import { sure } from '../site/typed.ts';
 import { createEngine, source } from './cad-engine.ts';
 
-const out = process.argv[2];
+const out = sure(process.argv[2], 'The output folder');
 const short = { section_length: 60, section_count: 1 };
 const poles = {
   'standard with a stick': { ...DEFAULT, ...short },
@@ -25,7 +26,7 @@ const rendered = await Promise.all(
   Object.entries(poles).map(async ([name, config], i) => {
     const plan = referencePlan(config);
     if (plan.errors.length) throw Error(`${name}: ${plan.errors.join('; ')}`);
-    const parts = [];
+    const parts: { file: string; x: number; z: number }[] = [];
     for (const { id, x, z } of placeParts(plan, 0)) {
       if (!['anchor', 'base', 'section', 'rod_guide'].includes(id)) continue;
       const file = `${i}-${id}.stl`;

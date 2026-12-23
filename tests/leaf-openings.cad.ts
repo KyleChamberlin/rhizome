@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { lattice, plantOpening } from '../site/beta/openings.ts';
-import { DEFAULT, PRESETS, referencePlan } from '../site/model.ts';
+import { type Config, DEFAULT, PRESETS, referencePlan } from '../site/model.ts';
+import { isList, sure } from '../site/typed.ts';
 import { evaluate } from './cad-engine.ts';
 
 const SHAPES = [1, 2, 3, 4, 5, 6, 7, 8];
@@ -11,28 +12,38 @@ const poles = {
   compact: PRESETS.compact,
   widest: { ...DEFAULT, pole_d: 120, pot_bottom_d: 300, section_length: 100, bed_x: 400, bed_y: 400 },
 };
-const outlines = async (design) => {
+type Point = [x: number, z: number];
+const isPoint = (point: unknown): point is Point =>
+  isList(point) && point.length === 2 && point.every((part) => typeof part === 'number');
+const pointsOf = (text: string) => {
+  const points = JSON.parse(text);
+  assert(isList(points) && points.every(isPoint));
+  return points;
+};
+const outlines = async (design: Config) => {
   const echo = await evaluate(
     design,
     'lid',
     'for(j=[0:rows-1],c=[0:cols-1]) echo(opening=[for(k=[0:perim-1]) let(q=leaf_q(j,c,k)) [q[0]*R*PI/180,q[1]]],row=j);',
   );
   return [...echo.matchAll(/opening = (\[.*\]), row = (\d+)/g)].map(([, points, row]) => ({
-    points: JSON.parse(points),
+    points: pointsOf(sure(points)),
     row: Number(row),
   }));
 };
-const edges = (points) => points.map((point, i) => [point, points[(i + 1) % points.length]]);
-const area = (points) => edges(points).reduce((sum, [[ax, az], [bx, bz]]) => sum + (ax * bz - bx * az) / 2, 0);
-const thinnest = (openings, pole_d) => {
-  const open = new Map();
+type Openings = Awaited<ReturnType<typeof outlines>>;
+const edges = (points: Point[]) =>
+  points.map((point, i): [Point, Point] => [point, sure(points[(i + 1) % points.length])]);
+const area = (points: Point[]) => edges(points).reduce((sum, [[ax, az], [bx, bz]]) => sum + (ax * bz - bx * az) / 2, 0);
+const thinnest = (openings: Openings, pole_d: number) => {
+  const open = new Map<number, number>();
   for (const { points, row } of openings) {
     const xs = points.map(([x]) => x);
     open.set(row, (open.get(row) ?? 0) + Math.max(...xs) - Math.min(...xs));
   }
   return 1 - Math.max(...open.values()) / (Math.PI * pole_d);
 };
-const total = (openings) => openings.reduce((sum, { points }) => sum + area(points), 0);
+const total = (openings: Openings) => openings.reduce((sum, { points }) => sum + area(points), 0);
 
 for (const [name, pole] of Object.entries(poles)) {
   const classic = outlines({ ...pole, leaf_shape: 0 });
@@ -45,13 +56,14 @@ for (const [name, pole] of Object.entries(poles)) {
       for (const { points } of openings)
         for (const [[ax, az], [bx, bz]] of edges(points))
           if (bx < ax - 0.001)
-            assert((Math.abs(bz - az) / (ax - bx)).toFixed(2) >= 1, `ceiling flatter than 45 degrees at ${ax}`);
+            assert(Number((Math.abs(bz - az) / (ax - bx)).toFixed(2)) >= 1, `ceiling flatter than 45 degrees at ${ax}`);
       const xs = openings.map(({ points }) => points.map(([x]) => x)),
         round = Math.PI * pole.pole_d;
       for (const [i, { row }] of openings.entries()) {
-        const next = openings[i + 1]?.row === row ? Math.min(...xs[i + 1]) : null;
-        if (next !== null) assert(next - Math.max(...xs[i]) >= 5.5, `web of ${next - Math.max(...xs[i])} mm`);
-        assert(Math.max(...xs[i]) - Math.min(...xs[i]) < round / 4);
+        const own = sure(xs[i]);
+        const next = openings[i + 1]?.row === row ? Math.min(...sure(xs[i + 1])) : null;
+        if (next !== null) assert(next - Math.max(...own) >= 5.5, `web of ${next - Math.max(...own)} mm`);
+        assert(Math.max(...own) - Math.min(...own) < round / 4);
       }
       const share = total(openings) / total(await classic);
       assert(share > 0.75, `opening area is ${share.toFixed(2)} of the classic leaf`);
@@ -80,7 +92,8 @@ test('every plant gives another opening, and the mix changes with the pattern', 
     SHAPES.map(async (leaf_shape) => JSON.stringify(await outlines({ ...DEFAULT, leaf_shape }))),
   );
   assert.equal(new Set(drawn).size, SHAPES.length);
-  const mix = async (organic_seed) => JSON.stringify(await outlines({ ...DEFAULT, leaf_shape: 8, organic_seed }));
+  const mix = async (organic_seed: number) =>
+    JSON.stringify(await outlines({ ...DEFAULT, leaf_shape: 8, organic_seed }));
   assert.notEqual(await mix(1), await mix(2));
 });
 
@@ -98,8 +111,10 @@ test('the live sketch draws the same openings as the CAD file', async () => {
       assert.equal(drawn.length, rows * columns);
       for (const [i, [, closed, points]] of drawn.entries()) {
         const { leaf } = plantOpening(design, Math.floor(i / columns), i % columns, closed === 'true', 12, 48);
-        for (const [k, [x, z]] of JSON.parse(points).entries())
-          assert(Math.hypot(x - leaf[k][0], z - leaf[k][1]) < 0.001, `leaf ${leaf_shape}, opening ${i}, point ${k}`);
+        for (const [k, [x, z]] of pointsOf(sure(points)).entries()) {
+          const [leafX, leafZ] = sure(leaf[k]);
+          assert(Math.hypot(x - leafX, z - leafZ) < 0.001, `leaf ${leaf_shape}, opening ${i}, point ${k}`);
+        }
       }
     }
 });

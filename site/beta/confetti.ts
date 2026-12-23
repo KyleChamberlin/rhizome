@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: MIT
 import * as THREE from 'three';
+import { sure } from '../typed.ts';
 import { color } from './identity.ts';
 import { paperLeaf } from './leaves.ts';
+import type { Stage } from './stage.ts';
 
 const COUNT = 90;
 const COLORS = ['tape', 'clay-toy', 'leaf', 'sky', 'field', 'sprout'];
 
 export class Confetti {
+  mesh: THREE.InstancedMesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   constructor() {
     this.mesh = new THREE.InstancedMesh(
       new THREE.PlaneGeometry(2.4, 3),
@@ -16,9 +19,10 @@ export class Confetti {
     this.mesh.frustumCulled = false;
     this.mesh.visible = false;
     const colors = COLORS.map(color);
-    for (let i = 0; i < COUNT; i++) this.mesh.setColorAt(i, new THREE.Color(colors[i % COLORS.length]));
+    for (let i = 0; i < COUNT; i++)
+      this.mesh.setColorAt(i, new THREE.Color(sure(colors[i % COLORS.length], 'A colour')));
   }
-  throw(stage, from) {
+  throw(stage: Stage, from: THREE.Vector3) {
     if (stage.still) return;
     const flights = Array.from({ length: COUNT }, () => ({
       speed: new THREE.Vector3((Math.random() - 0.5) * 52, 26 + Math.random() * 40, (Math.random() - 0.3) * 40),

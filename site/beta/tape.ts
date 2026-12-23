@@ -7,11 +7,20 @@ import { measuringTape } from './textures.ts';
 const SHORT = 100;
 const LONG = 500;
 
+export interface Span {
+  from: THREE.Vector3;
+  to: THREE.Vector3;
+}
+
 export class Tape {
+  group = new THREE.Group();
+  short = measuringTape(SHORT, 1);
+  long = measuringTape(LONG, 5);
+  strip: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
+  box: THREE.Mesh<RoundedBoxGeometry, THREE.MeshStandardMaterial>;
+  length = 0;
+  speed = 0;
   constructor() {
-    this.group = new THREE.Group();
-    this.short = measuringTape(SHORT, 1);
-    this.long = measuringTape(LONG, 5);
     const flat = { depthTest: false, depthWrite: false, transparent: true };
     this.strip = new THREE.Mesh(
       new THREE.PlaneGeometry(1, 1).translate(0.5, 0, 0),
@@ -24,10 +33,8 @@ export class Tape {
     this.strip.renderOrder = 20;
     this.box.renderOrder = 21;
     this.group.add(this.strip, this.box);
-    this.length = 0;
-    this.speed = 0;
   }
-  measure({ from, to }, toCamera, step, still) {
+  measure({ from, to }: Span, toCamera: THREE.Vector3, step: number, still: boolean) {
     const along = to.clone().sub(from),
       goal = along.length();
     along.normalize();

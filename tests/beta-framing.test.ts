@@ -12,7 +12,7 @@ const VIEW = { turn: -0.22, tilt: 0.36 };
 
 test('every printer in the list fits on the screen, on a phone and on a desktop', () => {
   for (const [screen, { width, height, margins }] of Object.entries(SCREENS))
-    for (const [name, [x, y, z]] of Object.values(PRINTERS).flatMap(Object.entries)) {
+    for (const [name, [x, y, z]] of Object.values(PRINTERS).flatMap((models) => Object.entries(models))) {
       const bed = { x: x / 10, y: y / 10, z: Math.min(26, z / 10) },
         target = new Vector3(0, bed.z * 0.3, -bed.y / 2),
         corners = printerCorners(bed),
@@ -35,7 +35,7 @@ test('every printer in the list fits on the screen, on a phone and on a desktop'
       camera.updateMatrixWorld();
       for (const corner of corners) {
         const seen = new Vector3(corner.x, corner.y, corner.z).project(camera),
-          at = [(seen.x / 2 + 0.5) * width, (0.5 - seen.y / 2) * height];
+          at: [number, number] = [(seen.x / 2 + 0.5) * width, (0.5 - seen.y / 2) * height];
         assert(at[0] >= margins.left && at[0] <= width - margins.right, `${name} on a ${screen}: ${at}`);
         assert(at[1] >= margins.top && at[1] <= height - margins.bottom, `${name} on a ${screen}: ${at}`);
       }

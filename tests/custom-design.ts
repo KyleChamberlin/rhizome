@@ -1,11 +1,12 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderPart } from '../site/cad-job.ts';
-import { DEFAULT, PRESETS, referencePlan, scadArgs } from '../site/model.ts';
+import { DEFAULT, PRESETS, referencePlan, type Size, scadArgs } from '../site/model.ts';
 import { SIZE_TOLERANCE_MM } from '../site/stl.ts';
+import { sure } from '../site/typed.ts';
 import { createEngine, source } from './cad-engine.ts';
 
-const out = process.argv[2];
+const out = sure(process.argv[2], 'The output folder');
 const designs = {
   custom: {
     ...DEFAULT,
@@ -25,12 +26,12 @@ const sections = {
   monstera: { ...PRESETS.large, leaf_shape: 1 },
   heart: { ...PRESETS.test, leaf_shape: 6 },
 };
-const parts = [];
+const parts: { file: string; size: Size; args: string[] }[] = [];
 for (const [name, config] of Object.entries({ ...designs, ...sections })) {
   const plan = referencePlan(config);
   if (plan.errors.length) throw Error(plan.errors.join('; '));
   for (const { id, size } of plan.parts) {
-    if (sections[name] && id !== 'section') continue;
+    if (name in sections && id !== 'section') continue;
     const file = `${name}-${id}.stl`;
     writeFileSync(join(out, file), (await renderPart(createEngine, source, config, id)).bytes);
     parts.push({ file, size, args: scadArgs(config, id) });

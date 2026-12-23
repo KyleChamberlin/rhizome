@@ -11,7 +11,9 @@ export const FILAMENTS = Object.freeze({
 });
 const DONE = 1e6;
 
-const layered = (material, layer) => {
+export type Plastic = THREE.MeshPhysicalMaterial & { layer: { value: number } };
+
+const layered = <M extends THREE.Material>(material: M, layer: Plastic['layer']) => {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.layer = layer;
     shader.vertexShader = shader.vertexShader
@@ -40,7 +42,7 @@ const layered = (material, layer) => {
   return material;
 };
 
-export const plastic = (color, { clear = false } = {}) => {
+export const plastic = (color: string, { clear = false } = {}): Plastic => {
   const layer = { value: DONE },
     material = layered(
       new THREE.MeshPhysicalMaterial({
@@ -53,10 +55,9 @@ export const plastic = (color, { clear = false } = {}) => {
       }),
       layer,
     );
-  material.userData.layer = layer;
-  return material;
+  return Object.assign(material, { layer });
 };
-export const printTo = (material, height) => {
-  material.userData.layer.value = height;
+export const printTo = (material: Plastic, height: number) => {
+  material.layer.value = height;
 };
-export const printAll = (material) => printTo(material, DONE);
+export const printAll = (material: Plastic) => printTo(material, DONE);

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 import * as THREE from 'three';
 import { stickLength } from '../how-to.ts';
+import type { PartId, Plan } from '../model.ts';
 import { placeParts } from '../placement.ts';
-import { FILAMENTS, plastic, printAll } from './plastic.ts';
+import { FILAMENTS, type Plastic, plastic, printAll } from './plastic.ts';
 import { Sketchbook } from './sketch.ts';
 import { moss } from './textures.ts';
 import { cord, pool } from './watering.ts';
@@ -10,13 +11,40 @@ import { cord, pool } from './watering.ts';
 export const LOCK_TURN = (35 * Math.PI) / 180;
 export const CAD_SCALE = 0.1;
 
+type Filler = THREE.Mesh<THREE.CylinderGeometry, THREE.MeshStandardMaterial>;
+type Stuffing = Filler & { userData: { from: number } };
+export interface Extras {
+  moss: Filler[];
+  filling: Stuffing;
+  cap: Stuffing;
+  water: THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhysicalMaterial>;
+  wick: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+  stick: Filler | null;
+}
+export interface PoleNode {
+  id: PartId;
+  joint: THREE.Group;
+  home: THREE.Vector3;
+}
+
 export class Pole {
+  group = new THREE.Group();
+  sketches = new Sketchbook();
+  color: string = FILAMENTS.Fern;
+  solid: Plastic;
+  clear: Plastic;
+  mossy: THREE.MeshStandardMaterial;
+  water: THREE.MeshPhysicalMaterial;
+  wooden: THREE.MeshStandardMaterial;
+  cotton: THREE.MeshStandardMaterial;
+  nodes: PoleNode[] = [];
+  exact: Map<PartId, THREE.BufferGeometry> | null = null;
+  extras: Extras | undefined;
+  plan: Plan | undefined;
+  hollow = false;
   constructor() {
-    this.group = new THREE.Group();
     this.group.rotation.set(-Math.PI / 2, 0, Math.PI / 2);
     this.group.scale.setScalar(CAD_SCALE);
-    this.sketches = new Sketchbook();
-    this.color = Object.values(FILAMENTS)[0];
     this.solid = plastic(this.color);
     this.clear = plastic('#cfeef2', { clear: true });
     const green = moss();
@@ -30,14 +58,12 @@ export class Pole {
     });
     this.wooden = new THREE.MeshStandardMaterial({ color: '#c99a5b', roughness: 0.7 });
     this.cotton = new THREE.MeshStandardMaterial({ color: '#b4501f', roughness: 0.9 });
-    this.nodes = [];
-    this.exact = null;
   }
-  paint(color) {
+  paint(color: string) {
     this.color = color;
     this.solid.color.set(color);
   }
-  seeThrough(on) {
+  seeThrough(on: boolean) {
     this.hollow = on;
     this.solid.transparent = on;
     this.solid.opacity = on ? 0.32 : 1;
@@ -46,16 +72,17 @@ export class Pole {
     this.hideStuffing();
   }
   hideStuffing() {
-    const { moss, filling, cap } = this.extras ?? { moss: [] };
-    for (const part of [...moss, filling, cap]) if (part) part.visible = !this.hollow;
+    if (!this.extras) return;
+    const { moss, filling, cap } = this.extras;
+    for (const part of [...moss, filling, cap]) part.visible = !this.hollow;
   }
-  material(id) {
+  material(id: PartId) {
     return id === 'reservoir' ? this.clear : this.solid;
   }
-  use(exact) {
+  use(exact: Pole['exact']) {
     this.exact = exact;
   }
-  geometry(id, plan) {
+  geometry(id: PartId, plan: Plan) {
     return this.exact?.get(id) ?? this.sketches.draw(id, plan);
   }
   tidy() {
@@ -63,14 +90,16 @@ export class Pole {
     const { moss, ...others } = this.extras;
     for (const mesh of [...moss, ...Object.values(others)]) mesh?.geometry.dispose();
   }
-  build(plan) {
+  build(plan: Plan) {
     this.plan = plan;
     this.tidy();
     this.group.clear();
     printAll(this.solid);
-    this.extras = { moss: [], filling: null, cap: null, water: null, wick: null, stick: null };
     const { config, dimensions } = plan,
-      r = config.pole_d / 2;
+      r = config.pole_d / 2,
+      moss: Filler[] = [],
+      water = new THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhysicalMaterial>(pool(config, 1), this.water),
+      wick = new THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>(cord(config, 'resting'), this.cotton);
     this.nodes = placeParts(plan, 0).map(({ id, x, z, flipped }) => {
       const joint = new THREE.Group(),
         mesh = new THREE.Mesh(this.geometry(id, plan), this.material(id));
@@ -88,26 +117,27 @@ export class Pole {
         filling.rotation.x = Math.PI / 2;
         filling.position.z = 22 + (config.section_length - 32) / 2;
         joint.add(filling);
-        this.extras.moss.push(filling);
+        moss.push(filling);
       }
-      if (id === 'reservoir') {
-        this.extras.water = new THREE.Mesh(pool(config, 1), this.water);
-        this.extras.wick = new THREE.Mesh(cord(config, 'resting'), this.cotton);
-        joint.add(this.extras.water, this.extras.wick);
-      }
+      if (id === 'reservoir') joint.add(water, wick);
       return { id, joint, home: joint.position.clone() };
     });
-    const stuffing = (from, to) => {
+    const stuffing = (from: number, to: number): Stuffing => {
       const made = new THREE.Mesh(new THREE.CylinderGeometry(r - 8.4, r - 8.4, to - from, 40), this.mossy);
       made.rotation.x = Math.PI / 2;
       made.position.set(dimensions.anchor_x, 0, (from + to) / 2);
-      made.userData.from = from;
       this.group.add(made);
-      return made;
+      return Object.assign(made, { userData: { from } });
     };
     const shoulder = config.soil_height + config.section_count * config.section_length;
-    this.extras.filling = stuffing(24, config.soil_height + 16);
-    this.extras.cap = stuffing(shoulder + 2.6, shoulder + 17);
+    const extras: Extras = {
+      moss,
+      filling: stuffing(24, config.soil_height + 16),
+      cap: stuffing(shoulder + 2.6, shoulder + 17),
+      water,
+      wick,
+      stick: null,
+    };
     if (config.reinforcement) {
       const tall = stickLength(config),
         stick = new THREE.Mesh(new THREE.CylinderGeometry(config.rod_d / 2, config.rod_d / 2, tall, 24), this.wooden);
@@ -115,11 +145,12 @@ export class Pole {
       stick.position.set(dimensions.anchor_x, 0, 3 + tall / 2);
       stick.castShadow = true;
       this.group.add(stick);
-      this.extras.stick = stick;
+      extras.stick = stick;
     }
+    this.extras = extras;
     this.hideStuffing();
   }
-  lift(node, height, turned) {
+  lift(node: PoleNode, height: number, turned: number) {
     node.joint.position.z = node.home.z + height;
     node.joint.rotation.z = turned * LOCK_TURN;
   }

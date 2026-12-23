@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { change, KNOBS, shapeOf, withPrinter } from '../site/beta/shape.ts';
+import { change, KNOBS, type KnobName, type Shape, shapeOf, withPrinter } from '../site/beta/shape.ts';
 import { plainWarnings } from '../site/beta/words.ts';
 import { DEFAULT, designFile, PRESETS, readDesign, referencePlan } from '../site/model.ts';
+import { keysOf, sure } from '../site/typed.ts';
 
 const start = shapeOf(DEFAULT);
-const set = (shape, knob, value) => change(shape, knob, value, referencePlan);
+const set = (shape: Shape, knob: KnobName, value: number) => change(shape, knob, value, referencePlan);
 
 test('the standard design starts untouched, in a pot that widens upwards', () => {
   assert.deepEqual(start.config, DEFAULT);
@@ -76,8 +77,8 @@ test('no pull on any handle ever leaves a design that cannot be made', () => {
   for (const preset of Object.values(PRESETS)) {
     let shape = shapeOf(preset);
     for (let i = 0; i < 400; i++) {
-      const knobs = Object.keys(KNOBS);
-      shape = set(shape, knobs[Math.floor(random() * knobs.length)], random() * 500).shape;
+      const knobs = keysOf(KNOBS);
+      shape = set(shape, sure(knobs[Math.floor(random() * knobs.length)]), random() * 500).shape;
       assert.deepEqual(referencePlan(shape.config).errors, []);
     }
   }

@@ -26,7 +26,7 @@ Before you answer:
 3. **RED.** See a test fail for the right reason. If a grower can notice the change, that is a scenario in `tests/e2e`,
    in the words of someone who has never 3D printed: `mise run test:e2e --grep "<title>"`. A rule underneath gets a unit
    test, too or instead.
-4. **GREEN.** `write-without-comments` while coding. A dimension rule changes in Rust, JavaScript, the CAD file and
+4. **GREEN.** `write-without-comments` while coding. A dimension rule changes in Rust, TypeScript, the CAD file and
    `tests/planner-fixtures.json` and `tests/dimension-limits.json` together. `mise run dev` shows the page.
 5. **Commit** at every GREEN, and again after a refactor: `commit-messages`.
 6. **Hand over** after `mise run check`.
@@ -61,7 +61,7 @@ pictures (`mise run cad:render`), new fixtures and a record.
 - A new colour, font, panel or step in the app, or a change to a principle in `docs/IDENTITY.md`.
 - What a grower is asked for, and what the app does when a pot does not fit (ADR 3).
 - Using an older version because the newest does not work.
-- Dropping the JavaScript planner (ADR 9).
+- Dropping the TypeScript planner (ADR 9).
 - Publishing, pushing, or rewriting commits that exist.
 
 Look facts up yourself. Bring him the choice, what each option costs, and which one you would take.

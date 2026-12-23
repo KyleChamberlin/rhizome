@@ -1,10 +1,15 @@
 // SPDX-License-Identifier: MIT
 import * as THREE from 'three';
-import { howTo, stickLength } from '../how-to.ts';
-import { ACTS, startOf } from './acts.ts';
+import { howTo, type Step, type StepId, stickLength } from '../how-to.ts';
+import type { PartId, Plan } from '../model.ts';
+import { entriesOf, sure } from '../typed.ts';
+import { ACTS, type BuildState, startOf } from './acts.ts';
+import type { Garden } from './garden.ts';
 import { color } from './identity.ts';
-import { CAD_SCALE, LOCK_TURN } from './pole.ts';
-import { tankOutline } from './sketch.ts';
+import { CAD_SCALE, LOCK_TURN, type Pole } from './pole.ts';
+import { type Outline, tankOutline } from './sketch.ts';
+import type { Sound } from './sound.ts';
+import type { Stage, View } from './stage.ts';
 import { cord, pool, poolOutline, WICK_SIDES, WICK_STEPS } from './watering.ts';
 
 const DROP_MM = 150;
@@ -12,13 +17,13 @@ const LANDS = 0.62;
 const GLASS = 9;
 const CUTTING = 9;
 const CRUMBS = 46;
-const TURNING = ['rings', 'tube', 'sections', 'tank'];
-const LAYING = ['foot', 'stick', 'guides', 'lid'];
+const TURNING: (keyof BuildState)[] = ['rings', 'tube', 'sections', 'tank'];
+const LAYING: (keyof BuildState)[] = ['foot', 'stick', 'guides', 'lid'];
 
-const clamp = (x) => Math.min(1, Math.max(0, x));
-const random = (i) => Math.abs(Math.sin(i * 127.1 + 3.7) * 43758.5453) % 1;
-const smooth = (t) => t * t * (3 - 2 * t);
-const drop = (share) => ({
+const clamp = (x: number) => Math.min(1, Math.max(0, x));
+const random = (i: number) => Math.abs(Math.sin(i * 127.1 + 3.7) * 43758.5453) % 1;
+const smooth = (t: number) => t * t * (3 - 2 * t);
+const drop = (share: number) => ({
   height: DROP_MM * (1 - smooth(clamp(share / LANDS))),
   turned: 1 - smooth(clamp((share - LANDS) / (1 - LANDS))),
 });
@@ -28,46 +33,82 @@ const upright = () => {
   group.scale.setScalar(CAD_SCALE);
   return group;
 };
-const section = (outline) =>
+const section = (outline: Outline) =>
   new THREE.ShapeGeometry(
     [1, -1].map(
       (side) => new THREE.Shape(outline.map(([r, z]) => new THREE.Vector2(side * r * CAD_SCALE, z * CAD_SCALE))),
     ),
   );
-const swap = (mesh, geometry) => {
+const swap = (mesh: THREE.Mesh, geometry: THREE.BufferGeometry) => {
   mesh.geometry.dispose();
   mesh.geometry = geometry;
 };
 
+type Made<M extends THREE.Material = THREE.MeshStandardMaterial> = THREE.Mesh<THREE.BufferGeometry, M>;
+interface Fall {
+  kind: keyof Builder['stuff'];
+  share: number;
+  from: number;
+  to: number;
+  near: number;
+  far: number;
+}
+
+const mesh = <M extends THREE.Material>(material: M, shadow = true) => {
+  const made = new THREE.Mesh(new THREE.BufferGeometry(), material);
+  made.castShadow = shadow;
+  made.receiveShadow = true;
+  return made;
+};
+
 export class Builder {
-  constructor(garden, sound) {
+  garden: Garden;
+  stage: Stage;
+  sound: Sound;
+  run = 0;
+  plan: Plan | undefined;
+  steps: Step[] = [];
+  at: number | undefined;
+  last: Partial<Record<keyof BuildState | 'trial', number>> = {};
+  group = new THREE.Group();
+  bench = new THREE.Group();
+  rings = upright();
+  lower: Made<Pole['solid']>;
+  upper: Made<Pole['solid']>;
+  lowerMark: Made;
+  longMark: Made;
+  shortMark: Made;
+  turning = new THREE.Group();
+  trial = new THREE.Group();
+  tank = upright();
+  cut = new THREE.Plane(new THREE.Vector3(0, 0, -1));
+  tankBody: Made;
+  tankWater: Made;
+  tankFace: Made;
+  waterFace: Made;
+  tankWick: Made<Pole['cotton']>;
+  glass: Made<THREE.MeshPhysicalMaterial>;
+  glassRadius: number | undefined;
+  caught: Made<Pole['water']>;
+  ties: Made;
+  tieBands: Made | undefined;
+  stream: Made<Pole['water']>;
+  crumbs: THREE.InstancedMesh<THREE.IcosahedronGeometry, THREE.MeshStandardMaterial>;
+  stuff: Record<'moss' | 'soil' | 'water', THREE.MeshStandardMaterial>;
+  constructor(garden: Garden, sound: Sound) {
     this.garden = garden;
     this.stage = garden.stage;
     this.sound = sound;
-    this.run = 0;
-    const { pole, pot } = garden,
-      mesh = (material, shadow = true) => {
-        const made = new THREE.Mesh(new THREE.BufferGeometry(), material);
-        made.castShadow = shadow;
-        made.receiveShadow = true;
-        return made;
-      };
-    this.group = new THREE.Group();
-    this.bench = new THREE.Group();
-    this.rings = upright();
+    const { pole, pot } = garden;
     this.lower = mesh(pole.solid);
     this.upper = mesh(pole.solid);
     this.lowerMark = mesh(new THREE.MeshStandardMaterial({ color: color('ink') }), false);
     this.longMark = mesh(this.lowerMark.material, false);
     this.shortMark = mesh(this.lowerMark.material, false);
-    this.turning = new THREE.Group();
     this.turning.add(this.upper, this.longMark, this.shortMark);
     this.rings.add(this.lower, this.lowerMark, this.turning);
-    this.trial = new THREE.Group();
-    this.tank = upright();
     this.tank.position.y = GLASS;
-    this.cut = new THREE.Plane(new THREE.Vector3(0, 0, -1));
-    const halved = (options) =>
+    const halved = (options: THREE.MeshStandardMaterialParameters) =>
       new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, clippingPlanes: [this.cut], ...options });
     this.tankBody = mesh(halved({ color: '#c9dedb', roughness: 0.5 }));
     this.tankWater = mesh(halved({ color: '#4fc3dd', roughness: 0.2 }), false);
@@ -100,7 +141,7 @@ export class Builder {
     this.group.add(this.bench, this.ties, this.stream, this.crumbs);
     this.group.visible = false;
   }
-  open(plan) {
+  open(plan: Plan) {
     this.plan = plan;
     this.steps = howTo(plan);
     this.garden.holdPot();
@@ -117,7 +158,8 @@ export class Builder {
     this.garden.pot.setSoil(1);
   }
   build() {
-    const { garden, plan } = this,
+    const { garden } = this,
+      plan = sure(this.plan, 'The plan'),
       { config } = plan,
       { pole, pot, plant } = garden,
       r = config.pole_d / 2,
@@ -131,7 +173,7 @@ export class Builder {
     this.tankBody.geometry = pole.geometry('reservoir', plan);
     swap(this.tankFace, section(tankOutline(config)));
     this.turning.position.z = 3;
-    const mark = (into, tall, degrees, from) => {
+    const mark = (into: Made, tall: number, degrees: number, from: number) => {
       const turn = THREE.MathUtils.degToRad(degrees);
       swap(into, new THREE.BoxGeometry(0.8, 1.8, tall));
       into.position.set(Math.cos(turn) * r, Math.sin(turn) * r, from + tall / 2);
@@ -145,14 +187,16 @@ export class Builder {
     swap(
       this.glass,
       new THREE.LatheGeometry(
-        [
-          [0, 0.02],
-          [wide * 0.8, 0.02],
-          [wide, GLASS],
-          [wide - 0.18, GLASS],
-          [wide * 0.8 - 0.2, 0.7],
-          [0, 0.7],
-        ].map(([x, y]) => new THREE.Vector2(x, y)),
+        (
+          [
+            [0, 0.02],
+            [wide * 0.8, 0.02],
+            [wide, GLASS],
+            [wide - 0.18, GLASS],
+            [wide * 0.8 - 0.2, 0.7],
+            [0, 0.7],
+          ] satisfies Outline
+        ).map(([x, y]) => new THREE.Vector2(x, y)),
         48,
       ),
     );
@@ -160,7 +204,7 @@ export class Builder {
     swap(this.stream, new THREE.CylinderGeometry(0.22, 0.16, 1, 12).translate(0, 0.5, 0));
     const soil = config.soil_height * CAD_SCALE,
       middle = new THREE.Vector3(0, 0, garden.axis),
-      bands = [3, 6.4].map((high) => {
+      band = (high: number) => {
         const stem = plant.stemPoint(high),
           front = stem.z - garden.axis + 0.55,
           back = small + 0.12;
@@ -177,29 +221,30 @@ export class Builder {
           }),
           true,
         );
-      });
-    swap(this.ties, new THREE.TubeGeometry(bands[0], 90, 0.13, 6, true));
+      };
+    swap(this.ties, new THREE.TubeGeometry(band(3), 90, 0.13, 6, true));
     this.tieBands ??= new THREE.Mesh(new THREE.BufferGeometry(), this.ties.material);
     this.ties.add(this.tieBands);
-    swap(this.tieBands, new THREE.TubeGeometry(bands[1], 90, 0.13, 6, true));
+    swap(this.tieBands, new THREE.TubeGeometry(band(6.4), 90, 0.13, 6, true));
   }
-  async play(at) {
+  async play(at: number) {
     const run = ++this.run,
-      { stage, plan } = this,
+      { stage } = this,
+      plan = sure(this.plan, 'The plan'),
       state = startOf(plan);
     for (const { id } of this.steps.slice(0, at)) this.finish(state, id);
     this.at = at;
     this.last = {};
     this.draw(state);
     await stage.play(650, () => {});
-    for (const { time, to } of ACTS[this.steps[at].id](state, plan.config)) {
+    for (const { time, to } of ACTS[sure(this.steps[at], 'The step').id](state, plan.config)) {
       if (run !== this.run) return;
       const from = { ...state };
       await stage.play(
         time,
         (t) => {
           if (run !== this.run) return;
-          for (const [key, end] of Object.entries(to)) state[key] = from[key] + (end - from[key]) * t;
+          for (const [key, end] of entriesOf(to)) state[key] = from[key] + (end - from[key]) * t;
           this.draw(state);
         },
         { ease: (t) => t },
@@ -208,30 +253,35 @@ export class Builder {
       this.hear(from, to);
     }
   }
-  finish(state, id) {
-    for (const { to } of ACTS[id](state, this.plan.config)) Object.assign(state, to);
+  finish(state: BuildState, id: StepId) {
+    for (const { to } of ACTS[id](state, sure(this.plan, 'The plan').config)) Object.assign(state, to);
   }
-  hear(from, to) {
-    const grew = (keys) => keys.some((key) => to[key] > from[key]);
+  hear(from: BuildState, to: Partial<BuildState>) {
+    const grew = (keys: (keyof BuildState)[]) =>
+      keys.some((key) => {
+        const end = to[key];
+        return end !== undefined && end > from[key];
+      });
     if (grew(TURNING)) {
       this.stage.shake = 0.35;
       this.sound.snap();
     } else if (grew(LAYING)) this.sound.tick();
   }
-  changed(name, value) {
+  changed(name: keyof Builder['last'], value: number) {
     if (this.last[name] === value) return false;
     this.last[name] = value;
     return true;
   }
-  draw(state) {
-    const { garden, plan } = this,
+  draw(state: BuildState) {
+    const { garden } = this,
+      plan = sure(this.plan, 'The plan'),
       { config } = plan,
       { pole, pot, plant } = garden,
-      { extras } = pole,
+      extras = sure(pole.extras, 'The stuffing'),
       count = { section: 0, rod_guide: 0 },
       missing = (config.section_count - Math.ceil(state.sections)) * config.section_length,
-      { id } = this.steps[this.at];
-    const share = {
+      { id } = sure(this.steps[sure(this.at, 'The scene')], 'The step');
+    const share: Partial<Record<PartId, () => number>> = {
       anchor: () => state.foot,
       base: () => state.tube,
       section: () => clamp(state.sections - count.section++),
@@ -240,7 +290,7 @@ export class Builder {
       lid: () => state.lid,
     };
     for (const node of pole.nodes) {
-      const done = share[node.id](),
+      const done = sure(share[node.id], `A share for ${node.id}`)(),
         { height, turned } = drop(done),
         sinks = ['reservoir', 'lid'].includes(node.id) ? missing : 0;
       node.joint.visible = done > 0;
@@ -267,7 +317,7 @@ export class Builder {
     plant.grow(state.plant < 0.5 ? 0 : small + (garden.climb + 3 - small) * state.climb);
     this.ties.visible = state.ties > 0 && !stood;
     this.ties.geometry.setDrawRange(0, Math.floor(clamp(state.ties * 2) * 90) * 36);
-    this.tieBands.geometry.setDrawRange(0, Math.floor(clamp(state.ties * 2 - 1) * 90) * 36);
+    sure(this.tieBands, 'The upper tie').geometry.setDrawRange(0, Math.floor(clamp(state.ties * 2 - 1) * 90) * 36);
     this.rings.visible = id === 'rings';
     this.trial.visible = ['wick', 'glass'].includes(id);
     if (this.rings.visible) {
@@ -278,14 +328,14 @@ export class Builder {
     if (this.trial.visible) this.drawTrial(state);
     this.pour(state, missing);
   }
-  stuffTo(mesh, share, from) {
+  stuffTo(mesh: THREE.Mesh<THREE.CylinderGeometry>, share: number, from: number) {
     const { height } = mesh.geometry.parameters;
     mesh.visible = share > 0.01;
     mesh.scale.y = Math.max(0.01, share);
     mesh.position.z = from + (height * share) / 2;
   }
-  drawTrial({ thread, glass }) {
-    const { config } = this.plan,
+  drawTrial({ thread, glass }: BuildState) {
+    const { config } = sure(this.plan, 'The plan'),
       half = Math.floor(WICK_STEPS / 2),
       shown = Math.round(half * smooth(thread)),
       ring = WICK_SIDES * 6,
@@ -300,23 +350,22 @@ export class Builder {
       swap(this.waterFace, section(poolOutline(config, filled)));
     }
     this.caught.visible = glass > 0.4;
-    if (this.caught.visible)
-      swap(
-        this.caught,
-        new THREE.CylinderGeometry(this.glassRadius, this.glassRadius, caught, 40).translate(0, 0.72 + caught / 2, 0),
-      );
+    if (this.caught.visible) {
+      const radius = sure(this.glassRadius, 'The glass');
+      swap(this.caught, new THREE.CylinderGeometry(radius, radius, caught, 40).translate(0, 0.72 + caught / 2, 0));
+    }
   }
-  pour(state, missing) {
-    const { garden, plan } = this,
-      { config } = plan,
+  pour(state: BuildState, missing: number) {
+    const { garden } = this,
+      { config } = sure(this.plan, 'The plan'),
       { axis, pot } = garden,
-      part = (x) => (Number.isInteger(x) ? 0 : x % 1),
+      part = (x: number) => (Number.isInteger(x) ? 0 : x % 1),
       soil = config.soil_height / 10,
       long = config.section_length / 10,
       inside = config.pole_d / 20 - 1.1,
       moss = part(state.moss),
       sections = Math.floor(state.moss);
-    let what = null;
+    let what: Fall | null = null;
     if (moss)
       what = {
         kind: 'moss',
@@ -349,7 +398,7 @@ export class Builder {
     this.crumbs.visible = Boolean(what);
     if (what) this.fall(what, axis);
     const fills =
-      this.steps[this.at].id === 'water' && part(state.water)
+      sure(this.steps[sure(this.at, 'The scene')], 'The step').id === 'water' && part(state.water)
         ? 'pole'
         : state.glass > 0 && state.glass < 0.3
           ? 'trial'
@@ -367,7 +416,7 @@ export class Builder {
       this.stream.scale.y = tall - level + 7;
     }
   }
-  fall({ kind, share, from, to, near, far }, axis) {
+  fall({ kind, share, from, to, near, far }: Fall, axis: number) {
     const matrix = new THREE.Matrix4(),
       drops = kind === 'water',
       centre = drops ? this.bench.position : new THREE.Vector3(0, 0, axis);
@@ -393,11 +442,12 @@ export class Builder {
     }
     this.crumbs.instanceMatrix.needsUpdate = true;
   }
-  frame(narrow) {
-    const { garden, plan } = this,
+  frame(narrow: boolean) {
+    const { garden } = this,
+      plan = sure(this.plan, 'The plan'),
       { config } = plan,
       { pot, axis } = garden,
-      { id } = this.steps[this.at ?? 0],
+      { id } = sure(this.steps[this.at ?? 0], 'The step'),
       soil = config.soil_height / 10,
       long = config.section_length / 10,
       small = config.pole_d / 20,
@@ -406,7 +456,7 @@ export class Builder {
       first = soil + (stood + 1) * long,
       top = soil + config.section_count * long,
       wide = pot.radius(pot.height) * 2,
-      look = (x, y, z, width, height, turn, tilt) => ({
+      look = (x: number, y: number, z: number, width: number, height: number, turn: number, tilt: number) => ({
         target: new THREE.Vector3(x, y, z),
         width,
         height,
@@ -415,7 +465,7 @@ export class Builder {
         corners: [],
       }),
       { x, z } = this.bench.position;
-    const views = {
+    const views: Record<StepId, () => View> = {
       rings: () => look(x, 3, z, small * 5, 11, 0.12, 0.42),
       foot: () => look(0, pot.height * 0.5, 0, wide * 1.35, pot.height * 2 + 4, -0.32, 0.5),
       tube: () => look(0, pot.height * 0.62, 0, wide * 1.35, pot.height * 2 + 6, -0.32, 0.3),

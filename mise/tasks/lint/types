@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-#MISE description="Check the types in all Python code; any finding fails"
+#MISE description="Check the types in all Python and TypeScript code; any finding fails"
+#MISE depends=["build:core"]
 set -euo pipefail
 
 uv sync --locked --quiet
 ty check
+pnpm exec tsc

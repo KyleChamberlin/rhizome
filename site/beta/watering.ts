@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: MIT
 import * as THREE from 'three';
-import { turned } from './sketch.ts';
+import type { Config } from '../model.ts';
+import { type Outline, turned } from './sketch.ts';
 
 const FLOOR = 27.4;
 const CONE = 0.92;
 const CHIMNEY = 5.1;
 
-export function poolOutline({ pole_d, reservoir_height }, share) {
+export function poolOutline({ pole_d, reservoir_height }: Config, share: number): Outline {
   const wall = pole_d / 2 - 3.7,
     cone = pole_d / 2 - 8.4,
     foot = FLOOR + (cone - CHIMNEY) / CONE,
@@ -20,11 +21,11 @@ export function poolOutline({ pole_d, reservoir_height }, share) {
     [wall, top],
     [inner, top],
     [inner, top],
-    ...(top > foot ? [[CHIMNEY, foot]] : []),
+    ...((top > foot ? [[CHIMNEY, foot]] : []) satisfies Outline),
     [cone, FLOOR],
   ];
 }
-export const pool = (config, share) => turned(poolOutline(config, share));
+export const pool = (config: Config, share: number) => turned(poolOutline(config, share));
 
 const TAILS = {
   hanging: [
@@ -36,15 +37,15 @@ const TAILS = {
     [5, 19],
     [0.6, 22],
   ],
-};
+} satisfies Record<string, [y: number, z: number][]>;
 export const WICK_STEPS = 90;
 export const WICK_SIDES = 8;
 export const WICK_TOP = 0.5;
-export function cord({ pole_d, reservoir_height }, tail) {
+export function cord({ pole_d, reservoir_height }: Config, tail: keyof typeof TAILS) {
   const r = pole_d / 2,
     top = reservoir_height - 10,
     foot = FLOOR + (r - 13.5) / CONE,
-    half = (points) =>
+    half = (points: [y: number, z: number][]) =>
       new THREE.CatmullRomCurve3(
         points.map(([y, z]) => new THREE.Vector3(0, y, z)),
         false,
@@ -58,8 +59,8 @@ export function cord({ pole_d, reservoir_height }, tail) {
       [r - 8, FLOOR + 4.5],
       [r - 5.8, FLOOR + 1.6],
     ]);
-  const whole = new (class extends THREE.Curve {
-    getPoint(t, target = new THREE.Vector3()) {
+  const whole = new (class extends THREE.Curve<THREE.Vector3> {
+    override getPoint(t: number, target = new THREE.Vector3()) {
       return t < WICK_TOP ? down.getPoint(t / WICK_TOP, target) : up.getPoint((t - WICK_TOP) / (1 - WICK_TOP), target);
     }
   })();

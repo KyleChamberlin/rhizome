@@ -1,6 +1,17 @@
 // SPDX-License-Identifier: MIT
+import type * as THREE from 'three';
+import { sure } from '../typed.ts';
 import { randomFrom } from './random.ts';
-import { SPECIES } from './species.ts';
+import {
+  type Age,
+  type Fingers,
+  type Heart,
+  type Lance,
+  type LeafLook,
+  SPECIES,
+  type Species,
+  type SpeciesId,
+} from './species.ts';
 import { canvas, texture } from './textures.ts';
 
 const WIDTH = 512;
@@ -11,7 +22,7 @@ const TIP = 634;
 const SIDES = [-1, 1];
 
 const BLADES = {
-  heart(ctx, { wide, lobe }) {
+  heart(ctx: CanvasRenderingContext2D, { wide, lobe }: Heart) {
     for (const side of SIDES) {
       ctx.moveTo(MIDDLE, NECK);
       ctx.bezierCurveTo(
@@ -26,14 +37,14 @@ const BLADES = {
       ctx.closePath();
     }
   },
-  lance(ctx, { wide }) {
+  lance(ctx: CanvasRenderingContext2D, { wide }: Lance) {
     for (const side of SIDES) {
       ctx.moveTo(MIDDLE, NECK);
       ctx.bezierCurveTo(MIDDLE + side * wide * 1.15, NECK + 20, MIDDLE + side * wide * 1.3, 380, MIDDLE, TIP);
       ctx.closePath();
     }
   },
-  fingers(ctx, { pairs, thick, reach, sweep }) {
+  fingers(ctx: CanvasRenderingContext2D, { pairs, thick, reach, sweep }: Fingers) {
     const gap = (TIP - NECK - 130) / pairs;
     for (const side of SIDES) {
       for (let i = 0; i < pairs; i++) {
@@ -75,15 +86,22 @@ const BLADES = {
   },
 };
 
-const PATTERNS = {
+const blade = (ctx: CanvasRenderingContext2D, look: LeafLook) =>
+  look.blade === 'heart'
+    ? BLADES.heart(ctx, look)
+    : look.blade === 'lance'
+      ? BLADES.lance(ctx, look)
+      : BLADES.fingers(ctx, look);
+
+const PATTERNS: Record<NonNullable<Species['pattern']>, (ctx: CanvasRenderingContext2D, species: Species) => void> = {
   gold(ctx) {
     const random = randomFrom(41);
     for (let i = 0; i < 46; i++) {
-      const side = SIDES[i % 2],
+      const side = i % 2 ? 1 : -1,
         y = 60 + random() * 470,
         from = random() * 110,
         long = 50 + random() * 150;
-      ctx.strokeStyle = ['#f1e58a', '#e6d65c', '#fbf4c0'][i % 3];
+      ctx.strokeStyle = sure(['#f1e58a', '#e6d65c', '#fbf4c0'][i % 3]);
       ctx.globalAlpha = 0.45 + random() * 0.45;
       ctx.lineWidth = 3 + random() * 17;
       ctx.beginPath();
@@ -106,7 +124,7 @@ const PATTERNS = {
         for (const [width, alpha] of [
           [26, 0.16],
           [12, 0.4],
-        ]) {
+        ] satisfies [number, number][]) {
           ctx.lineWidth = width;
           ctx.globalAlpha = alpha;
           ctx.beginPath();
@@ -119,7 +137,11 @@ const PATTERNS = {
   },
 };
 
-const veins = (ctx, { blade, pairs = 6, sweep = 84 }, color) => {
+const veins = (
+  ctx: CanvasRenderingContext2D,
+  { blade, pairs = 6, sweep = 84 }: { blade: LeafLook['blade']; pairs?: number; sweep?: number },
+  color: string,
+) => {
   const gap = blade === 'fingers' ? (TIP - NECK - 130) / pairs : 74;
   ctx.lineCap = 'round';
   ctx.strokeStyle = color;
@@ -144,7 +166,7 @@ const veins = (ctx, { blade, pairs = 6, sweep = 84 }, color) => {
     }
 };
 
-const cutOut = (ctx, { cuts = 0, holes = 0, blade }) => {
+const cutOut = (ctx: CanvasRenderingContext2D, { cuts = 0, holes = 0, blade }: LeafLook) => {
   ctx.globalCompositeOperation = 'destination-out';
   for (const side of SIDES) {
     for (let i = 5 - cuts; i < 5; i++) {
@@ -174,7 +196,7 @@ const cutOut = (ctx, { cuts = 0, holes = 0, blade }) => {
   }
 };
 
-export const drawLeaf = (id, age) => {
+export const drawLeaf = (id: SpeciesId, age: Age) => {
   const species = SPECIES[id],
     look = species.ages[age],
     [light, middle, dark] = look.colors ?? species.colors;
@@ -185,27 +207,29 @@ export const drawLeaf = (id, age) => {
     fill.addColorStop(1, dark);
     ctx.fillStyle = fill;
     ctx.beginPath();
-    BLADES[look.blade](ctx, look);
+    blade(ctx, look);
     ctx.fill();
     ctx.globalCompositeOperation = 'source-atop';
     ctx.lineCap = 'round';
-    PATTERNS[species.pattern]?.(ctx, species);
+    if (species.pattern) PATTERNS[species.pattern](ctx, species);
     veins(ctx, look, species.vein);
     cutOut(ctx, look);
   });
 };
 
-const known = new Map();
-export const leafTextures = (id) => {
-  if (!known.has(id))
-    known.set(
-      id,
-      SPECIES[id].ages.map((_, age) => texture(drawLeaf(id, age))),
-    );
-  return known.get(id);
+type Maps = [young: THREE.CanvasTexture, grown: THREE.CanvasTexture, old: THREE.CanvasTexture];
+const known = new Map<SpeciesId, Maps>();
+export const leafTextures = (id: SpeciesId) => {
+  let maps = known.get(id);
+  if (!maps) {
+    const map = (age: Age) => texture(drawLeaf(id, age));
+    maps = [map(0), map(1), map(2)];
+    known.set(id, maps);
+  }
+  return maps;
 };
 
-const silhouette = (wide, tall, edge, blur) =>
+const silhouette = (wide: number, tall: number, edge: number, blur: number) =>
   texture(
     canvas(wide, tall, (ctx) => {
       ctx.filter = blur ? `blur(${blur}px)` : 'none';
@@ -219,7 +243,7 @@ const silhouette = (wide, tall, edge, blur) =>
 export const paperLeaf = () => silhouette(128, 160, 0, 0);
 export const blurredLeaf = () => silhouette(256, 320, 44, 9);
 
-export const leafPicture = (id) =>
+export const leafPicture = (id: SpeciesId) =>
   canvas(120, 120, (ctx) => {
     const tall = 112,
       wide = tall * (WIDTH / HEIGHT) * SPECIES[id].wide;
@@ -234,7 +258,7 @@ export const surprisePicture = () =>
       ['phlebodium', 38, 50, 0.5],
       ['pothos', 82, 50, -0.5],
       ['verrucosum', 60, 66, 0],
-    ]) {
+    ] satisfies [SpeciesId, number, number, number][]) {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(turn);

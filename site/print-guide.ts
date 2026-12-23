@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: MIT
 import { howTo } from './how-to.ts';
-import { HOW_TO_PRINT } from './plates.ts';
+import type { Part, PartId, Plan } from './model.ts';
+import { type Area, HOW_TO_PRINT, type Plate } from './plates.ts';
+import { keysOf, sure } from './typed.ts';
 
 export const GUIDE = 'Start here.html';
 export const LAYOUT = 'rhizome.3mf';
-export const STANDS = {
+export const STANDS: Readonly<Record<PartId, string>> = {
   test_female: 'The edge with the small grooves on the outside goes down.',
   test_male: 'Flat rim down, narrow ring up.',
   anchor: 'Flat plate down, ring up.',
@@ -14,7 +16,7 @@ export const STANDS = {
   lid: 'Smooth side down, rim up.',
   rod_guide: 'Flat. Either side can be down.',
 };
-const JOB = {
+const JOB: Readonly<Record<PartId, string>> = {
   test_female: 'Shows whether the pieces will click together.',
   test_male: 'Shows whether the pieces will click together.',
   anchor: 'Lies on the floor of the pot and holds everything.',
@@ -24,41 +26,68 @@ const JOB = {
   lid: 'Keeps dirt out of the water.',
   rod_guide: 'Keeps the stick in the middle. One in the top of each section.',
 };
-export const ORDER = Object.keys(HOW_TO_PRINT);
+export const ORDER = keysOf(HOW_TO_PRINT);
+export interface KitFacts {
+  plan: Plan;
+  plates: Plate[] | null;
+  area: Area;
+  names: Readonly<Record<PartId, string>>;
+  printer: string;
+  hasLayout: boolean;
+  notes: string[];
+}
 
-const safe = (text) => String(text).replace(/[&<>"]/g, (sign) => `&#${sign.charCodeAt(0)};`);
-const image = (bytes) =>
+const safe = (text: unknown) => String(text).replace(/[&<>"]/g, (sign) => `&#${sign.charCodeAt(0)};`);
+const image = (bytes: Uint8Array) =>
   `data:image/png;base64,${btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''))}`;
-const cm = (mm) => (mm / 10).toFixed(1).replace(/\.0$/, '');
-export const some = (count, thing) => `${count} ${thing}${count === 1 ? '' : 's'}`;
-export const ringPlates = (plates) =>
+const cm = (mm: number) => (mm / 10).toFixed(1).replace(/\.0$/, '');
+export const some = (count: number, thing: string) => `${count} ${thing}${count === 1 ? '' : 's'}`;
+export const ringPlates = (plates: Plate[] | null) =>
   plates?.filter(({ items }) => items.some(({ id }) => id.startsWith('test_'))).length ?? 0;
-const firstPlates = (plates) => {
+const firstPlates = (plates: Plate[] | null) => {
   const slice = 'Choose plate 1, press “Slice plate” and print it';
   if (ringPlates(plates) > 1)
     return `The test rings are on plates 1 and 2. ${slice}, then plate 2. Try the rings before you go on.`;
   if (ringPlates(plates)) return `${slice}. Try the rings before you go on.`;
-  return plates?.length > 1 ? `${slice}. Then do the next plate.` : `${slice}.`;
+  return plates && plates.length > 1 ? `${slice}. Then do the next plate.` : `${slice}.`;
 };
 
-export const settings = (id) => {
+export const settings = (id: PartId) => {
   const { walls, infill, brim, bottom } = HOW_TO_PRINT[id];
   return `${walls} walls, ${infill}% infill, ${brim ? `${brim} mm brim on the outside` : 'no brim'}${bottom ? `, ${bottom} bottom layers` : ''}`;
 };
 
-const plateDrawing = ({ name, items }, i, { width, depth }, parts, names) => {
+const plateDrawing = (
+  { name, items }: Plate,
+  i: number,
+  { width, depth }: Area,
+  parts: Part[],
+  names: KitFacts['names'],
+) => {
   const drawn = items.map(({ id, x, y }) => {
-    const { size } = parts.find((part) => part.id === id),
+    const { size } = sure(
+        parts.find((part) => part.id === id),
+        id,
+      ),
       r = Math.max(size[0], size[1]) / 2;
     return `<circle cx="${x.toFixed(1)}" cy="${(depth - y).toFixed(1)}" r="${r.toFixed(1)}"/><text x="${x.toFixed(1)}" y="${(depth - y).toFixed(1)}">${ORDER.indexOf(id) + 1}</text>`;
   });
-  const counted = new Map();
+  const counted = new Map<PartId, number>();
   for (const { id } of items) counted.set(id, (counted.get(id) ?? 0) + 1);
   const words = [...counted].map(([id, count]) => `${count} × ${names[id]}`).join(', ');
   return `<figure><svg viewBox="-2 -2 ${width + 4} ${depth + 4}" role="img" aria-label="Plate ${i + 1}: ${safe(words)}"><rect width="${width}" height="${depth}" rx="8"/>${drawn.join('')}</svg><figcaption><b>Plate ${i + 1}. ${safe(name)}</b><br>${safe(words)}</figcaption></figure>`;
 };
 
-export function printGuide({ plan, plates, area, names, pictures, printer, hasLayout, notes }) {
+export function printGuide({
+  plan,
+  plates,
+  area,
+  names,
+  pictures,
+  printer,
+  hasLayout,
+  notes,
+}: KitFacts & { pictures: Map<PartId, Uint8Array> }) {
   const parts = plan.parts.toSorted((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)),
     total = parts.reduce((sum, { qty }) => sum + qty, 0),
     rings = parts.some(({ id }) => id.startsWith('test_')),
@@ -66,7 +95,7 @@ export function printGuide({ plan, plates, area, names, pictures, printer, hasLa
     count = plates?.length ?? 0;
   const rows = parts.map(
     ({ id, qty }) =>
-      `<li><img src="${image(pictures.get(id))}" alt="${safe(names[id])}, standing the way it is printed" width="150" height="150"><div><h3><span>${ORDER.indexOf(id) + 1}</span> ${safe(names[id])}</h3><p class="many">Print ${qty}</p><p>${JOB[id]}</p><p><b>Which way up:</b> ${STANDS[id]}</p><p class="small">${settings(id)}. File: stl/${id}.stl</p></div></li>`,
+      `<li><img src="${image(sure(pictures.get(id), id))}" alt="${safe(names[id])}, standing the way it is printed" width="150" height="150"><div><h3><span>${ORDER.indexOf(id) + 1}</span> ${safe(names[id])}</h3><p class="many">Print ${qty}</p><p>${JOB[id]}</p><p><b>Which way up:</b> ${STANDS[id]}</p><p class="small">${settings(id)}. File: stl/${id}.stl</p></div></li>`,
   );
   const withLayout = `<ol>
 <li>Open OrcaSlicer. If you have never used it with your <b>${safe(printer)}</b>, add that printer first.</li>

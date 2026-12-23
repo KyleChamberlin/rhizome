@@ -10,6 +10,6 @@ test('the winter dress is worn from the first of November to the last of Decembe
     [new Date(2027, 0, 1), false],
     [new Date(2027, 6, 15), false],
     [new Date(2030, 11, 25), true],
-  ])
+  ] as const)
     assert.equal(isFestive(day), festive, day.toString());
 });

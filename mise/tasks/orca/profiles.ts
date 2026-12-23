@@ -6,44 +6,68 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PRINTERS } from '../../../site/beta/printers.ts';
+import type { OrcaPreset } from '../../../site/orca-project.ts';
+import type { Corner } from '../../../site/plates.ts';
+import { type Fields, isFields, isList, sure } from '../../../site/typed.ts';
 
-const FOLDERS = { 'Bambu Lab': 'BBL' };
-const MODELS = {
+const FOLDERS: Readonly<Record<string, string>> = { 'Bambu Lab': 'BBL' };
+const MODELS: Readonly<Record<string, string>> = {
   'CORE One+': 'Prusa CORE One',
   'CORE One L+': 'Prusa CORE One L',
   'MINI+': 'Prusa MINI',
 };
 const LIBRARY = 'OrcaFilamentLibrary';
 const FALLBACK = 'Generic PETG @System';
-const versions = process.env.usage_versions.split(' ');
+const versions = sure(process.env.usage_versions, 'usage_versions').split(' ');
 const target = new URL('../../../site/orca-profiles.ts', import.meta.url);
 
-const list = (value) => (typeof value === 'string' ? value.split(',') : (value ?? []));
-const corners = (value) => list(value).map((corner) => corner.split('x').map(Number));
+type Preset = Fields & { name: string; type: string };
+interface Vendor {
+  machines: Preset[];
+  processes: Preset[];
+  filaments: Preset[];
+}
 
-async function readVendor(root, vendor) {
-  const presets = new Map();
+const isPreset = (value: unknown): value is Preset =>
+  isFields(value) &&
+  typeof value.name === 'string' &&
+  typeof value.type === 'string' &&
+  Boolean(value.name && value.type);
+function text(value: unknown) {
+  if (typeof value === 'string') return value;
+  throw Error(`A preset has ${JSON.stringify(value)} where a text belongs.`);
+}
+function list(value: unknown) {
+  if (typeof value === 'string') return value.split(',');
+  const items = value ?? [];
+  if (isList(items)) return items.map(text);
+  throw Error(`A preset has ${JSON.stringify(value)} where a list belongs.`);
+}
+const corners = (value: unknown) => list(value).map((corner) => corner.split('x').map(Number));
+
+async function readVendor(root: string, vendor: string): Promise<Vendor> {
+  const presets = new Map<string, Preset>();
   for (const entry of await readdir(join(root, vendor), { recursive: true, withFileTypes: true })) {
     if (!entry.isFile() || !entry.name.endsWith('.json')) continue;
     const preset = JSON.parse(await readFile(join(entry.parentPath, entry.name), 'utf8'));
-    if (preset.name && preset.type) presets.set(`${preset.type}/${preset.name}`, preset);
+    if (isPreset(preset)) presets.set(`${preset.type}/${preset.name}`, preset);
   }
-  const whole = (type, name) => {
-    const own = presets.get(`${type}/${name}`);
-    return own ? { ...whole(type, own.inherits), ...own } : {};
+  const whole = (own: Preset): Preset => {
+    const parent = presets.get(`${own.type}/${own.inherits}`);
+    return parent ? { ...whole(parent), ...own } : own;
   };
-  const offered = (type) =>
-    [...presets.values()].filter((p) => p.type === type && p.instantiation === 'true').map((p) => whole(type, p.name));
+  const offered = (type: string) =>
+    [...presets.values()].filter((p) => p.type === type && p.instantiation === 'true').map(whole);
   return { machines: offered('machine'), processes: offered('process'), filaments: offered('filament') };
 }
 
-function choices({ machines, processes, filaments }, library, model) {
+function choices({ machines, processes, filaments }: Vendor, library: Vendor, model: string) {
   const machine = machines.find((m) => m.printer_model === model && list(m.nozzle_diameter).join() === '0.4');
   if (!machine) return null;
-  const suits = (preset) => {
+  const suits = (preset: Preset) => {
     const { compatible_printers: named, compatible_printers_condition: condition } = preset;
     if (list(named).length) return list(named).includes(machine.name);
-    return Boolean(condition) && conditionHolds(condition, machine);
+    return Boolean(condition) && conditionHolds(text(condition), machine);
   };
   return {
     machine,
@@ -53,24 +77,24 @@ function choices({ machines, processes, filaments }, library, model) {
       .map((f) => f.name),
   };
 }
-function conditionHolds(condition, machine) {
+function conditionHolds(condition: string, machine: Preset) {
   return condition.split(/\s+and\s+/).every((part) => {
     const model = part.match(/^printer_model\s*==\s*"(.+)"$/),
       nozzle = part.match(/^nozzle_diameter\[0\]\s*==\s*([\d.]+)$/),
       notes = part.match(/^printer_notes\s*([=!])~\s*\/(.+)\/$/);
     if (model) return model[1] === machine.printer_model;
     if (nozzle) return Number(nozzle[1]) === 0.4;
-    if (notes) return new RegExp(notes[2], 's').test(machine.printer_notes ?? '') === (notes[1] === '=');
+    if (notes) return new RegExp(sure(notes[2]), 's').test(String(machine.printer_notes ?? '')) === (notes[1] === '=');
     return false;
   });
 }
 
 const folder = await mkdtemp(join(tmpdir(), 'orca-'));
 try {
-  const releases = [];
+  const releases: Map<string, Vendor>[] = [];
   for (const version of versions) {
     const at = join(folder, version),
-      git = (...args) => execFileSync('git', args, { stdio: ['ignore', 'ignore', 'inherit'] });
+      git = (...args: string[]) => execFileSync('git', args, { stdio: ['ignore', 'ignore', 'inherit'] });
     git(
       ...['clone', '--quiet', '--depth', '1', '--branch', version, '--filter=blob:none', '--sparse'],
       ...['-c', 'advice.detachedHead=false', 'https://github.com/OrcaSlicer/OrcaSlicer', at],
@@ -82,15 +106,20 @@ try {
       vendors.set(vendor, await readVendor(root, vendor));
     releases.push(vendors);
   }
-  const found = {},
-    missing = [];
+  const found: Record<string, OrcaPreset> = {},
+    missing: string[] = [];
   for (const [brand, models] of Object.entries(PRINTERS))
     for (const model of Object.keys(models)) {
       const each = releases.map((vendors) =>
-          choices(vendors.get(FOLDERS[brand] ?? brand), vendors.get(LIBRARY), MODELS[model] ?? `${brand} ${model}`),
+          choices(
+            sure(vendors.get(FOLDERS[brand] ?? brand), brand),
+            sure(vendors.get(LIBRARY), LIBRARY),
+            MODELS[model] ?? `${brand} ${model}`,
+          ),
         ),
         newest = each.at(-1),
-        shared = (kind) => newest?.[kind].filter((name) => each.every((one) => one?.[kind].includes(name))) ?? [],
+        shared = (kind: 'process' | 'filament') =>
+          newest?.[kind].filter((name) => each.every((one) => one?.[kind].includes(name))) ?? [],
         preferred = newest?.machine.default_print_profile,
         processes = shared('process'),
         process =
@@ -99,29 +128,33 @@ try {
           processes.find((name) => /structural|quality/i.test(name)) ??
           processes[0],
         filament = shared('filament')[0];
-      if (!process || !filament || each.some((one) => one.machine.name !== newest.machine.name)) {
+      if (!newest || !process || !filament || each.some((one) => one?.machine.name !== newest.machine.name)) {
         missing.push(`${brand} ${model}: process ${process}, filament ${filament}, printer ${newest?.machine.name}`);
         continue;
       }
       const { name, printable_area, printable_height, bed_exclude_area } = newest.machine,
         bed = corners(printable_area),
         blocked = corners(bed_exclude_area).filter((corner) => corner.length === 2),
-        xs = blocked.map(([x]) => x),
-        ys = blocked.map(([, y]) => y),
-        box = blocked.length === 4 ? [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] : null;
+        along = (points: number[][], axis: 0 | 1) => points.map((point) => sure(point[axis], 'A corner')),
+        xs = along(blocked, 0),
+        ys = along(blocked, 1),
+        box: Corner | null =
+          blocked.length === 4 ? [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] : null;
       found[`${brand} ${model}`] = {
         printer: name,
         process,
         filament,
-        bed: [Math.max(...bed.map(([x]) => x)), Math.max(...bed.map(([, y]) => y)), Number(printable_height)],
+        bed: [Math.max(...along(bed, 0)), Math.max(...along(bed, 1)), Number(printable_height)],
         ...(box && { avoid: box }),
       };
     }
-  const text = `// SPDX-License-Identifier: MIT
+  const output = `// SPDX-License-Identifier: MIT
+import type { OrcaPreset } from './orca-project.ts';
+
 export const ORCA_VERSIONS = ${JSON.stringify(versions)};
-export const ORCA_PROFILES = Object.freeze(${JSON.stringify(found, null, 2)});
+export const ORCA_PROFILES = Object.freeze<Record<string, OrcaPreset>>(${JSON.stringify(found, null, 2)});
 `;
-  await writeFile(target, text);
+  await writeFile(target, output);
   execFileSync('biome', ['check', '--write', target.pathname], { stdio: 'inherit' });
   console.log(`${Object.keys(found).length} printers`);
   if (missing.length) console.log(`Not in every version:\n${missing.join('\n')}`);

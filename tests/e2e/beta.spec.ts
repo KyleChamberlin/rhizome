@@ -1,72 +1,79 @@
 import { readFile } from 'node:fs/promises';
+import type { Page } from '@playwright/test';
 import { strFromU8, unzipSync } from 'fflate';
 import { checkBinaryStl } from '../../site/stl.ts';
-import { test as base, expect } from './designer.ts';
+import { sure } from '../../site/typed.ts';
+import { test as base, type Designer, expect } from './designer.ts';
 
 const A_SUMMER_DAY = new Date('2026-06-21T12:00:00');
-const skip = (page) => page.getByRole('button', { name: 'Skip to all settings' });
+const skip = (page: Page) => page.getByRole('button', { name: 'Skip to all settings' });
 
-const test = base.extend({
+const betaOf = (designer: Designer) => {
+  const { page } = designer;
+  const goTo = async (name: string) => {
+    const place = ['Print', 'Build'].includes(name) ? name : 'Design',
+      line = page.locator(`#${name.toLowerCase()}Line`);
+    await page.getByRole('navigation', { name: 'Steps' }).getByRole('button', { name: place }).click();
+    if (place === 'Design' && name !== place && (await line.getAttribute('aria-expanded')) === 'false')
+      await line.click();
+  };
+  const ready = () => expect(page.locator('body')).toHaveClass('awake', { timeout: 30_000 });
+  return {
+    page,
+    ready,
+    arrive: async () => {
+      await page.goto('./beta.html');
+      await ready();
+    },
+    open: async (topic = 'Pot') => {
+      await page.goto('./beta.html');
+      await ready();
+      if (await skip(page).isVisible()) await skip(page).click();
+      await goTo(topic);
+    },
+    goTo,
+    handle: (name: string) => page.getByRole('slider', { name }),
+    holdsStill: async (name: string) => {
+      const grip = page.getByRole('slider', { name });
+      const wandered = async () => {
+        const places: Awaited<ReturnType<typeof grip.boundingBox>>[] = [];
+        for (let i = 0; i < 9; i++) {
+          places.push(await grip.boundingBox());
+          await page.waitForTimeout(1000);
+        }
+        const spread = (key: 'x' | 'y') =>
+          Math.max(...places.map((at) => sure(at)[key])) - Math.min(...places.map((at) => sure(at)[key]));
+        return Math.max(spread('x'), spread('y'));
+      };
+      await expect.poll(wandered, { timeout: 40_000 }).toBeLessThan(0.3);
+    },
+    measure: async (name: string, cm: number) => {
+      const field = page.getByLabel(`${name} in cm`);
+      await field.fill(String(cm));
+      await field.press('Enter');
+    },
+    choosePrinter: async (brand: string, model: string) => {
+      await page.getByLabel('Brand').selectOption(brand);
+      await page.getByLabel('Model').selectOption(model);
+    },
+    print: async () => {
+      await page.getByRole('button', { name: 'Print my pole' }).click();
+      await expect(page.getByRole('button', { name: 'Download kit' })).toBeVisible({ timeout: 60_000 });
+    },
+    downloadKit: async () => {
+      designer.zipButton = page.getByRole('button', { name: 'Download kit' });
+      return designer.downloadKit();
+    },
+  };
+};
+
+const test = base.extend<{ beta: ReturnType<typeof betaOf> }>({
   beta: async ({ designer }, use) => {
-    const { page } = designer;
-    await page.clock.setFixedTime(A_SUMMER_DAY);
-    const goTo = async (name) => {
-      const place = ['Print', 'Build'].includes(name) ? name : 'Design',
-        line = page.locator(`#${name.toLowerCase()}Line`);
-      await page.getByRole('navigation', { name: 'Steps' }).getByRole('button', { name: place }).click();
-      if (place === 'Design' && name !== place && (await line.getAttribute('aria-expanded')) === 'false')
-        await line.click();
-    };
-    const ready = () => expect(page.locator('body')).toHaveClass('awake', { timeout: 30_000 });
-    await use({
-      page,
-      ready,
-      arrive: async () => {
-        await page.goto('./beta.html');
-        await ready();
-      },
-      open: async (topic = 'Pot') => {
-        await page.goto('./beta.html');
-        await ready();
-        if (await skip(page).isVisible()) await skip(page).click();
-        await goTo(topic);
-      },
-      goTo,
-      handle: (name) => page.getByRole('slider', { name }),
-      holdsStill: async (name) => {
-        const grip = page.getByRole('slider', { name });
-        const wandered = async () => {
-          const places = [];
-          for (let i = 0; i < 9; i++) {
-            places.push(await grip.boundingBox());
-            await page.waitForTimeout(1000);
-          }
-          const spread = (key) => Math.max(...places.map((at) => at[key])) - Math.min(...places.map((at) => at[key]));
-          return Math.max(spread('x'), spread('y'));
-        };
-        await expect.poll(wandered, { timeout: 40_000 }).toBeLessThan(0.3);
-      },
-      measure: async (name, cm) => {
-        const field = page.getByLabel(`${name} in cm`);
-        await field.fill(String(cm));
-        await field.press('Enter');
-      },
-      choosePrinter: async (brand, model) => {
-        await page.getByLabel('Brand').selectOption(brand);
-        await page.getByLabel('Model').selectOption(model);
-      },
-      print: async () => {
-        await page.getByRole('button', { name: 'Print my pole' }).click();
-        await expect(page.getByRole('button', { name: 'Download kit' })).toBeVisible({ timeout: 60_000 });
-      },
-      downloadKit: async () => {
-        designer.zipButton = page.getByRole('button', { name: 'Download kit' });
-        return designer.downloadKit();
-      },
-    });
+    await designer.page.clock.setFixedTime(A_SUMMER_DAY);
+    await use(betaOf(designer));
   },
 });
-const classic = (page) => expect(page.locator('#runtime')).toHaveText('Rust / WASM ready');
+const classic = (page: Page) => expect(page.locator('#runtime')).toHaveText('Rust / WASM ready');
 
 test.describe('switching between the two designers', () => {
   test('the banner invites the grower, and the measurements travel there and back', async ({
@@ -142,8 +149,8 @@ test.describe('switching between the two designers', () => {
 });
 
 test.describe('the quick guide', () => {
-  const next = (page) => page.getByRole('button', { name: 'Next', exact: true });
-  const design = (page) => page.getByRole('heading', { name: 'Make it yours' });
+  const next = (page: Page) => page.getByRole('button', { name: 'Next', exact: true });
+  const design = (page: Page) => page.getByRole('heading', { name: 'Make it yours' });
 
   test('four questions lead to a pole that can be printed', async ({ beta, page }) => {
     await beta.arrive();
@@ -243,7 +250,7 @@ test.describe('all settings in one place', () => {
   });
   test('plant, pot and soil can be put away to see the pole', async ({ beta, page }) => {
     await beta.open('Design');
-    const seen = new Set();
+    const seen = new Set<string>();
     const look = async () => seen.add((await page.locator('#scene canvas').screenshot()).toString('base64'));
     await look();
     for (const thing of ['Plant', 'Pot', 'Soil']) {
@@ -338,7 +345,7 @@ test.describe('designing by hand', () => {
     const grip = beta.handle('Pot opening');
     await expect(grip).toHaveAttribute('aria-valuenow', '22.0');
     await beta.holdsStill('Pot opening');
-    const { x, y, width, height } = await grip.boundingBox();
+    const { x, y, width, height } = sure(await grip.boundingBox());
     await page.mouse.move(x + width / 2, y + height / 2);
     await page.mouse.down();
     await page.mouse.move(x + width / 2 + 60, y + height / 2, { steps: 6 });
@@ -373,7 +380,7 @@ test.describe('designing by hand', () => {
         await beta.handle('Climbing height').boundingBox(),
         await beta.handle('Pole thickness').boundingBox(),
       ];
-      return pole.y - height.y;
+      return sure(pole).y - sure(height).y;
     };
     await expect.poll(apart, { timeout: 20_000 }).toBeGreaterThan(150);
   });
@@ -413,9 +420,9 @@ test.describe('printing', () => {
     await beta.print();
     const { design, files } = await beta.downloadKit();
     expect(design.config.anchor_bias).toBe(0);
-    const foot = files['stl/anchor.stl'],
+    const foot = sure(files['stl/anchor.stl']),
       view = new DataView(foot.buffer, foot.byteOffset, foot.byteLength);
-    const ring = [];
+    const ring: number[] = [];
     for (let at = 84; at < foot.byteLength; at += 50)
       for (const corner of [12, 24, 36])
         if (view.getFloat32(at + corner + 8, true) > 39) ring.push(view.getFloat32(at + corner, true));
@@ -447,7 +454,7 @@ test.describe('printing', () => {
     await expect(page.getByRole('button', { name: 'Download kit' })).toBeVisible({ timeout: 60_000 });
     const { design, manifest } = await beta.downloadKit();
     expect(design.config.section_count).toBe(3);
-    expect(manifest.parts.find(({ file }) => file === 'stl/section.stl').qty).toBe(3);
+    expect(sure(manifest.parts.find(({ file }) => file === 'stl/section.stl')).qty).toBe(3);
   });
   test('the printer can be chosen again after a change stopped the files', async ({ beta, page }) => {
     await beta.open('Stick');
@@ -491,7 +498,7 @@ test.describe('printing', () => {
 });
 
 test.describe('choosing a printer', () => {
-  const note = (page) => page.locator('#warnings').getByText('Choose yours');
+  const note = (page: Page) => page.locator('#warnings').getByText('Choose yours');
 
   test('the grower picks a brand and then sees only its models', async ({ beta, page }) => {
     await beta.open();
@@ -576,8 +583,8 @@ test.describe('getting it onto the printer', () => {
     await beta.choosePrinter('Elegoo', 'Neptune 4 Plus');
     await beta.print();
     const { files } = await beta.downloadKit(),
-      inside = unzipSync(files['rhizome.3mf']);
-    expect(strFromU8(inside['Metadata/project_settings.config'])).toContain('Elegoo Neptune 4 Plus 0.4 nozzle');
+      inside = unzipSync(sure(files['rhizome.3mf']));
+    expect(strFromU8(sure(inside['Metadata/project_settings.config']))).toContain('Elegoo Neptune 4 Plus 0.4 nozzle');
     const [layout] = await Promise.all([
       page.waitForEvent('download'),
       page.getByRole('button', { name: 'Layout for OrcaSlicer' }).click(),
@@ -585,14 +592,16 @@ test.describe('getting it onto the printer', () => {
     expect(layout.suggestedFilename()).toBe('rhizome.3mf');
     await expect(page.locator('#say')).toContainText('Plate 1 has the test rings');
 
-    await page.setContent(strFromU8(files['Start here.html']));
+    await page.setContent(strFromU8(sure(files['Start here.html'])));
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Print your moss pole');
     await expect(page.getByRole('img', { name: /^Plate/ })).toHaveCount(3);
     const section = page.getByRole('listitem').filter({ hasText: 'Climbing section' }).last();
     await expect(section).toContainText('Print 2');
     await expect(section).toContainText('Wide end down');
     const picture = section.getByRole('img');
-    expect(await picture.evaluate((image) => image.decode().then(() => image.naturalWidth))).toBe(240);
+    expect(await picture.evaluate((image: HTMLImageElement) => image.decode().then(() => image.naturalWidth))).toBe(
+      240,
+    );
   });
   test('without a printer from the list there is a guide, but no layout that might not fit', async ({ beta, page }) => {
     await beta.open();
@@ -601,20 +610,20 @@ test.describe('getting it onto the printer', () => {
     await expect(page.getByRole('button', { name: 'Layout for OrcaSlicer' })).toBeHidden();
     const { files } = await beta.downloadKit();
     expect(files['rhizome.3mf']).toBeUndefined();
-    expect(strFromU8(files['Start here.html'])).toContain('22 × 22 cm');
+    expect(strFromU8(sure(files['Start here.html']))).toContain('22 × 22 cm');
     await beta.choosePrinter('Elegoo', 'Neptune 4 Max');
     await expect(page.getByRole('button', { name: 'Layout for OrcaSlicer' })).toBeVisible();
   });
 });
 
 test.describe('coming back for more', () => {
-  const save = async (page, name) => {
+  const save = async (page: Page, name: string) => {
     await page.getByRole('button', { name: 'My poles' }).click();
     await page.getByLabel('Name the pole').fill(name);
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.locator('#say')).toContainText(`${name} is saved`);
   };
-  const addTo = async (page, name) => {
+  const addTo = async (page: Page, name: string) => {
     await page.getByRole('button', { name: 'Printed a pole before?' }).click();
     await page.getByRole('button', { name: `Add to it: ${name}` }).click();
     await expect(page.locator('#adding')).toContainText(`Adding to ${name}`);
@@ -744,7 +753,7 @@ test.describe('coming back for more', () => {
     await beta.open();
     await save(page, 'Old');
     await page.evaluate(() => {
-      for (const [key, value] of Object.entries(localStorage))
+      for (const [key, value] of Object.entries<string>(localStorage))
         localStorage.setItem(key, value.replace(/"cad_version":"[^"]+"/, '"cad_version":"0.1.0"'));
     });
     await page.getByRole('button', { name: 'My poles' }).click();
@@ -765,15 +774,15 @@ test.describe('coming back for more', () => {
 });
 
 test.describe('putting it together', () => {
-  const title = (page) => page.locator('#howTitle');
-  const next = (page) => page.getByRole('button', { name: 'Next', exact: true });
+  const title = (page: Page) => page.locator('#howTitle');
+  const next = (page: Page) => page.getByRole('button', { name: 'Next', exact: true });
 
   test('someone comes back with printed pieces and is led from the test rings to the plant', async ({ beta, page }) => {
     await beta.open('Design');
     await beta.goTo('Build');
     await expect(title(page)).toHaveText('Try the lock');
     await expect(page.locator('#badge')).toContainText('Sketch');
-    const seen = [];
+    const seen: (string | null)[] = [];
     while (await next(page).isVisible()) {
       seen.push(await title(page).textContent());
       await next(page).click();
@@ -806,9 +815,9 @@ test.describe('putting it together', () => {
 });
 
 test.describe('the time of year', () => {
-  const light = (page) => page.locator('#mood span');
-  const hat = (page) => page.locator('#hat');
-  const turnThrough = async (page, count) => {
+  const light = (page: Page) => page.locator('#mood span');
+  const hat = (page: Page) => page.locator('#hat');
+  const turnThrough = async (page: Page, count: number) => {
     const seen = [await light(page).textContent()];
     for (let i = 1; i < count; i++) {
       await page.locator('#mood').click();
@@ -854,16 +863,18 @@ test.describe('on a phone, with less motion', () => {
 
 test.describe('on screens of every size', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
-  const collisions = (page) =>
+  const collisions = (page: Page) =>
     page.evaluate(() => {
-      const seen = (selector) => [...document.querySelectorAll(selector)].filter((each) => each.checkVisibility());
-      const name = (each) => each.querySelector('span')?.textContent || each.id || each.ariaLabel;
+      const seen = (selector: string) =>
+        [...document.querySelectorAll(selector)].filter((each) => each.checkVisibility());
+      const name = (each: Element) => each.querySelector('span')?.textContent || each.id || each.ariaLabel;
       const labels = seen('.tag'),
         others = seen('#badge, #card, #hat, .tools, .grip'),
         ARROW = 16,
         TOUCHING = 4;
-      const found = [];
+      const found: string[] = [];
       for (const [i, label] of labels.entries()) {
+        if (!label.parentElement) throw Error('A label without a handle');
         const { left, right, top, bottom } = label.getBoundingClientRect(),
           handle = label.parentElement.classList,
           arrow = handle.contains('stacked') ? 0 : ARROW,
@@ -890,7 +901,7 @@ test.describe('on screens of every size', () => {
     [844, 390],
     [667, 375],
     [1024, 600],
-  ])
+  ] as const)
     test(`at ${width} by ${height} every label can be read`, async ({ beta, page }) => {
       await page.setViewportSize({ width, height });
       await page.clock.setFixedTime(new Date('2026-12-24T12:00:00'));
@@ -914,6 +925,7 @@ test.describe('on screens of every size', () => {
     const light = await page.evaluate(async (data) => {
       const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob()),
         ctx = new OffscreenCanvas(image.width, image.height).getContext('2d');
+      if (!ctx) throw Error('No 2D context');
       ctx.drawImage(image, 0, 0);
       const { data: pixels } = ctx.getImageData(0, 0, image.width, image.height);
       return pixels.reduce((sum, value, i) => sum + (i % 4 === 3 ? 0 : value), 0) / (pixels.length * 0.75);

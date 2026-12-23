@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ACTS, startOf } from '../site/beta/acts.ts';
 import { additions } from '../site/beta/shape.ts';
-import { howTo } from '../site/how-to.ts';
-import { DEFAULT, PRESETS, referencePlan } from '../site/model.ts';
+import { howTo, type Step, type StepId } from '../site/how-to.ts';
+import { type Config, DEFAULT, type Plan, PRESETS, referencePlan } from '../site/model.ts';
+import { sure } from '../site/typed.ts';
 
-const ids = (plan) => howTo(plan).map(({ id }) => id);
-const plan = (config) => referencePlan({ ...DEFAULT, ...config });
-const textOf = (steps, id) => steps.find((step) => step.id === id).text;
+const ids = (plan: Plan) => howTo(plan).map(({ id }) => id);
+const plan = (config: Partial<Config>) => referencePlan({ ...DEFAULT, ...config });
+const textOf = (steps: Step[], id: StepId) => sure(steps.find((step) => step.id === id)).text;
 
 test('a whole pole is built from the test rings up to the plant', () => {
   assert.deepEqual(ids(plan({ section_count: 1 })), [
@@ -30,7 +31,7 @@ test('a whole pole is built from the test rings up to the plant', () => {
 });
 test('more sections are the same step again', () => {
   const steps = howTo(plan({ section_count: 4 }));
-  assert.equal(steps.find(({ id }) => id === 'again').title, 'Do the same 3 more times');
+  assert.equal(sure(steps.find(({ id }) => id === 'again')).title, 'Do the same 3 more times');
   assert.equal(steps.filter(({ id }) => id === 'section').length, 1);
 });
 test('without a stick nobody reads about a stick', () => {
@@ -44,7 +45,7 @@ test('a measured stick is named as exactly as it was measured', () => {
 test('the stick stands on the foot and ends inside the last ring', () => {
   for (const section_count of [1, 2, 5]) {
     const { config } = plan({ section_count }),
-      long = Number(textOf(howTo(plan({ section_count })), 'stick').match(/([\d.]+) cm long/)[1]) * 10,
+      long = Number(sure(textOf(howTo(plan({ section_count })), 'stick').match(/([\d.]+) cm long/))[1]) * 10,
       top = 3 + long - (config.soil_height + section_count * config.section_length);
     assert(top >= 5 && top <= 13, `${top} mm above the shoulder of the last section`);
   }
@@ -52,7 +53,7 @@ test('the stick stands on the foot and ends inside the last ring', () => {
 test('the wick reaches from the bottom of the tank over the chimney to the moss', () => {
   for (const config of Object.values(PRESETS)) {
     const { reservoir_height: tall } = config,
-      long = Number(textOf(howTo(referencePlan(config)), 'wick').match(/about (\d+) cm/)[1]) * 10,
+      long = Number(sure(textOf(howTo(referencePlan(config)), 'wick').match(/about (\d+) cm/))[1]) * 10,
       needed = tall - 10 - 27 + (config.pole_d / 2 - 13) * 0.6 + (tall - 10 - 18) + 20;
     assert(long >= needed && long < needed + 40, `${long} mm for ${needed} mm`);
   }
@@ -91,7 +92,19 @@ test('every step has a scene, and in the end everything stands', () => {
     const state = startOf(built),
       { section_count, reinforcement } = built.config;
     for (const { id } of howTo(built)) for (const { to } of ACTS[id](state, built.config)) Object.assign(state, to);
-    for (const key of ['foot', 'tube', 'filling', 'soil', 'plant', 'cap', 'wick', 'tank', 'water', 'lid', 'climb'])
+    for (const key of [
+      'foot',
+      'tube',
+      'filling',
+      'soil',
+      'plant',
+      'cap',
+      'wick',
+      'tank',
+      'water',
+      'lid',
+      'climb',
+    ] as const)
       assert.equal(state[key], 1, key);
     assert.equal(state.sections, section_count);
     assert.equal(state.moss, section_count);

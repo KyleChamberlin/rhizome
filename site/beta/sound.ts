@@ -1,19 +1,29 @@
 // SPDX-License-Identifier: MIT
+import { sure } from '../typed.ts';
+
 const NOTES = [392, 440, 523.25, 587.33, 659.25, 783.99];
 
 export class Sound {
-  constructor() {
-    this.on = false;
-  }
+  on = false;
+  context: AudioContext | undefined;
   toggle() {
     this.on = !this.on;
     this.context ??= new AudioContext();
     this.context[this.on ? 'resume' : 'suspend']();
     return this.on;
   }
-  tone(pitch, length, { shape = 'sine', loud = 0.12, delay = 0, fall = 1 } = {}) {
+  tone(
+    pitch: number,
+    length: number,
+    {
+      shape = 'sine',
+      loud = 0.12,
+      delay = 0,
+      fall = 1,
+    }: { shape?: OscillatorType; loud?: number; delay?: number; fall?: number } = {},
+  ) {
     if (!this.on) return;
-    const { context } = this,
+    const context = sure(this.context, 'The audio context'),
       start = context.currentTime + delay,
       voice = context.createOscillator(),
       level = context.createGain();
@@ -33,8 +43,8 @@ export class Sound {
   stop() {
     this.tone(150, 0.14, { shape: 'triangle', loud: 0.2, fall: 0.6 });
   }
-  pop(i) {
-    this.tone(NOTES[i % NOTES.length], 0.35, { shape: 'triangle' });
+  pop(i: number) {
+    this.tone(sure(NOTES[i % NOTES.length], 'A note'), 0.35, { shape: 'triangle' });
   }
   snap() {
     this.tone(1300, 0.04, { shape: 'square', loud: 0.06 });

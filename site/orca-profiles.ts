@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
+import type { OrcaPreset } from './orca-project.ts';
+
 export const ORCA_VERSIONS = ['v2.4.2', 'v2.5.4'];
-export const ORCA_PROFILES = Object.freeze({
+export const ORCA_PROFILES = Object.freeze<Record<string, OrcaPreset>>({
   'Anycubic Kobra 3': {
     printer: 'Anycubic Kobra 3 0.4 nozzle',
     process: '0.20mm Standard @Anycubic Kobra 3 0.4 nozzle',

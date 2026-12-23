@@ -6,8 +6,9 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
+import { isFields, isList, sure } from '../../../site/typed.ts';
 
-const LANGUAGES = {
+const LANGUAGES: Readonly<Record<string, string>> = {
   '.js': 'javascript',
   '.mjs': 'javascript',
   '.cjs': 'javascript',
@@ -20,12 +21,12 @@ const LANGUAGES = {
   '.yaml': 'yaml',
   '.yml': 'yaml',
 };
-const SHEBANGS = [
+const SHEBANGS: [pattern: RegExp, language: string][] = [
   [/^#!.*\b(bash|sh)\b/, 'bash'],
   [/^#!.*\bnode\b/, 'javascript'],
   [/^#!.*\bpython/, 'python'],
 ];
-const KINDS = { rust: ['line_comment', 'block_comment'] };
+const KINDS: Readonly<Record<string, string[]>> = { rust: ['line_comment', 'block_comment'] };
 const UNPRINTED_DOCSTRING = {
   kind: 'string',
   inside: { kind: 'expression_statement' },
@@ -40,21 +41,39 @@ const DIRECTIVES = [
   /^\/[/*]\s*biome-ignore/,
 ];
 
-const dir = process.env.usage_dir;
+const dir = sure(process.env.usage_dir, 'usage_dir');
 const baselineFile = join(dir, 'comment-baseline.json');
 
-function rule(language) {
-  const any = (KINDS[language] ?? ['comment']).map((kind) => ({ kind }));
-  if (language === 'python') any.push(UNPRINTED_DOCSTRING);
-  return JSON.stringify({ id: language, language, rule: { any } });
+function rule(language: string) {
+  const kinds: object[] = (KINDS[language] ?? ['comment']).map((kind) => ({ kind }));
+  if (language === 'python') kinds.push(UNPRINTED_DOCSTRING);
+  return JSON.stringify({ id: language, language, rule: { any: kinds } });
 }
 
-function scan(rules, target, input) {
+interface Comment {
+  file: string;
+  line: number;
+  text: string;
+}
+
+function readMatch(match: unknown): Comment {
+  if (isFields(match) && isFields(match.range) && isFields(match.range.start)) {
+    const { file, text } = match,
+      { line } = match.range.start;
+    if (typeof file === 'string' && typeof text === 'string' && typeof line === 'number')
+      return { file, line: line + 1, text };
+  }
+  throw Error('ast-grep printed a match without a file, text and line.');
+}
+
+function scan(rules: string[], target: string[], input?: string) {
   const args = ['scan', '--json=compact', '--inline-rules', rules.join('\n---\n'), ...target];
-  return JSON.parse(execFileSync('ast-grep', args, { cwd: dir, input, encoding: 'utf8', maxBuffer: 2 ** 28 }));
+  const found = JSON.parse(execFileSync('ast-grep', args, { cwd: dir, input, encoding: 'utf8', maxBuffer: 2 ** 28 }));
+  if (!isList(found)) throw Error('ast-grep did not print a list of matches.');
+  return found.map(readMatch);
 }
 
-function withoutScriptMetadata(comments) {
+function withoutScriptMetadata(comments: Comment[]) {
   let inside = false;
   return comments.filter(({ text }) => {
     const opens = /^# \/\/\/ \w+$/.test(text);
@@ -80,7 +99,7 @@ function findComments() {
   }
   const comments = Map.groupBy(
     matches
-      .map(({ file, text, range }) => ({ file, line: range.start.line + 1, text: text.trim() }))
+      .map(({ file, line, text }) => ({ file, line, text: text.trim() }))
       .sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line),
     ({ file }) => file,
   );
@@ -92,8 +111,8 @@ function findComments() {
   return comments;
 }
 
-const show = ({ file, line, text }) => `${file}:${line}: ${text.replace(/\s+/g, ' ')}`;
-const plural = (n) => `${n} comment${n === 1 ? '' : 's'}`;
+const show = ({ file, line, text }: Comment) => `${file}:${line}: ${text.replace(/\s+/g, ' ')}`;
+const plural = (n: number) => `${n} comment${n === 1 ? '' : 's'}`;
 
 const comments = findComments();
 if (process.env.usage_list === 'true') {
@@ -101,8 +120,11 @@ if (process.env.usage_list === 'true') {
   process.exit();
 }
 
+const isCounts = (value: unknown): value is Record<string, number> =>
+  isFields(value) && Object.values(value).every((count) => typeof count === 'number');
 const baseline = existsSync(baselineFile) ? JSON.parse(readFileSync(baselineFile, 'utf8')) : {};
-const count = (file) => comments.get(file)?.length ?? 0;
+if (!isCounts(baseline)) throw Error(`${baselineFile} has to map each file to a number of comments.`);
+const count = (file: string) => comments.get(file)?.length ?? 0;
 if (process.env.usage_tighten === 'true') {
   for (const [file, allowed] of Object.entries(baseline)) {
     if (count(file) === 0) delete baseline[file];
@@ -120,7 +142,7 @@ for (const file of [...new Set([...Object.keys(baseline), ...comments.keys()])].
   if (count(file) < allowed) slack = true;
   else {
     excess = true;
-    for (const comment of comments.get(file)) console.error(`  ${show(comment)}`);
+    for (const comment of sure(comments.get(file), file)) console.error(`  ${show(comment)}`);
   }
 }
 if (excess)

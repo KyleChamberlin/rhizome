@@ -27,7 +27,7 @@ build cannot work any more. ADR 9 had already called dropping that preview the s
 - What comes from outside, such as storage, files and other pages, is `unknown` until a function has checked it. A cast
   is for data this project made itself, such as the plan from Rust.
 - `!` is forbidden too. `sure()` says what is missing.
-- Types live beside the code they describe. The packages' own type files are not checked.
+- Types live beside the code they describe.
 
 ## Consequences
 

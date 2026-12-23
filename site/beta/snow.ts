@@ -10,20 +10,20 @@ const LEVEL = 1.3;
 const HOLLOW = new THREE.Color('#8ea9d4');
 const CREST = new THREE.Color('#e9f0fb');
 
-const lumps = (x, z) =>
+const lumps = (x: number, z: number) =>
   (Math.sin(x * 0.19 + 1) * Math.cos(z * 0.16) + 0.5 * Math.sin(x * 0.47 - z * 0.38) + 0.25 * Math.sin(x * 0.9 + z)) /
   1.75;
-const depth = (x, z) => {
+const depth = (x: number, z: number) => {
   const far = Math.max(0, Math.hypot(x, z) - 34),
     dunes = 1 + 0.55 * Math.sin(x * 0.052 + 2) * Math.cos(z * 0.06 + 1);
   return LEVEL - 0.3 + lumps(x, z) * (0.3 + Math.min(1, far / 26) * 1.5) + (far / 40) ** 1.4 * 4.4 * dunes;
 };
 
-export const snowUnder = (x, z) => Math.max(LEVEL, depth(x, z) + 0.35);
+export const snowUnder = (x: number, z: number) => Math.max(LEVEL, depth(x, z) + 0.35);
 
 export const snowCover = () => {
   const shape = new THREE.RingGeometry(0, 170, 160, 90),
-    places = shape.attributes.position,
+    places = shape.getAttribute('position'),
     colors = new Float32Array(places.count * 3),
     shade = new THREE.Color();
   for (let i = 0; i < places.count; i++) {
@@ -50,19 +50,21 @@ export const snowCover = () => {
   return cover;
 };
 
-export const snowOnRim = (inner, outer) => {
+export const snowOnRim = (inner: number, outer: number) => {
   const cap = new THREE.LatheGeometry(
-      [
-        [outer + 0.12, -0.3],
-        [outer + 0.05, 0.35],
-        [outer - 0.45, 0.8],
-        [inner + 0.35, 0.75],
-        [inner - 0.1, 0.25],
-        [inner, -0.3],
-      ].map(([r, y]) => new THREE.Vector2(r, y)),
+      (
+        [
+          [outer + 0.12, -0.3],
+          [outer + 0.05, 0.35],
+          [outer - 0.45, 0.8],
+          [inner + 0.35, 0.75],
+          [inner - 0.1, 0.25],
+          [inner, -0.3],
+        ] satisfies [number, number][]
+      ).map(([r, y]) => new THREE.Vector2(r, y)),
       120,
     ),
-    places = cap.attributes.position;
+    places = cap.getAttribute('position');
   for (let i = 0; i < places.count; i++) {
     const turn = Math.atan2(places.getX(i), places.getZ(i)),
       heap = 0.8 + 0.3 * Math.sin(turn * 5 + 1) + 0.2 * Math.sin(turn * 11);
@@ -72,7 +74,7 @@ export const snowOnRim = (inner, outer) => {
   return cap;
 };
 
-export const snowfall = (sprite) => {
+export const snowfall = (sprite: THREE.Texture) => {
   const random = randomFrom(24),
     places = new Float32Array(FLAKES * 3),
     seeds = new Float32Array(FLAKES * 4);
@@ -85,17 +87,18 @@ export const snowfall = (sprite) => {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(places, 3));
   geometry.setAttribute('seed', new THREE.BufferAttribute(seeds, 4));
+  const uniforms = {
+    time: { value: 0 },
+    scale: { value: 1 },
+    amount: { value: 0 },
+    sprite: { value: sprite },
+  };
   const flakes = new THREE.Points(
     geometry,
     new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
-      uniforms: {
-        time: { value: 0 },
-        scale: { value: 1 },
-        amount: { value: 0 },
-        sprite: { value: sprite },
-      },
+      uniforms,
       vertexShader: `
         attribute vec4 seed; uniform float time; uniform float scale; varying float shown;
         void main() {
@@ -115,5 +118,5 @@ export const snowfall = (sprite) => {
     }),
   );
   flakes.frustumCulled = false;
-  return flakes;
+  return Object.assign(flakes, { uniforms });
 };

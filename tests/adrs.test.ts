@@ -3,9 +3,9 @@ import { spawnSync } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { test } from 'node:test';
+import { type TestContext, test } from 'node:test';
 
-async function lint(t, records) {
+async function lint(t: TestContext, records: Record<string, number>) {
   const dir = await mkdtemp(join(tmpdir(), 'adrs-'));
   t.after(() => rm(dir, { recursive: true }));
   for (const [name, lines] of Object.entries(records)) await writeFile(join(dir, name), 'text\n'.repeat(lines));

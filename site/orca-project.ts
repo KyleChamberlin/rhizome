@@ -1,16 +1,28 @@
 // SPDX-License-Identifier: MIT
+
+import type { Mesh } from './mesh.ts';
+import type { PartId, Size } from './model.ts';
 import { CAD_VERSION } from './model.ts';
-import { HOW_TO_PRINT } from './plates.ts';
+import { type Area, type Corner, HOW_TO_PRINT, type Plate } from './plates.ts';
+import { sure } from './typed.ts';
 import { archive } from './zip-adapter.ts';
+
+export interface OrcaPreset {
+  printer: string;
+  process: string;
+  filament: string;
+  bed: Size;
+  avoid?: Corner;
+}
 
 const FORMAT_VERSION = '2.3.2';
 const SPACE_BETWEEN_PLATES = 1.2;
-const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
-const short = (value) => Number(value.toPrecision(9));
-const xml = (text) => text.replace(/[&<>"]/g, (sign) => `&#${sign.charCodeAt(0)};`);
-const setting = (key, value) => `<metadata key="${key}" value="${xml(String(value))}"/>`;
+const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
+const short = (value: number) => Number(value.toPrecision(9));
+const xml = (text: string) => text.replace(/[&<>"]/g, (sign) => `&#${sign.charCodeAt(0)};`);
+const setting = (key: string, value: unknown) => `<metadata key="${key}" value="${xml(String(value))}"/>`;
 
-const settingsOf = (id) => {
+const settingsOf = (id: PartId) => {
   const { walls, infill, brim, bottom } = HOW_TO_PRINT[id];
   return {
     wall_loops: walls,
@@ -22,20 +34,34 @@ const settingsOf = (id) => {
   };
 };
 
-export function orcaProject({ meshes, plates, names, profile, area, color }) {
+export function orcaProject({
+  meshes,
+  plates,
+  names,
+  profile,
+  area,
+  color,
+}: {
+  meshes: Map<PartId, Mesh>;
+  plates: Plate[];
+  names: Readonly<Record<PartId, string>>;
+  profile: OrcaPreset;
+  area: Area;
+  color: string;
+}) {
   const [bedWidth, bedDepth, bedHeight] = profile.bed,
-    margin = [(bedWidth - area.width) / 2, (bedDepth - area.depth) / 2],
+    [marginX, marginY] = [(bedWidth - area.width) / 2, (bedDepth - area.depth) / 2],
     columns = Math.ceil(Math.sqrt(plates.length)),
     ids = [...new Set(plates.flatMap(({ items }) => items.map(({ id }) => id)))],
     copies = new Map(ids.map((id) => [id, 0])),
-    build = [],
+    build: string[] = [],
     layout = plates.map(({ name, items }, i) => {
-      const left = (i % columns) * bedWidth * SPACE_BETWEEN_PLATES + margin[0],
-        front = -Math.floor(i / columns) * bedDepth * SPACE_BETWEEN_PLATES + margin[1];
+      const left = (i % columns) * bedWidth * SPACE_BETWEEN_PLATES + marginX,
+        front = -Math.floor(i / columns) * bedDepth * SPACE_BETWEEN_PLATES + marginY;
       const instances = items.map(({ id, x, y }) => {
-        const { low, high } = meshes.get(id),
+        const { low, high } = sure(meshes.get(id), id),
           object = ids.indexOf(id) + 1,
-          instance = copies.get(id),
+          instance = sure(copies.get(id), id),
           move = [left + x - (low[0] + high[0]) / 2, front + y - (low[1] + high[1]) / 2, -low[2]].map(short);
         copies.set(id, instance + 1);
         build.push(`<item objectid="${object}" transform="1 0 0 0 1 0 0 0 1 ${move.join(' ')}" printable="1"/>`);
@@ -44,7 +70,7 @@ export function orcaProject({ meshes, plates, names, profile, area, color }) {
       return `<plate>${setting('plater_id', i + 1)}${setting('plater_name', name)}${setting('locked', false)}${instances.join('')}</plate>`;
     });
   const objects = ids.map((id, i) => {
-    const { points, triangles } = meshes.get(id),
+    const { points, triangles } = sure(meshes.get(id), id),
       vertices = points.map(([x, y, z]) => `<vertex x="${short(x)}" y="${short(y)}" z="${short(z)}"/>`),
       faces = Array.from({ length: triangles.length / 3 }, (_, k) => {
         const [a, b, c] = triangles.subarray(3 * k, 3 * k + 3);

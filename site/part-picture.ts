@@ -1,9 +1,14 @@
 // SPDX-License-Identifier: MIT
 import { zlibSync } from 'fflate';
+import type { Mesh } from './mesh.ts';
+import type { Size } from './model.ts';
+import { sure } from './typed.ts';
+
+export type Rgb = [red: number, green: number, blue: number];
 
 const TURN = 0.6;
 const TILT = 0.45;
-const LIGHT = [-0.45, 0.62, 0.64];
+const LIGHT: Size = [-0.45, 0.62, 0.64];
 const SMOOTHING = 2;
 
 const CRC = Uint32Array.from({ length: 256 }, (_, n) => {
@@ -11,12 +16,12 @@ const CRC = Uint32Array.from({ length: 256 }, (_, n) => {
   for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
   return c;
 });
-const crc = (bytes) => {
+const crc = (bytes: Uint8Array) => {
   let c = 0xffffffff;
-  for (const byte of bytes) c = CRC[(c ^ byte) & 255] ^ (c >>> 8);
+  for (const byte of bytes) c = sure(CRC[(c ^ byte) & 255]) ^ (c >>> 8);
   return (c ^ 0xffffffff) >>> 0;
 };
-const chunk = (type, data) => {
+const chunk = (type: string, data: Uint8Array) => {
   const bytes = new Uint8Array(12 + data.length),
     view = new DataView(bytes.buffer);
   view.setUint32(0, data.length);
@@ -25,7 +30,7 @@ const chunk = (type, data) => {
   view.setUint32(8 + data.length, crc(bytes.subarray(4, 8 + data.length)));
   return bytes;
 };
-const png = (width, height, rgba) => {
+const png = (width: number, height: number, rgba: Uint8Array) => {
   const header = new Uint8Array(13),
     rows = new Uint8Array(height * (1 + width * 4));
   new DataView(header.buffer).setUint32(0, width);
@@ -47,43 +52,43 @@ const png = (width, height, rgba) => {
   return file;
 };
 
-export function drawPart({ points, triangles }, [red, green, blue], side = 240) {
+const minus = (a: Size, b: Size): Size => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+
+export function drawPart({ points, triangles }: Mesh, [red, green, blue]: Rgb, side = 240) {
   const size = side * SMOOTHING,
     [ct, st, cu, su] = [Math.cos(TURN), Math.sin(TURN), Math.cos(TILT), Math.sin(TILT)],
-    seen = points.map(([x, y, z]) => {
+    seen = points.map(([x, y, z]): Size => {
       const across = x * ct - y * st,
         away = x * st + y * ct;
       return [across, z * cu + away * su, z * su - away * cu];
     });
-  const span = [0, 1].map((axis) => {
+  const spanOf = (axis: 0 | 1) => {
       let [low, high] = [Infinity, -Infinity];
       for (const point of seen) {
         low = Math.min(low, point[axis]);
         high = Math.max(high, point[axis]);
       }
-      return [low, high];
-    }),
-    scale = (size * 0.92) / Math.max(...span.map(([low, high]) => high - low)),
-    [mx, my] = span.map(([low, high]) => (low + high) / 2),
-    screen = seen.map(([x, y, z]) => [size / 2 + (x - mx) * scale, size / 2 - (y - my) * scale, z]),
+      return { length: high - low, middle: (low + high) / 2 };
+    },
+    [wide, tall] = [spanOf(0), spanOf(1)],
+    scale = (size * 0.92) / Math.max(wide.length, tall.length),
+    screen = seen.map(
+      ([x, y, z]): Size => [size / 2 + (x - wide.middle) * scale, size / 2 - (y - tall.middle) * scale, z],
+    ),
     depth = new Float32Array(size * size).fill(-Infinity),
     shade = new Float32Array(size * size);
   for (let i = 0; i < triangles.length; i += 3) {
-    const [a, b, c] = [0, 1, 2].map((k) => screen[triangles[i + k]]),
+    const [ia, ib, ic] = [sure(triangles[i]), sure(triangles[i + 1]), sure(triangles[i + 2])],
+      [a, b, c] = [sure(screen[ia]), sure(screen[ib]), sure(screen[ic])],
       area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
     if (Math.abs(area) < 1e-9) continue;
-    const [p, q, r] = [0, 1, 2].map((k) => seen[triangles[i + k]]),
-      u = q.map((value, k) => value - p[k]),
-      v = r.map((value, k) => value - p[k]),
-      normal = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]],
+    const p = sure(seen[ia]),
+      u = minus(sure(seen[ib]), p),
+      v = minus(sure(seen[ic]), p),
+      normal: Size = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]],
       long = Math.hypot(...normal) || 1,
-      lit =
-        0.42 +
-        0.58 *
-          Math.max(
-            0,
-            normal.reduce((sum, value, k) => sum + (value / long) * LIGHT[k], 0),
-          ),
+      facing = (normal[0] / long) * LIGHT[0] + (normal[1] / long) * LIGHT[1] + (normal[2] / long) * LIGHT[2],
+      lit = 0.42 + 0.58 * Math.max(0, facing),
       [x0, x1] = [Math.min(a[0], b[0], c[0]), Math.max(a[0], b[0], c[0])],
       [y0, y1] = [Math.min(a[1], b[1], c[1]), Math.max(a[1], b[1], c[1])];
     for (let y = Math.max(0, Math.ceil(y0)); y <= Math.min(size - 1, y1); y++)
@@ -93,7 +98,7 @@ export function drawPart({ points, triangles }, [red, green, blue], side = 240) 
         if (s < 0 || t < 0 || s + t > 1) continue;
         const near = a[2] + s * (b[2] - a[2]) + t * (c[2] - a[2]),
           at = y * size + x;
-        if (near <= depth[at]) continue;
+        if (near <= sure(depth[at])) continue;
         depth[at] = near;
         shade[at] = lit;
       }
@@ -106,7 +111,7 @@ export function drawPart({ points, triangles }, [red, green, blue], side = 240) 
       for (let k = 0; k < share; k++) {
         const at = (y * SMOOTHING + Math.floor(k / SMOOTHING)) * size + x * SMOOTHING + (k % SMOOTHING);
         if (depth[at] === -Infinity) continue;
-        light += shade[at];
+        light += sure(shade[at]);
         covered++;
       }
       if (!covered) continue;

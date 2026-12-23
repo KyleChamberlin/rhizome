@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="Rust planner tests, including parity with the JavaScript planner"
+#MISE description="Rust planner tests, including parity with the TypeScript planner"
 #MISE dir="{{config_root}}/core"
 #USAGE arg "[filter]" help="Only run tests whose name contains this"
 set -euo pipefail

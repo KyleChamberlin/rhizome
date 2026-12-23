@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { renderPart } from '../site/cad-job.ts';
+import type { InitOptions } from '@lofcz/openscad-wasm';
+import { type CreateEngine, renderPart } from '../site/cad-job.ts';
 import {
+  type Config,
   cadKey,
   DEFAULT,
   designFile,
@@ -16,14 +18,18 @@ import {
   stockMatch,
 } from '../site/model.ts';
 import { checkBinaryStl, dropCollapsedTriangles, isClosed, matchesPlan } from '../site/stl.ts';
+import { isFields, sure } from '../site/typed.ts';
 
 const root = new URL('../', import.meta.url);
-const get = async (path) => new Uint8Array(await readFile(new URL(path, root)));
-const fixtures = JSON.parse(await readFile(new URL('./planner-fixtures.json', import.meta.url), 'utf8'));
+const get = async (path: string) => new Uint8Array(await readFile(new URL(path, root)));
+const fixtures = JSON.parse(await readFile(new URL('./planner-fixtures.json', import.meta.url), 'utf8')) as {
+  input: unknown;
+  expected: unknown;
+}[];
 for (const [i, f] of fixtures.entries())
   test(`planner fixture ${i + 1}`, () => assert.deepEqual(referencePlan(f.input), f.expected));
 test('only sizes too small for a plant are called test prints', () => {
-  const calledTest = (design) =>
+  const calledTest = (design: Partial<Config>) =>
     referencePlan({ ...DEFAULT, reinforcement: false, ...design }).warnings.filter((w) =>
       /test prints|for roots/.test(w),
     ).length;
@@ -43,7 +49,7 @@ test('the smallest sizes the plan names are accepted, and a tenth less is not', 
       for (const [name, size] of Object.entries(smallest)) {
         assert.equal(Number(size.toFixed(1)), size, `${name} is named in tenths of a millimetre`);
         const [advice, ...others] = referencePlan({ ...design, ...smallest, [name]: size - 0.1 }).errors;
-        assert(advice.includes(`at least ${size.toFixed(1)} mm`), advice);
+        assert(advice?.includes(`at least ${size.toFixed(1)} mm`), advice);
         assert.deepEqual(others, []);
       }
     }
@@ -75,7 +81,7 @@ test('design and native customizer roundtrip', () => {
   assert.deepEqual(readDesign(designFile(PRESETS.compact)), PRESETS.compact);
   assert.throws(() => readDesign({ schema_version: 2, cad_version: '0.4.0', config: DEFAULT }));
   assert.throws(() => readDesign({ schema_version: 1, cad_version: '0.4.0' }));
-  const set = presetFile(PRESETS.compact).parameterSets['RHIZOME web design'];
+  const set: Record<string, string> = presetFile(PRESETS.compact).parameterSets['RHIZOME web design'];
   assert.equal(set.reinforcement, 'false');
   assert.equal(set.part, 'section');
 });
@@ -103,17 +109,17 @@ const corner = [
     [1, 2, 3],
     [2, 0, 3],
   ];
-const stl = (faces) => {
+const stl = (faces: number[][]) => {
   const b = new Uint8Array(84 + 50 * faces.length),
     v = new DataView(b.buffer);
   v.setUint32(80, faces.length, true);
   for (const [i, f] of faces.entries())
     for (const [j, c] of f.entries())
-      for (const [k, x] of corner[c].entries()) v.setFloat32(96 + i * 50 + j * 12 + k * 4, x, true);
+      for (const [k, x] of sure(corner[c]).entries()) v.setFloat32(96 + i * 50 + j * 12 + k * 4, x, true);
   return b;
 };
 const withHole = stl(solid.slice(1)),
-  withFlippedFace = stl([solid[0].toReversed(), ...solid.slice(1)]);
+  withFlippedFace = stl([sure(solid[0]).toReversed(), ...solid.slice(1)]);
 test('collapsed triangles are dropped without disturbing the rest', () => {
   assert.deepEqual(
     dropCollapsedTriangles(stl([[0, 0, 1], ...solid.slice(0, 2), [3, 1, 3], ...solid.slice(2), [2, 2, 2]])),
@@ -126,7 +132,7 @@ test('a surface is closed when neighbours share every edge in opposite direction
   assert(isClosed(stl(solid)));
   assert(!isClosed(withHole), 'a hole');
   assert(!isClosed(withFlippedFace), 'a flipped face');
-  assert(!isClosed(stl([...solid, solid[0]])), 'a doubled face');
+  assert(!isClosed(stl([...solid, sure(solid[0])])), 'a doubled face');
 });
 test('zero and minus zero are the same corner', () => {
   const b = stl(solid);
@@ -135,31 +141,52 @@ test('zero and minus zero are the same corner', () => {
 });
 for (const id of PARTS)
   test(`stock ${id} has a closed surface`, async () => assert(isClosed(await get(`site/assets/stl/${id}.stl`))));
+const fakeEngine =
+  (
+    output: (name: string) => Uint8Array,
+    run: (args: string[], options: InitOptions) => number,
+    writeFile: (name: string, data: string | ArrayBufferView) => void = () => {},
+  ): CreateEngine =>
+  async (options) => {
+    function readFile(path: string): string | Uint8Array;
+    function readFile(path: string, opts: { encoding: 'utf8' }): string;
+    function readFile(path: string, opts: { encoding: 'binary' }): Uint8Array;
+    function readFile(path: string, opts?: { encoding: 'utf8' | 'binary' }) {
+      const bytes = output(path);
+      return opts?.encoding === 'utf8' ? new TextDecoder().decode(bytes) : bytes;
+    }
+    const unused = () => {};
+    return {
+      FS: { writeFile, readFile, mkdir: unused, rename: unused, rmdir: unused, stat: unused, unlink: unused },
+      callMain: (args) => run(args, options),
+    };
+  };
 for (const [flaw, bytes] of Object.entries({ 'a hole': withHole, 'a flipped face': withFlippedFace }))
   test(`a part with ${flaw} is refused by name`, async () => {
-    const engine = async () => ({ FS: { writeFile() {}, readFile: () => bytes }, callMain: () => 0 });
+    const engine = fakeEngine(
+      () => bytes,
+      () => 0,
+    );
     await assert.rejects(renderPart(engine, '', DEFAULT, 'section'), /Rooting section could not be made/);
   });
 test('CAD adapter uses current parameters, exact binary bytes and documented CLI', async () => {
   const b = await get('site/assets/stl/section.stl');
   let args: string[] = [],
-    source = '';
-  const fake = async () => ({
-    FS: {
-      writeFile: (name, s) => {
-        assert.equal(name, '/input.scad');
-        source = s;
-      },
-      readFile: (name) => {
-        assert.equal(name, '/out.stl');
-        return b;
-      },
+    source: string | ArrayBufferView = '';
+  const fake = fakeEngine(
+    (name) => {
+      assert.equal(name, '/out.stl');
+      return b;
     },
-    callMain: (a) => {
+    (a) => {
       args = a;
       return 0;
     },
-  });
+    (name, s) => {
+      assert.equal(name, '/input.scad');
+      source = s;
+    },
+  );
   const actual = await renderPart(fake, 'cube(1);', { ...DEFAULT, section_length: 120 }, 'section');
   assert.equal(source, 'cube(1);');
   assert(args.includes('--backend'));
@@ -169,24 +196,26 @@ test('CAD adapter uses current parameters, exact binary bytes and documented CLI
   assert.deepEqual(actual.bytes, b);
 });
 test('CAD adapter rejects reported error even with zero return code', async () => {
-  const fake = async (options) => ({
-    FS: {
-      writeFile() {},
-      readFile() {
-        throw Error('must not read output');
-      },
+  const fake = fakeEngine(
+    () => {
+      throw Error('must not read output');
     },
-    callMain: () => {
-      options.printErr('ERROR: assertion failed');
+    (_, { printErr }) => {
+      sure(printErr)('ERROR: assertion failed');
       return 0;
     },
-  });
+  );
   await assert.rejects(renderPart(fake, 'bad', DEFAULT, 'base'), /assertion failed/);
 });
 test('the page links to the source of the CAD engine release it ships', async () => {
   const page = await readFile(new URL('site/index.html', root), 'utf8');
-  const { dependencies } = JSON.parse(await readFile(new URL('package.json', root), 'utf8'));
-  assert(page.includes(`href="https://github.com/lofcz/openscad-wasm/tree/v${dependencies['@lofcz/openscad-wasm']}"`));
+  const manifest = JSON.parse(await readFile(new URL('package.json', root), 'utf8'));
+  assert(isFields(manifest) && isFields(manifest.dependencies));
+  assert(
+    page.includes(
+      `href="https://github.com/lofcz/openscad-wasm/tree/v${manifest.dependencies['@lofcz/openscad-wasm']}"`,
+    ),
+  );
 });
 test('CAD asset has not diverged from original source', async () =>
   assert.deepEqual(await get('cad/rhizome.scad'), await get('site/assets/rhizome.scad')));

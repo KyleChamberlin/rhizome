@@ -2,9 +2,15 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
-import { placeParts } from './placement.ts';
+import type { Meshes } from './kit.ts';
+import type { PartId, Plan } from './model.ts';
+import { type Placed, placeParts } from './placement.ts';
+import type { Bytes } from './stl.ts';
+import { sure } from './typed.ts';
 
-const color = {
+export type Mode = 'assembled' | 'exploded';
+
+const color: Readonly<Record<PartId, number>> = {
   anchor: 0xa99d80,
   base: 0xb1a58a,
   section: 0x93ad80,
@@ -15,7 +21,19 @@ const color = {
   test_female: 0xa99d80,
 };
 export class Viewer {
-  constructor(host) {
+  host: HTMLElement;
+  scene: THREE.Scene;
+  camera: THREE.PerspectiveCamera;
+  renderer: THREE.WebGLRenderer;
+  controls: OrbitControls;
+  group: THREE.Group;
+  grid: THREE.GridHelper;
+  resize: ResizeObserver;
+  stale = false;
+  loader = new STLLoader();
+  geometries = new Map<PartId, THREE.BufferGeometry>();
+  materials = new Map<PartId, THREE.MeshStandardMaterial>();
+  constructor(host: HTMLElement) {
     this.host = host;
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x18241f);
@@ -59,9 +77,6 @@ export class Viewer {
       this.stale = false;
       this.renderer.render(this.scene, this.camera);
     });
-    this.loader = new STLLoader();
-    this.geometries = new Map();
-    this.materials = new Map();
   }
   invalidate() {
     this.stale = true;
@@ -73,7 +88,7 @@ export class Viewer {
     this.geometries.clear();
     this.materials.clear();
   }
-  add(id, bytes, x, z, flipped = false) {
+  add(id: PartId, bytes: Bytes | undefined, x: number, z: number, flipped = false) {
     if (!bytes) return;
     if (!this.geometries.has(id)) {
       const g = this.loader.parse(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
@@ -89,14 +104,15 @@ export class Viewer {
         }),
       );
     }
-    const m = new THREE.Mesh(this.geometries.get(id), this.materials.get(id));
+    const m = new THREE.Mesh(sure(this.geometries.get(id), id), sure(this.materials.get(id), id));
     m.position.set(x, 0, z);
     if (flipped) m.rotation.x = Math.PI;
     this.group.add(m);
   }
-  show(plan, meshes, mode, focus = 'assembly') {
+  show(plan: Plan, meshes: Meshes, mode: Mode, focus: PartId | 'assembly' = 'assembly') {
     this.clear();
-    const parts = focus === 'assembly' ? placeParts(plan, mode === 'exploded' ? 26 : 0) : [{ id: focus, x: 0, z: 0 }];
+    const parts: Placed[] =
+      focus === 'assembly' ? placeParts(plan, mode === 'exploded' ? 26 : 0) : [{ id: focus, x: 0, z: 0 }];
     for (const { id, x, z, flipped } of parts) this.add(id, meshes.get(id), x, z, flipped);
     this.invalidate();
     this.fit();

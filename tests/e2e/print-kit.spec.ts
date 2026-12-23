@@ -1,7 +1,8 @@
 import { readFile } from 'node:fs/promises';
+import { sure } from '../../site/typed.ts';
 import { expect, test } from './designer.ts';
 
-const stock = async (id) => new Uint8Array(await readFile(new URL(`../../cad/stl/${id}.stl`, import.meta.url)));
+const stock = async (id: string) => new Uint8Array(await readFile(new URL(`../../cad/stl/${id}.stl`, import.meta.url)));
 const newPot = {
   'Floor diameter': 164,
   'Soil depth': 112,
@@ -41,7 +42,7 @@ test.describe('Getting a print kit for a new pot', () => {
       'stl/test_male.stl': 1,
       'stl/test_female.stl': 1,
     });
-    for (const { file } of manifest.parts) expect(files[file].length, file).toBeGreaterThan(0);
+    for (const { file } of manifest.parts) expect(sure(files[file], file).length, file).toBeGreaterThan(0);
     expect(Object.keys(files)).toEqual(
       expect.arrayContaining(['Start here.html', 'AGENTS.md', 'LICENSE', 'NOTICE', 'rhizome.scad']),
     );
@@ -94,7 +95,7 @@ test.describe('Getting a print kit for a new pot', () => {
     await designer.measure({ Sections: 4 });
     await expect(designer.kitStatus).toHaveText('Ready');
     const { manifest } = await designer.downloadKit();
-    expect(manifest.parts.find(({ file }) => file === 'stl/section.stl').qty).toBe(4);
+    expect(sure(manifest.parts.find(({ file }) => file === 'stl/section.stl')).qty).toBe(4);
   });
 
   test('the fit coupons are marked to be printed first', async ({ designer }) => {

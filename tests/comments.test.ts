@@ -3,12 +3,12 @@ import { spawnSync } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { test } from 'node:test';
+import { type TestContext, test } from 'node:test';
 
 const BASELINE = 'comment-baseline.json';
 const envOutsideGitHook = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_')));
 
-async function project(t, files) {
+async function project(t: TestContext, files: Record<string, unknown>) {
   const dir = await mkdtemp(join(tmpdir(), 'comments-'));
   t.after(() => rm(dir, { recursive: true }));
   spawnSync('git', ['init', '--quiet', dir], { env: envOutsideGitHook });
@@ -17,7 +17,7 @@ async function project(t, files) {
     await writeFile(join(dir, name), typeof text === 'string' ? text : JSON.stringify(text));
   }
   return {
-    lint(...flags) {
+    lint(...flags: string[]) {
       const { status, stdout, stderr } = spawnSync('mise', ['run', '--quiet', 'lint:comments', ...flags, dir], {
         encoding: 'utf8',
         env: envOutsideGitHook,
@@ -36,7 +36,7 @@ for (const [name, text] of [
   ['a.html', '<!-- one -->\n<p>text</p>\n<script>\n// two\n</script>\n'],
   ['a.yaml', '# one\na: 1 # two\n'],
   ['task', '#!/usr/bin/env bash\n# one\necho "# text" # two\ncat <<E\n# text\nE\n'],
-])
+] as const)
   test(`comments are found by syntax in ${name}`, async (t) => {
     const { lint } = await project(t, { [name]: text });
     const { status, stderr } = lint();

@@ -11,7 +11,7 @@ before(async () => {
 });
 after(() => rm(dir, { recursive: true }));
 
-async function lint(message) {
+async function lint(message: string) {
   const file = join(dir, 'COMMIT_EDITMSG');
   await writeFile(file, message);
   const { status, stderr } = spawnSync('mise', ['run', '--quiet', 'lint:commit-message', file], { encoding: 'utf8' });
@@ -26,7 +26,7 @@ for (const [name, message] of [
   ['git comments and the verbose diff', `Reject wide rods\n# ${'x'.repeat(80)}\n# --- >8 ---\n${'+'.repeat(90)}\n`],
   ["git's own revert subject", `Revert "Reject rods that are wider than the connector they pass"\n`],
   ['a fixup awaiting autosquash', 'fixup! Reject rods wider than the connector\n'],
-])
+] as const)
   test(`commit message accepted: ${name}`, async () => {
     assert.deepEqual(await lint(message), { status: 0, stderr: '' });
   });
@@ -40,7 +40,7 @@ for (const [name, message, complaint] of [
   ['no blank line before the body', 'Reject wide rods\nThey jam.\n', /blank/i],
   ['unwrapped body', `Reject wide rods\n\n${'word '.repeat(15)}\n`, /line 3.*72/i],
   ['empty message', '# only a comment\n', /empty/i],
-])
+] as const)
   test(`commit message rejected: ${name}`, async () => {
     const { status, stderr } = await lint(message);
     assert.notEqual(status, 0);

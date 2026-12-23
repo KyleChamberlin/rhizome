@@ -1,81 +1,104 @@
 // SPDX-License-Identifier: MIT
 
+import { $, the } from './dom.ts';
 import { closeInvitation, invitationClosed, prefersBeta, switchTo, takeDesign, takeNote } from './experience.ts';
 import { download, getAsset, kitDocuments } from './files.ts';
-import { json } from './kit.ts';
+import { json, type Meshes } from './kit.ts';
 import { makeKit } from './kit-maker.ts';
 import {
   CONNECTOR,
+  type Config,
   cadKey,
   DEFAULT,
   designFile,
+  isPart,
   LABELS,
   normalize,
+  type PartId,
+  type Plan,
+  type Planner,
   PRESETS,
+  type PresetName,
   presetFile,
   readDesign,
   referencePlan,
   stockMatch,
 } from './model.ts';
+import { messageOf, sure } from './typed.ts';
+import type { Mode, Viewer } from './viewer.ts';
+import type { WholeKit } from './whole-kit.ts';
+import type { archive } from './zip-adapter.ts';
 
-const $ = (id) => document.getElementById(id),
-  form = $('form');
-let planner = referencePlan,
+const form = the('form', HTMLFormElement),
+  presetSelect = the('preset', HTMLSelectElement),
+  focusSelect = the('focus', HTMLSelectElement),
+  picker = the('file', HTMLInputElement),
+  generateButton = the('generate', HTMLButtonElement),
+  zipButton = the('zip', HTMLButtonElement),
+  progress = the('progress', HTMLProgressElement);
+let planner: Planner = referencePlan,
   rustReady = false,
-  viewer = null,
-  zipArchive = null,
-  wholeKit = null,
+  viewer: Viewer | null = null,
+  zipArchive: typeof archive | null = null,
+  wholeKit: WholeKit | null = null,
   initialized = false,
   touched = false;
-let config = { ...DEFAULT },
-  plan = null,
+let config: Config = { ...DEFAULT },
+  plan: Plan | null = null,
   inputError = '',
-  mode = 'assembled',
+  mode: Mode = 'assembled',
   meshKey = '',
-  meshes = new Map(),
-  active = null;
+  meshes: Meshes = new Map(),
+  active: { abort: AbortController; total: number; done: number } | null = null;
 let message = 'Ready to configure.',
   problem = '',
-  focus = 'assembly';
-const round = (x, d = 0) => (Number.isFinite(x) ? x.toFixed(d) : '—');
+  focus: PartId | 'assembly' = 'assembly';
+const round = (x: number, d = 0) => (Number.isFinite(x) ? x.toFixed(d) : '—');
+const isPreset = (name: string): name is PresetName => Object.hasOwn(PRESETS, name);
+function control(name: string) {
+  const found = form.elements.namedItem(name);
+  if (found === null || found instanceof HTMLInputElement || found instanceof HTMLSelectElement) return found;
+  throw Error(`${name} is not a form control.`);
+}
 const complete = () =>
   Boolean(plan && !plan.errors.length && meshKey === cadKey(plan.config) && plan.parts.every((p) => meshes.has(p.id)));
 const defaultFull = () => plan && JSON.stringify(plan.config) === JSON.stringify(DEFAULT);
-function writeForm(c) {
+function writeForm(c: Readonly<Config>) {
   for (const [k, v] of Object.entries(c)) {
-    const el = form.elements.namedItem(k);
+    const el = control(k);
     if (el) {
-      if (typeof v === 'boolean') el.checked = v;
-      else el.value = String(v);
+      if (typeof v !== 'boolean') el.value = String(v);
+      else if (el instanceof HTMLInputElement) el.checked = v;
     }
   }
 }
 function formConfig() {
-  const raw = {};
+  const raw: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(DEFAULT)) {
-    const el = form.elements.namedItem(k);
-    raw[k] = typeof v === 'boolean' ? el.checked : (el.valueAsNumber ?? Number(el.value));
+    const el = sure(control(k), k),
+      input = el instanceof HTMLInputElement ? el : null;
+    raw[k] = typeof v === 'boolean' ? input?.checked : input ? input.valueAsNumber : Number(el.value);
   }
   return normalize(raw);
 }
-function setConfig(c, preset = 'custom') {
+function setConfig(c: Readonly<Config>, preset = 'custom') {
   writeForm(normalize(c));
-  $('preset').value = preset;
+  presetSelect.value = preset;
   touched = true;
   refresh(true);
 }
 function refresh(fromPreset = false) {
   if (!fromPreset) {
-    $('preset').value = 'custom';
+    presetSelect.value = 'custom';
     touched = true;
   }
-  let next = null;
+  let next: Plan | null = null;
   try {
     config = formConfig();
     next = planner(config);
     inputError = '';
   } catch (e) {
-    inputError = String(e?.message || e);
+    inputError = messageOf(e);
   }
   if (active) {
     stopJob('Configuration changed. Generate again.');
@@ -90,7 +113,7 @@ function refresh(fromPreset = false) {
   focus = 'assembly';
   render();
 }
-function line(text, cls = '') {
+function line(text: string, cls = '') {
   const li = document.createElement('li');
   li.textContent = text;
   if (cls) li.className = cls;
@@ -114,7 +137,7 @@ function render() {
     valid = Boolean(plan && !plan.errors.length),
     ready = complete();
   $('backValue').textContent = `${c.closed_back_deg}°`;
-  form.elements.namedItem('rod_d').disabled = !c.reinforcement;
+  sure(control('rod_d'), 'rod_d').disabled = !c.reinforcement;
   $('sectionPrint').textContent = d
     ? `Print height ${round(c.section_length + 18)} mm · 18 mm slides into the next part`
     : '';
@@ -166,7 +189,8 @@ function render() {
     b.disabled = !ready;
     b.dataset.part = p.id;
     b.addEventListener('click', () => {
-      if (complete()) download(`rhizome-${CONNECTOR}-${plan.config.pole_d}mm-${p.id}.stl`, meshes.get(p.id));
+      if (plan && complete())
+        download(`rhizome-${CONNECTOR}-${plan.config.pole_d}mm-${p.id}.stl`, sure(meshes.get(p.id), p.id));
     });
     action.append(b);
     tr.append(name, qty, size, action);
@@ -174,19 +198,19 @@ function render() {
   }
   $('kitStatus').textContent = active ? 'Generating' : ready ? 'Ready' : 'Not generated';
   $('kitStatus').className = `statuschip${active ? ' busy' : ready ? ' ready' : ''}`;
-  $('generate').textContent = active
+  generateButton.textContent = active
     ? 'Generating…'
     : valid && stockMatch(c)
       ? 'Load matching STL kit'
       : 'Generate print kit';
-  $('generate').disabled = !valid || Boolean(active) || (!stockMatch(c) && !rustReady);
+  generateButton.disabled = !valid || Boolean(active) || (!stockMatch(c) && !rustReady);
   $('cancel').hidden = !active;
-  $('zip').disabled = !ready || (!zipArchive && !defaultFull());
-  $('save').disabled = !plan;
-  $('exportPreset').disabled = !valid;
-  $('progress').hidden = !active;
-  $('progress').max = active?.total || 1;
-  $('progress').value = active?.done || 0;
+  zipButton.disabled = !ready || (!zipArchive && !defaultFull());
+  the('save', HTMLButtonElement).disabled = !plan;
+  the('exportPreset', HTMLButtonElement).disabled = !valid;
+  progress.hidden = !active;
+  progress.max = active?.total || 1;
+  progress.value = active?.done || 0;
   $('generationError').hidden = !problem;
   $('generationError').textContent = problem;
   $('progressText').textContent = message;
@@ -197,24 +221,23 @@ function render() {
   updateView();
 }
 function updateView() {
-  const exact = complete() && Boolean(viewer);
-  const f = $('focus');
-  f.replaceChildren(new Option('Full assembly', 'assembly'));
-  if (exact) for (const p of plan.parts) f.add(new Option(LABELS[p.id], p.id));
-  f.disabled = !exact;
-  f.value = exact && meshes.has(focus) ? focus : 'assembly';
-  $('fit').disabled = !exact;
+  const exact = complete() && viewer;
+  focusSelect.replaceChildren(new Option('Full assembly', 'assembly'));
+  if (exact) for (const p of sure(plan, 'plan').parts) focusSelect.add(new Option(LABELS[p.id], p.id));
+  focusSelect.disabled = !exact;
+  focusSelect.value = exact && focus !== 'assembly' && meshes.has(focus) ? focus : 'assembly';
+  the('fit', HTMLButtonElement).disabled = !exact;
   $('viewer').hidden = !exact;
-  $('schematic').hidden = exact;
+  $('schematic').hidden = Boolean(exact);
   if (exact) {
     $('previewLabel').textContent = 'EXACT STL GEOMETRY';
     $('viewCaption').textContent =
       'Orbit, pan and zoom. Preview positions are nominal; print tolerances still require coupons. The reinforcement shaft is not a printed part.';
     try {
-      viewer.show(plan, meshes, mode, focus);
+      exact.show(sure(plan, 'plan'), meshes, mode, focus);
     } catch (e) {
       console.error('3D viewer failed; falling back to the schematic.', e);
-      viewer.dispose();
+      exact.dispose();
       viewer = null;
       updateView();
     }
@@ -243,10 +266,10 @@ function drawSchematic() {
     a = (d.anchor_d * scale) / 2,
     ax = x - d.anchor_x * scale,
     soilY = ground - c.soil_height * scale;
-  const y = (z) => ground - z * scale,
-    fmt = (v) => Number(v.toFixed(2));
+  const y = (z: number) => ground - z * scale,
+    fmt = (v: number) => Number(v.toFixed(2));
   let body = `<svg viewBox="0 0 640 470" role="img" aria-label="Illustrative moss pole assembly dimensions"><defs><linearGradient id="shaft"><stop stop-color="#445b42"/><stop offset=".40" stop-color="#a2bd89"/><stop offset=".72" stop-color="#7d9b6c"/><stop offset="1" stop-color="#384d39"/></linearGradient><linearGradient id="base"><stop stop-color="#655e4c"/><stop offset=".42" stop-color="#b3a789"/><stop offset="1" stop-color="#6b6953"/></linearGradient><pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#b1c5aa" stroke-opacity=".045"/></pattern></defs><rect width="640" height="470" fill="url(#grid)"/><ellipse cx="${ax}" cy="${ground + 6}" rx="${a + 12}" ry="11" fill="#000" opacity=".22"/>`;
-  const rect = (xx, yy, w, h, fill, extra = '') =>
+  const rect = (xx: number, yy: number, w: number, h: number, fill: string, extra = '') =>
     `<rect x="${fmt(xx)}" y="${fmt(yy)}" width="${fmt(w)}" height="${fmt(Math.max(0, h))}" rx="2" fill="${fill}" ${extra}/>`;
   body += `<path d="M${ax - a - 8} ${soilY} V${ground}H${ax + a + 8}V${soilY}" fill="#b7a582" fill-opacity=".065" stroke="#a99d80" stroke-opacity=".42" stroke-dasharray="4 5"/><path d="M${ax - a - 12} ${soilY}H${ax + a + 12}" stroke="#a99d80" stroke-dasharray="4 4"/>`;
   body += rect(ax - a, y(6), 2 * a, 6 * scale, 'url(#base)');
@@ -280,7 +303,7 @@ function drawSchematic() {
   if (c.reinforcement && mode === 'exploded')
     body += `<path d="M${x} ${y(3)}V${y(capZ - 5)}" stroke="#e6c995" stroke-width="2.5" stroke-dasharray="5 5" opacity=".85"/>`;
   const tx = Math.min(530, Math.max(x + r + 35, 405));
-  const call = (yy, label) =>
+  const call = (yy: number, label: string) =>
     `<path d="M${x + r + 4} ${yy}H${tx - 9}" stroke="#b7c5b1" stroke-opacity=".55"/><circle cx="${tx - 9}" cy="${yy}" r="2" fill="#b7c5b1"/><text x="${tx}" y="${yy + 4}" fill="#d5dfcb" font-size="11">${label}</text>`;
   body += call((capTop + capBottom) / 2, 'Wick reservoir');
   body += call(y(c.soil_height + n * c.section_length * 0.5 + (n / 2 + 2) * gap), `${n} × ${c.section_length} mm`);
@@ -304,7 +327,7 @@ async function generate() {
   problem = '';
   message = stock ? 'Loading exact original STL assets…' : 'Loading CAD engine in a worker…';
   render();
-  const report = (text) => {
+  const report = (text: string) => {
     message = text;
     render();
   };
@@ -324,7 +347,7 @@ async function generate() {
     message = 'Matched kit ready. Print the two fit coupons first.';
   } catch (e) {
     if (active !== job) return;
-    problem = String(e?.message || e);
+    problem = messageOf(e);
     message = 'No kit exported. Resolve the error and try again.';
   }
   active = null;
@@ -332,10 +355,10 @@ async function generate() {
 }
 async function downloadZip() {
   if (!complete()) return;
-  const snapshot = plan,
+  const snapshot = sure(plan, 'plan'),
     selected = new Map(meshes),
     key = meshKey;
-  $('zip').disabled = true;
+  zipButton.disabled = true;
   try {
     if (!zipArchive) {
       if (!defaultFull()) throw Error('The ZIP maker did not load. Reload the page.');
@@ -346,17 +369,22 @@ async function downloadZip() {
     }
     const documents = await kitDocuments();
     if (meshKey !== key || !complete() || plan !== snapshot) return;
-    download('rhizome-print-kit.zip', zipArchive(wholeKit(snapshot, selected, documents)), 'application/zip');
+    download(
+      'rhizome-print-kit.zip',
+      zipArchive(sure(wholeKit, 'wholeKit')(snapshot, selected, documents)),
+      'application/zip',
+    );
   } catch (e) {
-    problem = String(e?.message || e);
+    problem = messageOf(e);
   } finally {
     render();
   }
 }
 form.addEventListener('input', () => refresh());
 form.addEventListener('submit', (e) => e.preventDefault());
-$('preset').addEventListener('change', (e) => {
-  if (PRESETS[e.target.value]) setConfig(PRESETS[e.target.value], e.target.value);
+presetSelect.addEventListener('change', () => {
+  const { value } = presetSelect;
+  if (isPreset(value)) setConfig(PRESETS[value], value);
 });
 $('reset').addEventListener('click', () => setConfig(DEFAULT, 'standard'));
 $('assembled').addEventListener('click', () => {
@@ -367,33 +395,34 @@ $('exploded').addEventListener('click', () => {
   mode = 'exploded';
   render();
 });
-$('focus').addEventListener('change', (e) => {
-  focus = e.target.value;
+focusSelect.addEventListener('change', () => {
+  const { value } = focusSelect;
+  focus = isPart(value) ? value : 'assembly';
   updateView();
 });
 $('fit').addEventListener('click', () => viewer?.fit());
-$('generate').addEventListener('click', generate);
+generateButton.addEventListener('click', generate);
 $('cancel').addEventListener('click', () => {
   stopJob();
   render();
 });
-$('zip').addEventListener('click', downloadZip);
+zipButton.addEventListener('click', downloadZip);
 $('save').addEventListener('click', () => {
   if (plan) download('rhizome-design.json', json(designFile(plan.config)), 'application/json');
 });
 $('exportPreset').addEventListener('click', () => {
   if (plan && !plan.errors.length) download('rhizome.json', json(presetFile(plan.config)), 'application/json');
 });
-$('import').addEventListener('click', () => $('file').click());
-$('file').addEventListener('change', async (e) => {
-  const f = e.target.files?.[0];
-  e.target.value = '';
+$('import').addEventListener('click', () => picker.click());
+picker.addEventListener('change', async () => {
+  const f = picker.files?.[0];
+  picker.value = '';
   if (!f) return;
   try {
     if (f.size > 65536) throw Error('Design JSON exceeds 64 KiB.');
     setConfig(readDesign(JSON.parse(await f.text())));
   } catch (e) {
-    problem = String(e?.message || e);
+    problem = messageOf(e);
     render();
   }
 });

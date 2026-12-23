@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 import * as THREE from 'three';
-import { KNOBS } from './shape.ts';
+import { entriesOf, sure } from '../typed.ts';
+import type { Pot } from './pot.ts';
+import { KNOBS, type Shape } from './shape.ts';
+import type { Stage } from './stage.ts';
 import { cm } from './words.ts';
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -10,7 +13,10 @@ const STACKED_IS_SLIMMER = 18;
 const MAY_SHIFT = 16;
 const EDGE = 24;
 
-export const HANDLES = Object.freeze({
+type About = { step: 'pot' | 'pole'; label: string; hint: string; side: 1 | -1 };
+
+const handles = <K extends string>(all: Record<K, About>): Readonly<Record<K, About>> => Object.freeze(all);
+export const HANDLES = handles({
   floor: { step: 'pot', label: 'Pot floor', hint: 'inside, across the bottom', side: 1 },
   opening: { step: 'pot', label: 'Pot opening', hint: 'inside, across the top', side: 1 },
   soil: { step: 'pot', label: 'Soil depth', hint: 'from the floor to the soil', side: -1 },
@@ -19,24 +25,27 @@ export const HANDLES = Object.freeze({
   water: { step: 'pole', label: 'Water tank', hint: 'on top of the pole', side: 1 },
 });
 
-const across = (centre, right, reach) => ({
+export type HandleName = keyof typeof HANDLES;
+export type Spots = ReturnType<typeof spots>;
+
+const across = (centre: THREE.Vector3, right: THREE.Vector3, reach: number) => ({
   at: centre.clone().addScaledVector(right, reach),
   from: centre.clone().addScaledVector(right, -reach),
   to: centre.clone().addScaledVector(right, reach),
   pull: right.clone().multiplyScalar(0.5),
 });
-const upwards = (foot, tall) => {
+const upwards = (foot: THREE.Vector3, tall: number) => {
   const to = foot.clone().addScaledVector(UP, tall);
   return { at: to.clone(), from: foot, to, pull: UP.clone() };
 };
-export const spots = ({ config, opening }, pot, axisZ, right, lift) => {
+export const spots = ({ config, opening }: Shape, pot: Pot, axisZ: number, right: THREE.Vector3, lift: number) => {
   const axis = new THREE.Vector3(0, 0, axisZ),
     soil = config.soil_height / 10,
     height = (config.section_count * config.section_length) / 10,
     half = config.pole_d / 20,
-    level = (y) => axis.clone().setY(y),
+    level = (y: number) => axis.clone().setY(y),
     towards = new THREE.Vector3(-right.z, 0, right.x),
-    before = (y, thick) =>
+    before = (y: number, thick: number) =>
       towards
         .clone()
         .multiplyScalar(Math.max(0, axisZ * towards.z + thick))
@@ -53,17 +62,36 @@ export const spots = ({ config, opening }, pot, axisZ, right, lift) => {
   return now;
 };
 
+interface Wiring {
+  stage: Stage;
+  read: (name: HandleName) => number;
+  pull: (name: HandleName, value: number) => void;
+  focus: (name: HandleName) => void;
+  release: () => void;
+  stride: (name: HandleName) => number;
+}
+type Item = ReturnType<Handles['make']>;
+
 export class Handles {
-  constructor(host, { stage, read, pull, focus, release, stride }) {
+  stage: Wiring['stage'];
+  read: Wiring['read'];
+  pull: Wiring['pull'];
+  focus: Wiring['focus'];
+  release: Wiring['release'];
+  stride: Wiring['stride'];
+  items: Item[];
+  held: HandleName | null = null;
+  spots: Spots | undefined;
+  constructor(host: HTMLElement, { stage, read, pull, focus, release, stride }: Wiring) {
     this.stride = stride;
     this.stage = stage;
     this.read = read;
     this.pull = pull;
     this.focus = focus;
     this.release = release;
-    this.items = Object.entries(HANDLES).map(([name, about]) => this.make(host, name, about));
+    this.items = entriesOf(HANDLES).map(([name, about]) => this.make(host, name, about));
   }
-  make(host, name, about) {
+  make(host: HTMLElement, name: HandleName, about: About) {
     const root = document.createElement('div'),
       grip = document.createElement('button'),
       tag = document.createElement('label'),
@@ -109,12 +137,12 @@ export class Handles {
     grip.addEventListener('pointerdown', (event) => this.grab(event, item));
     return item;
   }
-  key(event, name) {
+  key(event: KeyboardEvent, name: HandleName) {
     const now = this.read(name),
       little = this.stride(name),
       lots = Math.max(10, little),
       [least, most] = KNOBS[name].span;
-    const wanted = {
+    const keys: Partial<Record<string, number>> = {
       ArrowUp: now + little,
       ArrowRight: now + little,
       ArrowDown: now - little,
@@ -123,13 +151,14 @@ export class Handles {
       PageDown: now - lots,
       Home: least,
       End: most,
-    }[event.key];
+    };
+    const wanted = keys[event.key];
     if (wanted === undefined) return;
     event.preventDefault();
     this.pull(name, wanted);
     this.release();
   }
-  grab(event, item) {
+  grab(event: PointerEvent, item: Item) {
     const { grip, name } = item;
     event.preventDefault();
     grip.focus({ preventScroll: true });
@@ -139,8 +168,8 @@ export class Handles {
     const slack = Math.max(OVERSHOOT, this.stride(name));
     let wanted = this.read(name),
       last = { x: event.clientX, y: event.clientY };
-    const move = (e) => {
-      const { at, pull } = this.spots[name],
+    const move = (e: PointerEvent) => {
+      const { at, pull } = sure(this.spots, 'The handle spots')[name],
         here = this.stage.project(at),
         there = this.stage.project(at.clone().add(pull)),
         x = there.x - here.x,
@@ -163,7 +192,7 @@ export class Handles {
     grip.addEventListener('pointerup', end);
     grip.addEventListener('pointercancel', end);
   }
-  write({ name, grip, input }) {
+  write({ name, grip, input }: Item) {
     const value = this.read(name),
       text = (value / 10).toFixed(1);
     if (document.activeElement !== input) input.value = text;
@@ -171,13 +200,13 @@ export class Handles {
     grip.setAttribute('aria-valuenow', text);
     grip.setAttribute('aria-valuetext', cm(value));
   }
-  show(step, fixed) {
+  show(step: string, fixed: readonly HandleName[]) {
     for (const { root, name, about } of this.items) root.hidden = about.step !== step || fixed.includes(name);
   }
   refresh() {
     for (const item of this.items) this.write(item);
   }
-  place(spotsNow) {
+  place(spotsNow: Spots) {
     this.spots = spotsNow;
     const { clientWidth: w, clientHeight: h } = this.stage.host,
       { top, bottom, left } = this.stage.margins;
@@ -202,7 +231,7 @@ export class Handles {
           high = stacked ? at.y + (under ? 26 : -28 - tall) : at.y - 29;
         return { root, tag, tall, stacked, at, start, end: start + wide + 8, high };
       });
-    const placed = [];
+    const placed: { start: number; end: number; high: number; low: number }[] = [];
     for (const { root, tag, tall, stacked, at, start, end, high } of seen.toSorted((a, b) => a.high - b.high)) {
       let now = high;
       for (const other of placed)

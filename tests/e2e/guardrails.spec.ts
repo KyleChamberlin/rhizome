@@ -1,3 +1,4 @@
+import { sure } from '../../site/typed.ts';
 import { expect, test } from './designer.ts';
 
 test.describe('Being kept away from a kit that will not work', () => {
@@ -10,7 +11,7 @@ test.describe('Being kept away from a kit that will not work', () => {
     ['a section taller than the printer', { Z: 150 }, 'Rooting section exceeds the printer envelope.'],
     ['a pot too narrow for the pole', { 'Floor diameter': 60 }, 'does not fit the measured pot'],
     ['a missing measurement', { 'Floor diameter': '' }, 'must be a finite number'],
-  ]) {
+  ] as const) {
     test(`${mistake} is explained and cannot be generated`, async ({ designer }) => {
       await designer.measure(measurements);
       await expect(designer.checks).toContainText('Design needs attention');
@@ -22,8 +23,10 @@ test.describe('Being kept away from a kit that will not work', () => {
   test('entering the smallest size the app names settles the problem', async ({ designer }) => {
     await designer.measure({ 'Pole diameter': 67, 'Reservoir height': 50 });
     await expect(designer.checks).toContainText('Reservoir height must be at least');
-    const [, smallest] = (await designer.checks.textContent()).match(/Reservoir height must be at least ([\d.]+) mm/);
-    await designer.measure({ 'Reservoir height': smallest });
+    const [, smallest] = sure(
+      sure(await designer.checks.textContent()).match(/Reservoir height must be at least ([\d.]+) mm/),
+    );
+    await designer.measure({ 'Reservoir height': sure(smallest) });
     await expect(designer.checks).toContainText('Basic dimensional checks passed');
   });
 

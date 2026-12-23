@@ -5,7 +5,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { distanceFor, FIELD_OF_VIEW, openView } from './framing.ts';
+import { keysOf } from '../typed.ts';
+import { distanceFor, FIELD_OF_VIEW, openView, type Point } from './framing.ts';
 import { blurredLeaf } from './leaves.ts';
 import { randomFrom } from './random.ts';
 import { snowCover, snowfall, snowUnder } from './snow.ts';
@@ -85,13 +86,47 @@ const MOODS = {
     snow: 1,
   },
 };
-export const MOOD_NAMES = Object.keys(MOODS);
+export type MoodName = keyof typeof MOODS;
+export const MOOD_NAMES = keysOf(MOODS);
+export interface Margins {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+export interface View {
+  target: THREE.Vector3;
+  width: number;
+  height: number;
+  turn?: number;
+  tilt?: number;
+  corners?: Point[] | undefined;
+}
+export interface PlayOptions {
+  delay?: number;
+  ease?: (t: number) => number;
+}
+interface Task {
+  start: number;
+  duration: number;
+  draw: (t: number) => void;
+  ease: (t: number) => number;
+  resolve: () => void;
+}
+interface Orbit {
+  target: THREE.Vector3;
+  distance: number;
+  turn: number;
+  tilt: number;
+}
 const TABLE = -1.5;
+type Look = { ratio: number; shadows: number; effects: boolean };
 const LOOKS = [
   { ratio: 0.4, shadows: 0, effects: false },
   { ratio: 1.25, shadows: 1024, effects: false },
   { ratio: 2, shadows: 2048, effects: true },
-];
+] satisfies [Look, Look, Look];
+type Level = 0 | 1 | 2;
 const SLOW_FRAME_MS = 38;
 const SOFTWARE_FRAME_MS = 100;
 const FAR = 2000;
@@ -101,22 +136,23 @@ const REST_AFTER_MS = 1500;
 const drawnInSoftware = () => {
   const gl = document.createElement('canvas').getContext('webgl2'),
     info = gl?.getExtension('WEBGL_debug_renderer_info'),
-    name = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '';
+    name: unknown = info ? gl?.getParameter(info.UNMASKED_RENDERER_WEBGL) : '';
   gl?.getExtension('WEBGL_lose_context')?.loseContext();
-  return /swiftshader|llvmpipe|software/i.test(name);
+  return /swiftshader|llvmpipe|software/i.test(String(name));
 };
 
-const backdrop = () =>
-  new THREE.Mesh(
+const backdrop = () => {
+  const uniforms = {
+    top: { value: new THREE.Color() },
+    middle: { value: new THREE.Color() },
+    bottom: { value: new THREE.Color() },
+  };
+  const dome = new THREE.Mesh(
     new THREE.SphereGeometry(900, 48, 32),
     new THREE.ShaderMaterial({
       side: THREE.BackSide,
       depthWrite: false,
-      uniforms: {
-        top: { value: new THREE.Color() },
-        middle: { value: new THREE.Color() },
-        bottom: { value: new THREE.Color() },
-      },
+      uniforms,
       vertexShader:
         'varying vec3 at; void main() { at = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: `
@@ -131,6 +167,8 @@ const backdrop = () =>
         }`,
     }),
   );
+  return Object.assign(dome, { uniforms });
+};
 
 const table = () => {
   const top = new THREE.Mesh(
@@ -148,7 +186,7 @@ const table = () => {
   return top;
 };
 
-const motes = (sprite) => {
+const motes = (sprite: THREE.Texture) => {
   const count = 170,
     random = randomFrom(77),
     seeds = new Float32Array(count * 4),
@@ -162,20 +200,21 @@ const motes = (sprite) => {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(places, 3));
   geometry.setAttribute('seed', new THREE.BufferAttribute(seeds, 4));
+  const uniforms = {
+    time: { value: 0 },
+    size: { value: 1 },
+    blink: { value: 0 },
+    tint: { value: new THREE.Color() },
+    sprite: { value: sprite },
+    scale: { value: 1 },
+  };
   const points = new THREE.Points(
     geometry,
     new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
-      uniforms: {
-        time: { value: 0 },
-        size: { value: 1 },
-        blink: { value: 0 },
-        tint: { value: new THREE.Color() },
-        sprite: { value: sprite },
-        scale: { value: 1 },
-      },
+      uniforms,
       vertexShader: `
         attribute vec4 seed; uniform float time; uniform float size; uniform float blink; uniform float scale; varying float shine;
         void main() {
@@ -191,10 +230,10 @@ const motes = (sprite) => {
     }),
   );
   points.frustumCulled = false;
-  return points;
+  return Object.assign(points, { uniforms });
 };
 
-const farLights = (sprite) => {
+const farLights = (sprite: THREE.Texture) => {
   const random = randomFrom(51),
     group = new THREE.Group();
   for (let i = 0; i < 34; i++) {
@@ -219,7 +258,8 @@ const farLights = (sprite) => {
 const jungle = () => {
   const random = randomFrom(63),
     map = blurredLeaf(),
-    group = new THREE.Group();
+    group = new THREE.Group(),
+    materials: THREE.SpriteMaterial[] = [];
   for (let i = 0; i < 74; i++) {
     const turn = (i / 74) * 6.283 + random() * 0.2,
       high = i % 3 === 0,
@@ -237,12 +277,52 @@ const jungle = () => {
     leaf.scale.set(size, size * 1.25, 1);
     leaf.renderOrder = -2;
     group.add(leaf);
+    materials.push(leaf.material);
   }
-  return group;
+  return Object.assign(group, { materials });
 };
 
 export class Stage {
-  constructor(host, { still }) {
+  host: HTMLElement;
+  still: boolean;
+  software: boolean;
+  renderer: THREE.WebGLRenderer;
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 1, FAR);
+  sky: ReturnType<typeof backdrop>;
+  table: ReturnType<typeof table>;
+  motes: ReturnType<typeof motes>;
+  farLights: THREE.Group;
+  snowCover: ReturnType<typeof snowCover>;
+  snowfall: ReturnType<typeof snowfall>;
+  jungle: ReturnType<typeof jungle>;
+  sun: THREE.SpotLight;
+  window: THREE.CanvasTexture;
+  back: THREE.DirectionalLight;
+  fill: THREE.HemisphereLight;
+  composer: EffectComposer;
+  bloom: UnrealBloomPass;
+  view: Orbit = { target: new THREE.Vector3(0, 12, 0), distance: 90, turn: -0.35, tilt: 0.2 };
+  goal: Orbit & { zoom: number } = {
+    target: new THREE.Vector3(0, 12, 0),
+    distance: 90,
+    turn: -0.35,
+    tilt: 0.2,
+    zoom: 1,
+  };
+  margins: Margins = { left: 0, right: 0, top: 0, bottom: 0 };
+  shake = 0;
+  steady = false;
+  tasks = new Set<Task>();
+  frameListeners: ((time: number, step: number) => void)[] = [];
+  mood = { ...MOODS.morning };
+  moodName: MoodName = 'morning';
+  look: Level = 0;
+  timing = { frames: 0, since: 0 };
+  awakeUntil = 0;
+  last: number;
+  onResize: (() => void) | undefined;
+  constructor(host: HTMLElement, { still }: { still: boolean }) {
     this.host = host;
     this.still = still;
     this.software = drawnInSoftware();
@@ -253,10 +333,8 @@ export class Stage {
     this.renderer.localClippingEnabled = true;
     this.renderer.domElement.setAttribute('aria-hidden', 'true');
     host.replaceChildren(this.renderer.domElement);
-    this.scene = new THREE.Scene();
     if (!this.software)
       this.scene.environment = new THREE.PMREMGenerator(this.renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-    this.camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 1, FAR);
     const sprite = glow();
     this.sky = backdrop();
     this.table = table();
@@ -300,13 +378,6 @@ export class Stage {
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
-    this.view = { target: new THREE.Vector3(0, 12, 0), distance: 90, turn: -0.35, tilt: 0.2 };
-    this.goal = { target: new THREE.Vector3(0, 12, 0), distance: 90, turn: -0.35, tilt: 0.2, zoom: 1 };
-    this.margins = { left: 0, right: 0, top: 0, bottom: 0 };
-    this.shake = 0;
-    this.tasks = new Set();
-    this.frameListeners = [];
-    this.mood = { ...MOODS.morning };
     this.setMood('morning', true);
     this.setLook(this.software ? 0 : 2);
     this.watchSpeed();
@@ -320,10 +391,10 @@ export class Stage {
     this.last = performance.now();
     this.renderer.setAnimationLoop(() => this.frame());
   }
-  ground({ x, z }) {
+  ground({ x, z }: { x: number; z: number }) {
     return TABLE + this.mood.snow * snowUnder(x, z);
   }
-  setLook(level) {
+  setLook(level: Level) {
     this.look = level;
     const { shadows } = LOOKS[level];
     this.jungle.visible = level > 0;
@@ -333,33 +404,38 @@ export class Stage {
     if (shadows) this.sun.shadow.mapSize.set(shadows, shadows);
     this.sun.shadow.map?.dispose();
     this.sun.shadow.map = null;
-    this.scene.traverse(({ material }) => {
-      for (const each of [material].flat()) if (each) each.needsUpdate = true;
+    this.scene.traverse((part) => {
+      if ('material' in part)
+        for (const each of [part.material].flat()) if (each instanceof THREE.Material) each.needsUpdate = true;
     });
     this.resize();
   }
   watchSpeed() {
     this.timing = { frames: 0, since: performance.now() };
   }
-  easeOff(now) {
+  easeOff(now: number) {
     this.timing.frames++;
     if (this.timing.frames < 45) return;
     const average = (now - this.timing.since) / this.timing.frames;
-    if (average > SLOW_FRAME_MS && average < 1000 && this.look > 0) this.setLook(this.look - 1);
+    if (average > SLOW_FRAME_MS && average < 1000 && this.look > 0) this.setLook(this.look === 2 ? 1 : 0);
     this.watchSpeed();
   }
-  setMood(name, now = false) {
+  setMood(name: MoodName, now = false) {
     this.moodName = name;
     const to = MOODS[name],
       from = { ...this.mood };
-    const mix = (key, t) =>
-      typeof to[key] === 'number'
-        ? from[key] + (to[key] - from[key]) * t
-        : `#${new THREE.Color(from[key]).lerp(new THREE.Color(to[key]), t).getHexString()}`;
-    const apply = (t) => {
-      for (const key of Object.keys(to)) this.mood[key] = mix(key, t);
+    const mix = (key: keyof typeof to, t: number) => {
+      const a = from[key],
+        b = to[key];
+      return typeof a === 'number' && typeof b === 'number'
+        ? a + (b - a) * t
+        : `#${new THREE.Color(a).lerp(new THREE.Color(b), t).getHexString()}`;
+    };
+    const apply = (t: number) => {
+      const blended: Record<keyof typeof to, number | string> = this.mood;
+      for (const key of keysOf(to)) blended[key] = mix(key, t);
       const { mood } = this;
-      for (const key of ['top', 'middle', 'bottom']) this.sky.material.uniforms[key].value.set(mood[key]);
+      for (const key of ['top', 'middle', 'bottom'] as const) this.sky.uniforms[key].value.set(mood[key]);
       this.sun.color.set(mood.sun);
       this.sun.intensity = mood.sunPower;
       this.back.color.set(mood.sun);
@@ -368,24 +444,24 @@ export class Stage {
       this.fill.intensity = mood.fill * (this.software ? 1.8 : 1);
       this.scene.environmentIntensity = mood.room;
       this.table.material.color.set(mood.table);
-      for (const { material } of this.jungle.children) material.color.set(mood.jungle);
-      this.motes.material.uniforms.tint.value.set(mood.mote);
-      this.motes.material.uniforms.size.value = mood.moteSize;
-      this.motes.material.uniforms.blink.value = name === 'night' ? t : 1 - t;
+      for (const material of this.jungle.materials) material.color.set(mood.jungle);
+      this.motes.uniforms.tint.value.set(mood.mote);
+      this.motes.uniforms.size.value = mood.moteSize;
+      this.motes.uniforms.blink.value = name === 'night' ? t : 1 - t;
       this.sun.map = mood.snow > 0.5 ? null : this.window;
       this.snowCover.visible = mood.snow > 0;
       this.snowfall.visible = mood.snow > 0;
       this.snowCover.scale.z = Math.max(0.01, mood.snow);
       this.snowCover.position.y = TABLE + 0.02;
-      this.snowfall.material.uniforms.amount.value = mood.snow;
+      this.snowfall.uniforms.amount.value = mood.snow;
       this.bloom.strength = mood.bloom;
       this.renderer.toneMappingExposure = mood.exposure;
     };
     if (now) apply(1);
     else this.play(1400, apply);
   }
-  play(duration, draw, { delay = 0, ease = (t) => t * t * (3 - 2 * t) } = {}) {
-    return new Promise((resolve) => {
+  play(duration: number, draw: Task['draw'], { delay = 0, ease = (t) => t * t * (3 - 2 * t) }: PlayOptions = {}) {
+    return new Promise<void>((resolve) => {
       const task = {
         start: performance.now() + (this.still ? 0 : delay),
         duration: this.still ? 1 : duration,
@@ -396,10 +472,10 @@ export class Stage {
       this.tasks.add(task);
     });
   }
-  onFrame(listener) {
+  onFrame(listener: Stage['frameListeners'][number]) {
     this.frameListeners.push(listener);
   }
-  lookAt({ target, width, height, turn = this.goal.turn, tilt = this.goal.tilt, corners = [] }) {
+  lookAt({ target, width, height, turn = this.goal.turn, tilt = this.goal.tilt, corners = [] }: View) {
     const { clientWidth, clientHeight } = this.host,
       open = openView({ width: clientWidth, height: clientHeight, margins: this.margins });
     this.goal.target.copy(target);
@@ -416,7 +492,7 @@ export class Stage {
     element.addEventListener('pointerdown', (event) => {
       element.setPointerCapture(event.pointerId);
       const start = { x: event.clientX, y: event.clientY, turn: this.goal.turn, tilt: this.goal.tilt };
-      const move = (e) => {
+      const move = (e: PointerEvent) => {
         this.goal.turn = start.turn - (e.clientX - start.x) * 0.006;
         this.goal.tilt = Math.min(1.25, Math.max(0.02, start.tilt + (e.clientY - start.y) * 0.004));
       };
@@ -448,19 +524,19 @@ export class Stage {
     this.composer.setSize(w, h);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
-    for (const { material } of [this.motes, this.snowfall]) material.uniforms.scale.value = h * ratio * 1.8;
+    for (const { uniforms } of [this.motes, this.snowfall]) uniforms.scale.value = h * ratio * 1.8;
     this.stir();
     this.onResize?.();
   }
-  setMargins(margins) {
+  setMargins(margins: Margins) {
     this.margins = margins;
   }
-  project(point) {
+  project(point: THREE.Vector3) {
     const seen = point.clone().project(this.camera),
       { clientWidth: w, clientHeight: h } = this.host;
     return { x: (seen.x * 0.5 + 0.5) * w, y: (-seen.y * 0.5 + 0.5) * h };
   }
-  resting(now) {
+  resting(now: number) {
     const { view, goal, tasks } = this,
       far = view.target.distanceTo(goal.target) + Math.abs(view.distance - goal.distance * goal.zoom);
     if (tasks.size || far > 0.05 || Math.abs(view.turn - goal.turn) + Math.abs(view.tilt - goal.tilt) > 0.001)
@@ -470,7 +546,7 @@ export class Stage {
   stir(now = performance.now()) {
     this.awakeUntil = now + REST_AFTER_MS;
   }
-  moveCamera(step) {
+  moveCamera(step: number) {
     const { view, goal, camera, host, margins } = this,
       ease = this.still ? 1 : 1 - Math.exp(-step * 4.2);
     view.target.lerp(goal.target, ease);
@@ -511,7 +587,7 @@ export class Stage {
       task.resolve();
     }
     this.moveCamera(Math.min(1, elapsed));
-    if (!this.still) for (const { material } of [this.motes, this.snowfall]) material.uniforms.time.value = now / 1000;
+    if (!this.still) for (const { uniforms } of [this.motes, this.snowfall]) uniforms.time.value = now / 1000;
     for (const listener of this.frameListeners) listener(now / 1000, step);
     if (LOOKS[this.look].effects) this.composer.render(step);
     else this.renderer.render(this.scene, this.camera);
