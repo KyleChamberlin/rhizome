@@ -20,7 +20,6 @@ import {
 
 const $ = (id) => document.getElementById(id),
   form = $('form');
-const bundled = Boolean(import.meta.env?.MODE);
 let planner = referencePlan,
   rustReady = false,
   viewer = null,
@@ -98,19 +97,15 @@ function line(text, cls = '') {
   return li;
 }
 function updateRuntime() {
-  $('runtime').textContent = bundled
-    ? rustReady
-      ? 'Rust / WASM ready'
-      : initialized
-        ? 'Runtime needs attention'
-        : 'Loading Rust / WASM…'
-    : 'No-build preview';
+  $('runtime').textContent = rustReady
+    ? 'Rust / WASM ready'
+    : initialized
+      ? 'Runtime needs attention'
+      : 'Loading Rust / WASM…';
   $('runtime').classList.toggle('ready', rustReady);
-  $('runtimeNote').textContent = bundled
-    ? rustReady
-      ? 'Client-side geometry. Your settings and generated files stay in this browser.'
-      : 'The Rust planner is not ready. Custom generation is disabled until it loads successfully.'
-    : 'Source preview: configure dimensions and download the original default CAD kit. A full dependency build enables arbitrary custom STL generation and the interactive 3D viewport.';
+  $('runtimeNote').textContent = rustReady
+    ? 'Client-side geometry. Your settings and generated files stay in this browser.'
+    : 'The Rust planner is not ready. Custom generation is disabled until it loads successfully.';
 }
 function render() {
   updateRuntime();
@@ -184,7 +179,7 @@ function render() {
     : valid && stockMatch(c)
       ? 'Load matching STL kit'
       : 'Generate print kit';
-  $('generate').disabled = !valid || Boolean(active) || (!stockMatch(c) && (!bundled || !rustReady));
+  $('generate').disabled = !valid || Boolean(active) || (!stockMatch(c) && !rustReady);
   $('cancel').hidden = !active;
   $('zip').disabled = !ready || (!zipArchive && !defaultFull());
   $('save').disabled = !plan;
@@ -194,10 +189,7 @@ function render() {
   $('progress').value = active?.done || 0;
   $('generationError').hidden = !problem;
   $('generationError').textContent = problem;
-  $('progressText').textContent =
-    !active && !ready && valid && !stockMatch(c) && !bundled
-      ? 'Custom design saved as parameters only in source preview; build the full app to generate matching STLs.'
-      : message;
+  $('progressText').textContent = message;
   $('assembled').classList.toggle('selected', mode === 'assembled');
   $('exploded').classList.toggle('selected', mode === 'exploded');
   $('assembled').setAttribute('aria-pressed', String(mode === 'assembled'));
@@ -306,7 +298,7 @@ async function generate() {
   if (!plan || plan.errors.length || active) return;
   const chosen = plan,
     stock = stockMatch(chosen.config);
-  if (!stock && (!rustReady || !bundled)) return;
+  if (!stock && !rustReady) return;
   const job = { abort: new AbortController(), total: chosen.parts.length, done: 0 };
   active = job;
   problem = '';
@@ -346,7 +338,7 @@ async function downloadZip() {
   $('zip').disabled = true;
   try {
     if (!zipArchive) {
-      if (!defaultFull()) throw Error('Full ZIP export requires the dependency build.');
+      if (!defaultFull()) throw Error('The ZIP maker did not load. Reload the page.');
       const bytes = new Uint8Array(await (await getAsset('default-kit.zip')).arrayBuffer());
       if (meshKey !== key || !complete() || plan !== snapshot) return;
       download('rhizome-default-kit.zip', bytes, 'application/zip');
@@ -411,36 +403,34 @@ else {
   writeForm(DEFAULT);
   refresh(true);
 }
-if (bundled) {
-  if (prefersBeta()) location.replace('./beta.html');
-  const note = takeNote();
-  $('experienceNote').textContent = note;
-  $('experienceNote').hidden = !note;
-  $('betaSwitch').hidden = false;
-  $('invitation').hidden = Boolean(note) || invitationClosed();
-  for (const id of ['betaSwitch', 'tryBeta'])
-    $(id).addEventListener('click', () => switchTo('beta', { config: touched ? plan?.config : null }));
-  $('closeInvitation').addEventListener('click', () => {
-    closeInvitation();
-    $('invitation').hidden = true;
-  });
-  Promise.allSettled([
-    import('./rust-adapter.js')
-      .then((m) => m.loadRustPlanner())
-      .then((p) => {
-        planner = p;
-        rustReady = true;
-      }),
-    import('./viewer.js').then((m) => {
-      viewer = new m.Viewer($('viewer'));
+if (prefersBeta()) location.replace('./beta.html');
+const note = takeNote();
+$('experienceNote').textContent = note;
+$('experienceNote').hidden = !note;
+$('betaSwitch').hidden = false;
+$('invitation').hidden = Boolean(note) || invitationClosed();
+for (const id of ['betaSwitch', 'tryBeta'])
+  $(id).addEventListener('click', () => switchTo('beta', { config: touched ? plan?.config : null }));
+$('closeInvitation').addEventListener('click', () => {
+  closeInvitation();
+  $('invitation').hidden = true;
+});
+Promise.allSettled([
+  import('./rust-adapter.js')
+    .then((m) => m.loadRustPlanner())
+    .then((p) => {
+      planner = p;
+      rustReady = true;
     }),
-    Promise.all([import('./zip-adapter.js'), import('./whole-kit.js')]).then(([zip, kit]) => {
-      zipArchive = zip.archive;
-      wholeKit = kit.wholeKit;
-    }),
-  ]).then(() => {
-    initialized = true;
-    if (active) render();
-    else refresh(true);
-  });
-} else initialized = true;
+  import('./viewer.js').then((m) => {
+    viewer = new m.Viewer($('viewer'));
+  }),
+  Promise.all([import('./zip-adapter.js'), import('./whole-kit.js')]).then(([zip, kit]) => {
+    zipArchive = zip.archive;
+    wholeKit = kit.wholeKit;
+  }),
+]).then(() => {
+  initialized = true;
+  if (active) render();
+  else refresh(true);
+});

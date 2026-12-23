@@ -10,7 +10,7 @@ index.html, app.js          classic page: form, checks, downloads, cancelling, s
 beta.html, beta/            3D beta: handles, sketch, print show, assembly
           |
 core/ (Rust, WebAssembly)   dimension rules, parts, quantities, errors and warnings
-          |                 site/model.js repeats the rules when site/ is opened without a build
+          |                 site/model.js repeats the rules for the first moments, until Rust has loaded
           v
 CAD key of the normalised design
           |
