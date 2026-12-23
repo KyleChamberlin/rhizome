@@ -753,6 +753,7 @@ function start(stage, planner) {
     }
     if (!handles.held) edgeWatch = 0;
     garden.update(time, tick);
+    builder.settle();
     const { turn } = stage.view,
       right = stage.camera.position.clone().set(Math.cos(turn), 0, -Math.sin(turn)),
       towards = stage.camera.position.clone().set(Math.sin(turn), 0, Math.cos(turn)),

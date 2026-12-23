@@ -64,6 +64,7 @@ const MOODS = {
   },
 };
 export const MOOD_NAMES = Object.keys(MOODS);
+const TABLE = -1.5;
 const LOOKS = [
   { ratio: 0.4, shadows: 0, effects: false },
   { ratio: 1.25, shadows: 1024, effects: false },
@@ -127,7 +128,7 @@ const table = () => {
     }),
   );
   top.rotation.x = -Math.PI / 2;
-  top.position.y = -1.5;
+  top.position.y = TABLE;
   top.receiveShadow = true;
   return top;
 };
@@ -296,6 +297,9 @@ export class Stage {
     this.resize();
     this.last = performance.now();
     this.renderer.setAnimationLoop(() => this.frame());
+  }
+  get ground() {
+    return TABLE;
   }
   setLook(level) {
     this.look = level;

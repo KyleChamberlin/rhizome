@@ -106,6 +106,9 @@ export class Builder {
     this.build();
     this.group.visible = true;
   }
+  settle() {
+    this.bench.position.y = this.stage.ground;
+  }
   close() {
     if (!this.group.visible) return;
     this.run++;
@@ -119,7 +122,7 @@ export class Builder {
       r = config.pole_d / 2,
       small = r * CAD_SCALE,
       side = Math.max(pot.radius(pot.height), pot.radius(0) + 3) + small + 9;
-    this.bench.position.set(side, 0, 5);
+    this.bench.position.set(side, this.stage.ground, 5);
     this.lower.geometry = pole.geometry('test_male', plan);
     this.upper.geometry = pole.geometry('test_female', plan);
     this.cut.constant = this.bench.position.z;
@@ -333,7 +336,14 @@ export class Builder {
         far: config.pole_d / 20 + Math.max(2, pot.radius(soil) * 0.75),
       };
     else if (part(state.glass) > 0.4)
-      what = { kind: 'water', share: (state.glass - 0.4) * 2.2, from: GLASS - 2.4, to: 1.2, near: 0, far: 0 };
+      what = {
+        kind: 'water',
+        share: (state.glass - 0.4) * 2.2,
+        from: GLASS - 2.4 + this.bench.position.y,
+        to: 1.2 + this.bench.position.y,
+        near: 0,
+        far: 0,
+      };
     this.crumbs.visible = Boolean(what);
     if (what) this.fall(what, axis);
     const fills =
@@ -346,7 +356,10 @@ export class Builder {
     if (fills) {
       const tall = config.reservoir_height / 10,
         level = 2.7 + (tall - 3.9) * (fills === 'pole' ? state.water : state.glass / 0.3),
-        base = fills === 'pole' ? soil + (config.section_count * config.section_length - missing) / 10 : GLASS,
+        base =
+          fills === 'pole'
+            ? soil + (config.section_count * config.section_length - missing) / 10
+            : GLASS + this.bench.position.y,
         at = fills === 'pole' ? new THREE.Vector3(0, 0, axis) : this.bench.position;
       this.stream.position.set(at.x - config.pole_d / 20 + 1.3, base + level, at.z);
       this.stream.scale.y = tall - level + 7;
