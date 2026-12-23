@@ -12,7 +12,7 @@ A pole is a flat anchor on the pot floor, a closed base up to the soil line, roo
 grows, and a water reservoir with a lid. Two small fit coupons come with every kit. Print them first.
 
 The hardware is a prototype. The files have been checked digitally, but nobody has printed, loaded or watered a pole
-yet. See [what has been checked](docs/VALIDATION.md).
+yet. See [what has not been checked](docs/REQUIREMENTS.md#what-has-not-been-checked).
 
 ## Run it
 
@@ -42,15 +42,15 @@ mise run update             # move every tool and dependency to its newest relea
 compare the generated meshes with native OpenSCAD. On `main`, GitHub runs every test again and publishes the site only
 if all pass.
 
-| Path          | Contents                                                                                                                   |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `cad/`        | OpenSCAD model, stock STL files and [printing notes](cad/README.md)                                                        |
-| `core/`       | Dimension rules in Rust, compiled to WebAssembly                                                                           |
-| `site/`       | The app, with the 3D beta in `site/beta`; `site/assets` mirrors `cad/`                                                     |
-| `tests/`      | Unit tests, `tests/e2e` behaviour specs and the native CAD check                                                           |
-| `mise/tasks/` | Build, test and maintenance tasks                                                                                          |
-| `docs/adr/`   | [Decisions](docs/adr) and their reasons                                                                                    |
-| `docs/`       | [Architecture and backlog](docs/HANDOFF.md), [design history](docs/DESIGN_HISTORY.md), [visual identity](docs/IDENTITY.md) |
+| Path          | Contents                                                                                |
+| ------------- | --------------------------------------------------------------------------------------- |
+| `cad/`        | OpenSCAD model, stock STL files and [printing notes](cad/README.md)                     |
+| `core/`       | Dimension rules in Rust, compiled to WebAssembly                                        |
+| `site/`       | The app, with the 3D beta in `site/beta`; `site/assets` mirrors `cad/`                  |
+| `tests/`      | Unit tests, `tests/e2e` behaviour specs and the native CAD check                        |
+| `mise/tasks/` | Build, test and maintenance tasks                                                       |
+| `docs/adr/`   | [Decisions](docs/adr) and their reasons                                                 |
+| `docs/`       | [Requirements and test plan](docs/REQUIREMENTS.md), [visual identity](docs/IDENTITY.md) |
 
 ## Licences
 

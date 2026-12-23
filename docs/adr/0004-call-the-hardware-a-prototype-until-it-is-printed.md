@@ -19,4 +19,4 @@ without supports. The two fit coupons are always part of the kit and marked to b
 ## Consequences
 
 - A passing test suite is not evidence that a pole is strong.
-- The physical test plan is in section 6 of `docs/DESIGN_HISTORY.md`. Its results will supersede this record.
+- The physical test plan is in [the requirements](../REQUIREMENTS.md#test-plan). Its results will supersede this record.

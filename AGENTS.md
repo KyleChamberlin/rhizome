@@ -17,6 +17,7 @@ user can use a tape measure and has never 3D printed
   before removing a comment that is already committed.
 - ALWAYS use the newest version of every dependency and tool, looked up at its official release channel, never from
   memory. Read `.agents/skills/newest-versions/SKILL.md` before adding, updating or naming a version.
+- Before you change the shape, size or limits of a part, read `.agents/skills/change-the-cad/SKILL.md`.
 - Before you change anything a grower sees or hears, read `.agents/skills/visual-identity/SKILL.md`.
 - Markdown is wrapped at 120 characters and its tables line up. `mise run fix` does both; keep table cells short.
 - Python runs with `uv run`, and its packages are in `pyproject.toml`. Every function has types, and data from outside
@@ -57,9 +58,11 @@ Decisions live in `docs/adr`. Read the relevant ones before changing direction. 
 at most 75 lines with `mise exec -- adr new <title>` and say whether the user asked for it. Known shortcuts are in
 `docs/issues`.
 
+Besides those, write a document only if it explains how to use or design something, states requirements for durable
+work, or is a skill that makes later sessions productive. No status reports, histories, handovers or backlogs: git and
+the tests hold those ([ADR 63](docs/adr/0063-keep-only-documents-that-guide-work.md)).
+
 Read these when the task needs them, not up front:
 
-- `docs/HANDOFF.md`: architecture, data contracts, known gaps and backlog.
-- `docs/DESIGN_HISTORY.md`: the original brief, hardware rationale and physical test plan.
-- `docs/VALIDATION.md`: what has been checked, and what has not.
+- `docs/REQUIREMENTS.md`: what the pole must do, what nobody has checked, and the physical test plan.
 - `cad/README.md`: CAD parameters and printing notes.

@@ -19,5 +19,5 @@ We record product, architecture and engineering decisions here, one per file, wi
 
 ## Consequences
 
-An accepted record is not rewritten when we change our minds. A new one supersedes it (`adr new -s <number>`).
-`docs/DESIGN_HISTORY.md` stays as background on the hardware.
+An accepted record is not rewritten when we change our minds. A new one supersedes it (`adr new -s <number>`). The long
+documents are gone since [ADR 63](0063-keep-only-documents-that-guide-work.md); git keeps them.

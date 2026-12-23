@@ -19,8 +19,8 @@ Before you answer:
 
 ## The main route: from idea to commit
 
-1. **Know what was decided and what is known.** The records in `docs/adr` that touch the idea, `docs/issues`, and the
-   gaps and backlog in `docs/HANDOFF.md`.
+1. **Know what was decided and what is known.** The records in `docs/adr` that touch the idea, `docs/issues`, and what
+   the pole must do and nobody has checked in `docs/REQUIREMENTS.md`.
 2. **Settle the open questions** with Kyle, one round, facts looked up first. Record each decision that lasts:
    `mise exec -- adr new <title>`.
 3. **RED.** See a test fail for the right reason. If a grower can notice the change, that is a scenario in `tests/e2e`,
@@ -40,9 +40,9 @@ Take the first row that fits.
 | Situation                                        | Do first                                                                                                                                                          | Join at |
 | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
 | A print binds, wobbles or leaks                  | Change no code. Try the gap settings in the app and print the two fit coupons (`cad/README.md`). Bring Kyle the result: it is the first physical evidence (ADR 4) | 2       |
-| A new default for a gap or size                  | Kyle decides: the app then refuses designs saved with the old version. Read "Changing the CAD file" below                                                         | 2       |
-| Lugs, lock angles, connector sizes or gap limits | Kyle decides: parts already printed stop fitting (ADR 43). Read "Changing the CAD file" below                                                                     | 2       |
-| Any other change to a shape in `cad/`            | Read "Changing the CAD file" below                                                                                                                                | 3       |
+| A new default for a gap or size                  | Kyle decides: the app then refuses designs saved with the old version. `change-the-cad`                                                                           | 2       |
+| Lugs, lock angles, connector sizes or gap limits | Kyle decides: parts already printed stop fitting (ADR 43). `change-the-cad`                                                                                       | 2       |
+| Any other change to a shape in `cad/`            | `change-the-cad`                                                                                                                                                  | 3       |
 | Something is broken, or is in `docs/issues`      | Look there first: it may be known. Make it fail on demand. The commit that fixes a known one deletes its file                                                     | 3       |
 | Tidying code, same behaviour                     | Start with the tests green, change no test, and commit it apart from other changes                                                                                | 4       |
 | Adding or updating a dependency                  | `newest-versions`; `mise run update` for everything at once                                                                                                       | 5       |
@@ -50,10 +50,6 @@ Take the first row that fits.
 | `lint:comments` stops your change                | `write-without-comments`: say it elsewhere and remove the comment                                                                                                 | 5       |
 | A comment that was already committed             | `delete-comment`, in a commit of its own                                                                                                                          | 5       |
 | A new rule for agents                            | A skill, one line in `AGENTS.md`, and a task and hook if a tool can check it                                                                                      | 5       |
-
-**Changing the CAD file.** Edit `cad/rhizome.scad`, never an STL. Run `lint:scad`, `assets sync` and `test:cad`. If the
-standard design comes out different, it also needs a new CAD version, new stock files (`mise run cad:export`), new
-pictures (`mise run cad:render`), new fixtures and a record.
 
 ## What only Kyle decides
 
@@ -72,6 +68,6 @@ Decide what to do with the session when a step is finished, not in the middle of
 
 1. **Carry on**, when the next step needs the reasoning you just went through.
 2. **Start fresh**, when nothing here matters to what comes next.
-3. **Write a handover**, when the work moves to another tool, directory or person.
+3. **Write a handover**, when the work moves to another tool, directory or person. Do not commit it.
 4. **Delegate**, when the next step can be described completely and needs no steering.
 5. **Summarise and continue**, when none of these fits.
