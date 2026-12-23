@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: MIT
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { keysOf } from '../typed.ts';
+import { keysOf, sure } from '../typed.ts';
+import { Film, GRAIN } from './film.ts';
 import { distanceFor, FIELD_OF_VIEW, openView, type Point } from './framing.ts';
 import { blurredLeaf } from './leaves.ts';
+import { LEVELS, Pace } from './pace.ts';
 import { randomFrom } from './random.ts';
+import { crashedLately, rememberCrash } from './saved.ts';
 import { snowCover, snowfall, snowUnder } from './snow.ts';
 import { fadeOut, glow, windowLight, wood } from './textures.ts';
 
@@ -120,25 +119,24 @@ interface Orbit {
   tilt: number;
 }
 const TABLE = -1.5;
-type Look = { ratio: number; shadows: number; effects: boolean };
-const LOOKS = [
-  { ratio: 0.4, shadows: 0, effects: false },
-  { ratio: 1.25, shadows: 1024, effects: false },
-  { ratio: 2, shadows: 2048, effects: true },
-] satisfies [Look, Look, Look];
-type Level = 0 | 1 | 2;
-const SLOW_FRAME_MS = 38;
+const SOFTWARE_RATIO = 0.4;
 const SOFTWARE_FRAME_MS = 100;
+const SHARPEST_RATIO = 2;
+const COARSEST_RATIO = 0.8;
+const SHADOW_SIZE = 2048;
+const GIVE_UP_MS = 5000;
 const FAR = 2000;
 const CLOSE_ENOUGH = 260;
 const REST_AFTER_MS = 1500;
 
-const drawnInSoftware = () => {
+const CRASHING_DRIVER = /PowerVR.*DXT-48-1536.*OpenGL ES.*25\.3@6908880/;
+
+const graphicsCard = () => {
   const gl = document.createElement('canvas').getContext('webgl2'),
     info = gl?.getExtension('WEBGL_debug_renderer_info'),
-    name: unknown = info ? gl?.getParameter(info.UNMASKED_RENDERER_WEBGL) : '';
+    name = String(info ? gl?.getParameter(info.UNMASKED_RENDERER_WEBGL) : '');
   gl?.getExtension('WEBGL_lose_context')?.loseContext();
-  return /swiftshader|llvmpipe|software/i.test(String(name));
+  return { name, software: /swiftshader|llvmpipe|software/i.test(name) };
 };
 
 const backdrop = () => {
@@ -157,11 +155,12 @@ const backdrop = () => {
         'varying vec3 at; void main() { at = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: `
         uniform vec3 top; uniform vec3 middle; uniform vec3 bottom; varying vec3 at;
+        ${GRAIN}
         void main() {
           float h = at.y * 1.6;
           vec3 shade = h > 0.0 ? mix(middle, top, smoothstep(0.0, 0.75, h)) : mix(middle, bottom, smoothstep(0.0, 0.7, -h));
           float sun = pow(max(0.0, dot(at, normalize(vec3(-0.55, 0.42, -0.72)))), 14.0);
-          gl_FragColor = vec4(shade + sun * 0.22 * middle, 1.0);
+          gl_FragColor = vec4((shade + sun * 0.22 * middle) * (1.0 + grain(gl_FragCoord.xy) / 32.0), 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
@@ -184,6 +183,23 @@ const table = () => {
   top.position.y = TABLE;
   top.receiveShadow = true;
   return top;
+};
+
+const contactShadow = () => {
+  const shade = new THREE.Mesh(
+    new THREE.CircleGeometry(1, 48),
+    new THREE.MeshBasicMaterial({
+      color: '#1a0f08',
+      alphaMap: fadeOut(),
+      opacity: 0.5,
+      transparent: true,
+      depthWrite: false,
+    }),
+  );
+  shade.rotation.x = -Math.PI / 2;
+  shade.position.y = TABLE + 0.04;
+  shade.visible = false;
+  return shade;
 };
 
 const motes = (sprite: THREE.Texture) => {
@@ -285,7 +301,7 @@ const jungle = () => {
 export class Stage {
   host: HTMLElement;
   still: boolean;
-  software: boolean;
+  card = graphicsCard();
   renderer: THREE.WebGLRenderer;
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 1, FAR);
@@ -300,8 +316,9 @@ export class Stage {
   window: THREE.CanvasTexture;
   back: THREE.DirectionalLight;
   fill: THREE.HemisphereLight;
-  composer: EffectComposer;
-  bloom: UnrealBloomPass;
+  contact = contactShadow();
+  room: THREE.WebGLRenderTarget | undefined;
+  film: Film | null;
   view: Orbit = { target: new THREE.Vector3(0, 12, 0), distance: 90, turn: -0.35, tilt: 0.2 };
   goal: Orbit & { zoom: number } = {
     target: new THREE.Vector3(0, 12, 0),
@@ -317,24 +334,27 @@ export class Stage {
   frameListeners: ((time: number, step: number) => void)[] = [];
   mood = { ...MOODS.morning };
   moodName: MoodName = 'morning';
-  look: Level = 0;
-  timing = { frames: 0, since: 0 };
+  pace = new Pace();
+  fence: WebGLSync | null = null;
   awakeUntil = 0;
   last: number;
   onResize: (() => void) | undefined;
+  onGone: (() => void) | undefined;
   constructor(host: HTMLElement, { still }: { still: boolean }) {
     this.host = host;
     this.still = still;
-    this.software = drawnInSoftware();
-    THREE.Texture.DEFAULT_ANISOTROPY = this.software ? 1 : 8;
-    this.renderer = new THREE.WebGLRenderer({ powerPreference: 'high-performance', antialias: !this.software });
+    const { name, software } = this.card;
+    THREE.Texture.DEFAULT_ANISOTROPY = software ? 1 : 8;
+    this.renderer = new THREE.WebGLRenderer({
+      powerPreference: 'high-performance',
+      antialias: false,
+    });
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.renderer.localClippingEnabled = true;
     this.renderer.domElement.setAttribute('aria-hidden', 'true');
     host.replaceChildren(this.renderer.domElement);
-    if (!this.software)
-      this.scene.environment = new THREE.PMREMGenerator(this.renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+    this.lightRoom();
     const sprite = glow();
     this.sky = backdrop();
     this.table = table();
@@ -354,12 +374,16 @@ export class Stage {
     this.sun.shadow.radius = 1.6;
     this.sun.shadow.camera.near = 40;
     this.sun.shadow.camera.far = 320;
+    this.sun.shadow.mapSize.set(SHADOW_SIZE, SHADOW_SIZE);
+    this.sun.castShadow = !(software || CRASHING_DRIVER.test(name) || crashedLately(name));
+    this.renderer.shadowMap.enabled = this.sun.castShadow;
     this.back = new THREE.DirectionalLight('#ffffff', 0.9);
     this.back.position.set(46, 58, -70);
     this.fill = new THREE.HemisphereLight('#ffffff', '#ffffff', 1);
     this.scene.add(
       this.sky,
       this.table,
+      this.contact,
       this.jungle,
       this.motes,
       this.snowCover,
@@ -370,23 +394,20 @@ export class Stage {
       this.back,
       this.fill,
     );
-    this.composer = new EffectComposer(
-      this.renderer,
-      new THREE.WebGLRenderTarget(4, 4, { samples: 4, type: THREE.HalfFloatType }),
-    );
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.2, 0.7, 1);
-    this.composer.addPass(new RenderPass(this.scene, this.camera));
-    this.composer.addPass(this.bloom);
-    this.composer.addPass(new OutputPass());
+    this.film = software ? null : new Film(this.renderer);
+    this.jungle.visible = !software;
+    this.farLights.visible = !software;
     this.setMood('morning', true);
-    this.setLook(this.software ? 0 : 2);
-    this.watchSpeed();
     this.stir();
     for (const event of ['pointermove', 'pointerdown', 'keydown', 'input', 'change', 'click', 'focusin'])
       addEventListener(event, () => this.stir());
-    document.addEventListener('visibilitychange', () => this.watchSpeed());
+    document.addEventListener('visibilitychange', () => this.pace.restart());
+    this.surviveLoss();
     this.steer();
-    new ResizeObserver(() => this.resize()).observe(host);
+    new ResizeObserver(() => {
+      this.resize();
+      this.draw();
+    }).observe(host);
     this.resize();
     this.last = performance.now();
     this.renderer.setAnimationLoop(() => this.frame());
@@ -394,31 +415,73 @@ export class Stage {
   ground({ x, z }: { x: number; z: number }) {
     return TABLE + this.mood.snow * snowUnder(x, z);
   }
-  setLook(level: Level) {
-    this.look = level;
-    const { shadows } = LOOKS[level];
-    this.jungle.visible = level > 0;
-    this.farLights.visible = level > 0;
-    this.renderer.shadowMap.enabled = shadows > 0;
-    this.sun.castShadow = shadows > 0;
-    if (shadows) this.sun.shadow.mapSize.set(shadows, shadows);
-    this.sun.shadow.map?.dispose();
-    this.sun.shadow.map = null;
-    this.scene.traverse((part) => {
-      if ('material' in part)
-        for (const each of [part.material].flat()) if (each instanceof THREE.Material) each.needsUpdate = true;
+  lightRoom() {
+    if (this.card.software) return;
+    this.room?.dispose();
+    const painter = new THREE.PMREMGenerator(this.renderer),
+      room = new RoomEnvironment();
+    this.room = painter.fromScene(room, 0.04);
+    this.scene.environment = this.room.texture;
+    room.dispose();
+    painter.dispose();
+  }
+  surviveLoss() {
+    const { domElement } = this.renderer;
+    let waiting: ReturnType<typeof setTimeout> | undefined;
+    domElement.addEventListener('webglcontextlost', () => {
+      this.fence = null;
+      if (!document.hidden) {
+        rememberCrash(this.card.name);
+        this.sun.castShadow = false;
+      }
+      waiting = setTimeout(() => this.onGone?.(), GIVE_UP_MS);
     });
+    domElement.addEventListener('webglcontextrestored', () => {
+      clearTimeout(waiting);
+      this.fence = null;
+      this.lightRoom();
+      this.pace.restart();
+      this.stir();
+    });
+  }
+  async warmUp(lamps: THREE.Object3D) {
+    const { renderer, scene, camera, film } = this;
+    if (!film) return;
+    for (const lit of [lamps.visible, !lamps.visible]) {
+      const shown = lamps.visible;
+      lamps.visible = lit;
+      renderer.setRenderTarget(film.negative);
+      const ready = renderer.compileAsync(scene, camera);
+      renderer.setRenderTarget(null);
+      lamps.visible = shown;
+      await ready;
+    }
+  }
+  keepPace(ms: number) {
+    if (!this.film || document.hidden) return;
+    const gl = this.renderer.getContext();
+    if (!(gl instanceof WebGL2RenderingContext) || gl.isContextLost()) return;
+    const busy = this.fence !== null && gl.getSyncParameter(this.fence, gl.SYNC_STATUS) !== gl.SIGNALED;
+    gl.deleteSync(this.fence);
+    this.fence = null;
+    if (!this.pace.note(ms, busy)) return;
+    this.film.glowing = this.level.glow;
     this.resize();
   }
-  watchSpeed() {
-    this.timing = { frames: 0, since: performance.now() };
+  get level() {
+    return sure(LEVELS[this.pace.level], 'The level of detail');
   }
-  easeOff(now: number) {
-    this.timing.frames++;
-    if (this.timing.frames < 45) return;
-    const average = (now - this.timing.since) / this.timing.frames;
-    if (average > SLOW_FRAME_MS && average < 1000 && this.look > 0) this.setLook(this.look === 2 ? 1 : 0);
-    this.watchSpeed();
+  draw() {
+    const { film, renderer, scene, camera } = this;
+    if (!film) {
+      renderer.render(scene, camera);
+      return;
+    }
+    film.expose(scene, camera);
+    const gl = this.renderer.getContext();
+    if (!(gl instanceof WebGL2RenderingContext) || gl.isContextLost()) return;
+    this.fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
   }
   setMood(name: MoodName, now = false) {
     this.moodName = name;
@@ -441,7 +504,7 @@ export class Stage {
       this.back.color.set(mood.sun);
       this.fill.color.set(mood.sky);
       this.fill.groundColor.set(mood.soil);
-      this.fill.intensity = mood.fill * (this.software ? 1.8 : 1);
+      this.fill.intensity = mood.fill * (this.card.software ? 1.8 : 1);
       this.scene.environmentIntensity = mood.room;
       this.table.material.color.set(mood.table);
       for (const material of this.jungle.materials) material.color.set(mood.jungle);
@@ -454,7 +517,7 @@ export class Stage {
       this.snowCover.scale.z = Math.max(0.01, mood.snow);
       this.snowCover.position.y = TABLE + 0.02;
       this.snowfall.uniforms.amount.value = mood.snow;
-      this.bloom.strength = mood.bloom;
+      if (this.film) this.film.glow.strength = mood.bloom;
       this.renderer.toneMappingExposure = mood.exposure;
     };
     if (now) apply(1);
@@ -517,11 +580,13 @@ export class Stage {
   resize() {
     const { clientWidth: w, clientHeight: h } = this.host;
     if (!w || !h) return;
-    const ratio = Math.min(LOOKS[this.look].ratio, window.devicePixelRatio || 1);
+    const screen = window.devicePixelRatio || 1,
+      ratio = this.card.software
+        ? SOFTWARE_RATIO
+        : Math.max(COARSEST_RATIO, Math.min(SHARPEST_RATIO, screen) * this.level.share);
     this.renderer.setPixelRatio(ratio);
     this.renderer.setSize(w, h);
-    this.composer.setPixelRatio(ratio);
-    this.composer.setSize(w, h);
+    this.film?.resize({ width: w, height: h, ratio });
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     for (const { uniforms } of [this.motes, this.snowfall]) uniforms.scale.value = h * ratio * 1.8;
@@ -574,9 +639,10 @@ export class Stage {
   }
   frame() {
     const now = performance.now();
-    if (this.software && (now - this.last < SOFTWARE_FRAME_MS || this.resting(now))) return;
+    if (this.card.software && (now - this.last < SOFTWARE_FRAME_MS || this.resting(now))) return;
     const elapsed = (now - this.last) / 1000,
       step = Math.min(0.1, elapsed);
+    this.keepPace(now - this.last);
     this.last = now;
     for (const task of this.tasks) {
       if (now < task.start) continue;
@@ -589,8 +655,6 @@ export class Stage {
     this.moveCamera(Math.min(1, elapsed));
     if (!this.still) for (const { uniforms } of [this.motes, this.snowfall]) uniforms.time.value = now / 1000;
     for (const listener of this.frameListeners) listener(now / 1000, step);
-    if (LOOKS[this.look].effects) this.composer.render(step);
-    else this.renderer.render(this.scene, this.camera);
-    this.easeOff(now);
+    this.draw();
   }
 }

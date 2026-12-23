@@ -51,6 +51,7 @@ const leafMesh = (sheet: THREE.PlaneGeometry) =>
       withUnderside(
         new THREE.MeshPhysicalMaterial({
           alphaTest: 0.5,
+          alphaToCoverage: true,
           side: THREE.DoubleSide,
           emissiveIntensity: 0.1,
         }),

@@ -14,7 +14,10 @@ export const canvas = (
   const element = document.createElement('canvas');
   element.width = width;
   element.height = height;
-  draw(sure(element.getContext('2d'), 'A 2d canvas'), width, height);
+  const ctx = sure(element.getContext('2d'), 'A 2d canvas'),
+    fill = () => draw(ctx, width, height);
+  fill();
+  element.addEventListener('contextrestored', fill);
   return element;
 };
 export const texture = (
@@ -22,6 +25,9 @@ export const texture = (
   { color = true, repeat }: { color?: boolean; repeat?: [number, number] } = {},
 ) => {
   const made = new THREE.CanvasTexture(element);
+  element.addEventListener('contextrestored', () => {
+    made.needsUpdate = true;
+  });
   if (color) made.colorSpace = THREE.SRGBColorSpace;
   if (repeat) {
     made.wrapS = THREE.RepeatWrapping;

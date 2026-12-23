@@ -398,6 +398,69 @@ test.describe('designing by hand', () => {
   });
 });
 
+test.describe('when the graphics card has a bad moment', () => {
+  const sharpness = (page: Page) =>
+    page.locator('#scene canvas').evaluate((it) => (it instanceof HTMLCanvasElement ? it.width / it.clientWidth : 0));
+  const colours = async (page: Page) => {
+    const shot = await page.locator('#scene canvas').screenshot();
+    return page.evaluate(async (data) => {
+      const picture = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob()),
+        canvas = new OffscreenCanvas(8, 8),
+        ctx = canvas.getContext('2d');
+      ctx?.drawImage(picture, 0, 0, 8, 8);
+      return Array.from(ctx?.getImageData(0, 0, 8, 8).data ?? []);
+    }, shot.toString('base64'));
+  };
+  const apart = (a: number[], b: number[]) =>
+    a.reduce((sum, value, i) => sum + Math.abs(value - sure(b[i])), 0) / a.length;
+  test('a hiccup does not make the picture blurry', async ({ beta, page }) => {
+    await beta.open();
+    const before = await sharpness(page);
+    for (const ms of [1400, 700]) {
+      await page.evaluate((long) => {
+        const end = performance.now() + long;
+        while (performance.now() < end);
+      }, ms);
+      await page.waitForTimeout(1500);
+    }
+    expect(await sharpness(page)).toBe(before);
+  });
+  test('a 3D view that was lost comes back with the same light', async ({ beta, page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await beta.open();
+    await page.waitForTimeout(1500);
+    const before = await colours(page);
+    await page.locator('#scene canvas').evaluate(async (it) => {
+      if (!(it instanceof HTMLCanvasElement)) return;
+      const lose = it.getContext('webgl2')?.getExtension('WEBGL_lose_context'),
+        gone = new Promise((resolve) => it.addEventListener('webglcontextlost', resolve, { once: true }));
+      lose?.loseContext();
+      await gone;
+      setTimeout(() => lose?.restoreContext(), 100);
+    });
+    await page.waitForTimeout(3000);
+    await beta.goTo('Pot');
+    expect(apart(before, await colours(page))).toBeLessThan(12);
+  });
+  test('the leaves are still there after the graphics process crashed', async ({
+    beta,
+    page,
+    browser,
+    browserName,
+  }) => {
+    test.skip(process.platform !== 'darwin' || Boolean(process.env.CI), 'Needs a graphics card');
+    test.skip(browserName !== 'chromium', 'Only Chrome can be told to crash');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await beta.open();
+    await page.waitForTimeout(1500);
+    const before = await colours(page),
+      chrome = await browser.newBrowserCDPSession();
+    await chrome.send('Browser.crashGpuProcess');
+    await page.waitForTimeout(5000);
+    await beta.goTo('Pot');
+    expect(apart(before, await colours(page))).toBeLessThan(12);
+  });
+});
 test.describe('printing', () => {
   test('the kit is made for this pot, with a foot that fits through its opening', async ({ beta, page }) => {
     await beta.open();

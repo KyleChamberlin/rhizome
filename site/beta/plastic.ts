@@ -21,13 +21,16 @@ const layered = <M extends THREE.Material>(material: M, layer: Plastic['layer'])
       .replace('#include <begin_vertex>', '#include <begin_vertex>\ntall = position.z;');
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying float tall;\nuniform float layer;')
-      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (tall > layer) discard;')
+      .replace(
+        '#include <clipping_planes_fragment>',
+        'float blur = fwidth(tall / 1.3);\n#include <clipping_planes_fragment>\nif (tall > layer) discard;',
+      )
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
         float lines = tall / 1.3;
         float ridge = smoothstep(0.0, 0.4, abs(fract(lines) - 0.5) * 2.0);
-        diffuseColor.rgb *= mix(1.0, mix(0.84, 1.03, ridge), 1.0 - smoothstep(0.25, 0.7, fwidth(lines)));`,
+        diffuseColor.rgb *= mix(1.0, mix(0.84, 1.03, ridge), 1.0 - smoothstep(0.25, 0.7, blur));`,
       )
       .replace(
         '#include <emissivemap_fragment>',

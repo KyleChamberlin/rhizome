@@ -36,6 +36,8 @@ const PLANT = 'rhizome.plant';
 const PRINTER = 'rhizome.printer';
 const POLES = 'rhizome.saved-poles';
 const LAST = 'rhizome.last-design';
+const CRASHED = 'rhizome.crashed-graphics';
+const A_DAY_MS = 24 * 60 * 60 * 1000;
 
 const attempt = <T>(action: () => T) => {
   try {
@@ -57,6 +59,12 @@ const readShown = (kept: unknown): Shown => {
   return { plant: plant !== false, pot: pot !== false, soil: soil !== false };
 };
 
+export const rememberCrash = (card: string) =>
+  attempt(() => localStorage.setItem(CRASHED, JSON.stringify({ card, at: Date.now() })));
+export const crashedLately = (card: string) => {
+  const kept: unknown = read(CRASHED);
+  return isFields(kept) && kept.card === card && typeof kept.at === 'number' && Date.now() - kept.at < A_DAY_MS;
+};
 export const rememberPlant = (id: string) => attempt(() => localStorage.setItem(PLANT, id));
 export const rememberedPlant = () => attempt(() => localStorage.getItem(PLANT));
 

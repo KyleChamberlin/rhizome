@@ -1047,6 +1047,8 @@ function start(stage: Stage, planner: Planner) {
     turn: 1.3,
     tilt: 0.5,
   });
+  stage.onGone = () => say('The 3D view has stopped. Load the page again to get it back. Your design is kept.');
+  stage.warmUp(workshop.group);
   document.body.classList.add('awake');
   $('loading').hidden = true;
 }

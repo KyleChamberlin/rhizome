@@ -113,6 +113,9 @@ export class Garden {
       settle(this.poleWobble, step);
     }
     this.settle();
+    const { contact, sun } = this.stage;
+    contact.visible = !sun.castShadow && this.pot.shown.pot && this.group.visible;
+    contact.scale.setScalar(this.pot.radius(this.pot.height) * 1.9);
     this.pot.group.scale.y = 1 + this.potWobble.value;
     this.pot.snowed(this.stage.mood.snow);
     const w = this.poleWobble.value;

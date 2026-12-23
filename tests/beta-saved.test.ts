@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
-import { forgetLast, keepLast, lastDesign, removePole, savedPoles, savePole } from '../site/beta/saved.ts';
+import {
+  crashedLately,
+  forgetLast,
+  keepLast,
+  lastDesign,
+  rememberCrash,
+  removePole,
+  savedPoles,
+  savePole,
+} from '../site/beta/saved.ts';
 import { additions, change, extend, type KnobName, type Shape, shapeOf } from '../site/beta/shape.ts';
 import { DEFAULT, referencePlan } from '../site/model.ts';
 import { sure } from '../site/typed.ts';
@@ -91,6 +100,13 @@ test('a pole printed when the pieces stood the other way up can be opened, not a
   const [earlier] = savedPoles();
   assert.deepEqual([sure(earlier).config, sure(earlier).growable], [owned, false]);
   assert.equal(sure(lastDesign()).adding, null);
+});
+test('a graphics card that crashed is treated gently for a day, and another one is not', (context) => {
+  context.mock.timers.enable({ apis: ['Date'], now: 0 });
+  rememberCrash('PowerVR');
+  assert.deepEqual([crashedLately('PowerVR'), crashedLately('Apple')], [true, false]);
+  context.mock.timers.tick(25 * 60 * 60 * 1000);
+  assert.equal(crashedLately('PowerVR'), false);
 });
 test('a browser that refuses to store says so', () => {
   localStorage.setItem = () => {
