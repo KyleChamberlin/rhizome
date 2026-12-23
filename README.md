@@ -3,7 +3,8 @@
 Measure a plant pot, get the files to 3D print a modular moss pole that fits it. Everything runs in the browser; there
 is no server and no account. **[Open the app](https://kylechamberlin.github.io/rhizome/).**
 
-The switch at the top opens the beta: pull on a 3D pot, watch the pole print itself, then see it click together.
+The switch at the top opens the beta: pick your plant, pull on a 3D pot, watch the pole print itself, then see it click
+together. Save a pole there to come back later for more sections or a bigger water tank.
 
 ![The printed parts of a pole](cad/docs/components.png)
 

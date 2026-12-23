@@ -39,6 +39,8 @@ Complete kit, or nothing    kit-maker.js, shared by both pages
 | `site/beta/shape.js`, `words.js`                     | What each handle changes and where it stops; plain wording                |
 | `site/beta/stage.js`, `garden.js`, `workshop.js`     | Light and camera; pot, pole and plant; printer and real parts             |
 | `site/beta/sketch.js`                                | The sketch of each part, drawn by hand to resemble the CAD model          |
+| `site/beta/species.js`, `leaves.js`, `plant.js`      | The plants: facts and growth, leaf pictures, the climbing plant           |
+| `site/beta/saved.js`                                 | Poles kept in the browser                                                 |
 | `site/kit.js`                                        | Contents of a kit; also used to build the stock ZIP                       |
 | `mise/tasks/assets.js`                               | Keeps `site/assets` equal to `cad/`                                       |
 
