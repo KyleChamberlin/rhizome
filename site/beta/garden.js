@@ -69,9 +69,9 @@ export class Garden {
       };
     return {
       target: new THREE.Vector3(0, tall * 0.5, 0),
-      width: Math.max(wide * 1.25, 30),
+      width: Math.max(wide * 1.25, 30, this.plant.span * 0.92),
       height: tall * 1.16 + 3,
-      turn: 0.3,
+      turn: step === 'plant' ? -0.12 : 0.3,
       tilt: 0.1,
     };
   }

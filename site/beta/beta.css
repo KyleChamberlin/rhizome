@@ -246,6 +246,55 @@ select {
 #stickSize input {
   width: 78px;
 }
+.plants {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin: 14px 0 16px;
+}
+.plants label {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  padding: 7px 4px 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+  border-radius: 16px;
+  background: #17301f0d;
+  transition: background 0.15s;
+}
+.plants label:hover {
+  background: #17301f1f;
+}
+.plants label:has(:checked) {
+  background: #cfe6b4;
+  box-shadow: inset 0 0 0 2.5px var(--leaf);
+}
+.plants label:has(:focus-visible) {
+  outline: 3px solid var(--clay);
+  outline-offset: 2px;
+}
+.plants input {
+  position: absolute;
+  opacity: 0;
+}
+.plants canvas {
+  width: 62px;
+  height: 62px;
+  transition: transform 0.3s;
+}
+.plants label:hover canvas,
+.plants label:has(:checked) canvas {
+  transform: rotate(-8deg) scale(1.1);
+}
+.sum i {
+  display: block;
+  font-family: var(--display);
+}
 .filaments {
   display: flex;
   gap: 9px;
@@ -573,6 +622,19 @@ summary {
   }
   .handle.left:not(.stacked) .tag {
     right: 26px;
+  }
+  .plants {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+    margin: 10px 0;
+  }
+  .plants label {
+    padding: 4px 1px 6px;
+    font-size: 10px;
+  }
+  .plants canvas {
+    width: 40px;
+    height: 40px;
   }
   .lead,
   .sum {

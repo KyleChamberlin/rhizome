@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: MIT
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { monsteraLeaf, randomFrom } from './textures.js';
+import { leafTextures } from './leaves.js';
+import { budsOf, SPECIES, TALLEST } from './species.js';
 
-const TALLEST = 225;
-const SPACING = 3.7;
 const LEAVES = 60;
 const STEM_STEPS = 460;
 const STEM_SIDES = 7;
@@ -15,64 +14,86 @@ const leafSheet = () => {
   for (let i = 0; i < position.count; i++) {
     const x = position.getX(i),
       y = position.getY(i);
-    position.setZ(
-      i,
-      0.1 - Math.abs(x) * 0.34 + x * x * 0.24 - y * y * 0.24 + Math.sin(y * 9 + Math.abs(x) * 7) * 0.014,
-    );
+    position.setZ(i, -Math.abs(x) * 0.34 + x * x * 0.24 - y * y * 0.24 + Math.sin(y * 9 + Math.abs(x) * 7) * 0.014);
   }
   sheet.computeVertexNormals();
   return sheet;
 };
 
+const visible = (mesh) => {
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  mesh.frustumCulled = false;
+  return mesh;
+};
+
 export class Plant {
   constructor() {
     this.group = new THREE.Group();
-    const map = monsteraLeaf();
-    this.leafMaterial = new THREE.MeshPhysicalMaterial({
-      map,
-      alphaTest: 0.5,
-      side: THREE.DoubleSide,
-      roughness: 0.42,
-      sheen: 0.4,
-      sheenColor: '#c9ff9a',
-      emissive: '#4f8a2c',
-      emissiveMap: map,
-      emissiveIntensity: 0.1,
-    });
-    this.stemMaterial = new THREE.MeshStandardMaterial({ color: '#5d8a3e', roughness: 0.6 });
-    this.stem = new THREE.Mesh(new THREE.BufferGeometry(), this.stemMaterial);
-    this.leaves = new THREE.InstancedMesh(leafSheet(), this.leafMaterial, LEAVES);
-    this.stalks = new THREE.InstancedMesh(
-      new THREE.CylinderGeometry(0.11, 0.17, 1, 6).translate(0, 0.5, 0),
-      this.stemMaterial,
-      LEAVES,
+    this.stemMaterial = new THREE.MeshStandardMaterial({ roughness: 0.6 });
+    this.stem = visible(new THREE.Mesh(new THREE.BufferGeometry(), this.stemMaterial));
+    const sheet = leafSheet();
+    this.leaves = [0, 1, 2].map(() =>
+      visible(
+        new THREE.InstancedMesh(
+          sheet,
+          new THREE.MeshPhysicalMaterial({
+            alphaTest: 0.5,
+            side: THREE.DoubleSide,
+            roughness: 0.42,
+            sheen: 0.4,
+            emissiveIntensity: 0.1,
+          }),
+          LEAVES,
+        ),
+      ),
     );
-    this.roots = new THREE.Mesh(
-      new THREE.BufferGeometry(),
-      new THREE.MeshStandardMaterial({ color: '#a98a58', roughness: 0.9 }),
+    this.stalks = visible(
+      new THREE.InstancedMesh(
+        new THREE.CylinderGeometry(0.11, 0.17, 1, 6).translate(0, 0.5, 0),
+        this.stemMaterial,
+        LEAVES,
+      ),
     );
-    for (const mesh of [this.stem, this.leaves, this.stalks, this.roots]) {
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      mesh.frustumCulled = false;
-      this.group.add(mesh);
-    }
-    const random = randomFrom(29);
-    this.buds = Array.from({ length: LEAVES }, (_, i) => ({
-      y: 5 + i * SPACING + random() * 1.4,
-      turn: (i % 2 ? 1 : -1) * (0.95 + random() * 0.85),
-      size: 0.8 + random() * 0.45,
-      phase: random() * 6.283,
-      roll: random() * 0.7 - 0.35,
-      grown: 0,
-      speed: 0,
-    }));
-    const color = new THREE.Color();
-    for (const [i, bud] of this.buds.entries())
-      this.leaves.setColorAt(i, color.setHSL(0.24 + bud.phase * 0.012, 0.3, 0.82 - (i % 5) * 0.06));
+    this.roots = visible(
+      new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: '#a98a58', roughness: 0.9 })),
+    );
+    this.group.add(this.stem, ...this.leaves, this.stalks, this.roots);
     this.gust = 0;
     this.height = 0;
     this.goal = 0;
+    this.become('monstera');
+  }
+  become(id) {
+    this.id = id;
+    this.species = SPECIES[id];
+    this.buds = budsOf(id);
+    this.key = null;
+    this.stemMaterial.color.set(this.species.stem.color);
+    const maps = leafTextures(id),
+      color = new THREE.Color(),
+      filled = [0, 0, 0];
+    for (const [age, mesh] of this.leaves.entries()) {
+      mesh.material.map = maps[age];
+      mesh.material.emissiveMap = maps[age];
+      mesh.material.emissive.set(this.species.colors[0]);
+      mesh.material.sheenColor.set(this.species.vein);
+      mesh.material.needsUpdate = true;
+    }
+    for (const [i, bud] of this.buds.entries()) {
+      bud.slot = filled[bud.age]++;
+      this.leaves[bud.age].setColorAt(bud.slot, color.setHSL(0.2 + bud.phase * 0.012, 0.12, 0.88 - (i % 5) * 0.05));
+    }
+    for (const [age, mesh] of this.leaves.entries()) {
+      mesh.count = filled[age];
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    }
+    this.stalks.count = this.buds.length;
+  }
+  get span() {
+    const { stalk } = this.species,
+      shown = this.buds.filter(({ y }) => y < this.goal);
+    return 2 * (this.pole + Math.max(0, ...shown.map(({ size }) => size * (stalk + 0.76))));
   }
   place({ axis, pole, soil }) {
     if (this.key === [axis, pole, soil].join()) return;
@@ -87,9 +108,8 @@ export class Plant {
       }),
     );
     this.stem.geometry.dispose();
-    this.stem.geometry = new THREE.TubeGeometry(this.path, STEM_STEPS, 0.42, STEM_SIDES);
+    this.stem.geometry = new THREE.TubeGeometry(this.path, STEM_STEPS, this.species.stem.radius, STEM_SIDES);
     this.roots.geometry.dispose();
-    this.rootEnds = [];
     this.roots.geometry = mergeGeometries(
       this.buds.map((bud) => {
         const from = this.stemPoint(bud.y),
@@ -105,7 +125,7 @@ export class Plant {
   }
   stemPoint(y) {
     const wander = Math.sin(y * 0.16) * 0.5 + Math.sin(y * 0.071 + 1) * 0.25,
-      reach = this.pole + 0.7,
+      reach = this.pole + 0.28 + this.species.stem.radius,
       lean = Math.exp(-y * 0.22) * 4.5;
     return new THREE.Vector3(Math.sin(wander) * reach, this.soil + y, this.axis + Math.cos(wander) * reach + lean);
   }
@@ -134,7 +154,7 @@ export class Plant {
       lean = new THREE.Quaternion(),
       scale = new THREE.Vector3();
     for (const [i, bud] of this.buds.entries()) {
-      const wanted = bud.y < this.height - 0.5 ? Math.min(1, 0.45 + (this.height - bud.y) / 16) : 0;
+      const wanted = bud.y < this.height - 0.5 ? Math.min(1, 0.5 + (this.height - bud.y) / 12) : 0;
       if (still) bud.grown = wanted;
       else {
         bud.speed += ((wanted - bud.grown) * 70 - bud.speed * 9) * step;
@@ -145,27 +165,32 @@ export class Plant {
           wind * (Math.sin(time * 1.1 + bud.phase) * 0.05 + Math.sin(time * 5.2 + bud.phase * 3) * 0.13 * this.gust),
         heading = bud.turn + sway;
       out.set(Math.sin(heading), 0, Math.cos(heading));
-      const size = bud.size * bud.grown * (8.2 + Math.min(4, bud.y * 0.09)),
-        reach = size * 0.62;
+      const { stalk, wide, droop = 0.78, rise = 0.5 } = this.species,
+        size = bud.size * bud.grown,
+        unfurled = wide * Math.min(1, bud.grown) ** 1.6,
+        reach = size * stalk,
+        thick = Math.min(1, bud.grown) * (0.7 + size / 22);
       at.copy(node)
         .addScaledVector(out, reach)
-        .addScaledVector(up, reach * 0.5);
+        .addScaledVector(up, reach * rise);
       face.copy(at).sub(node);
       lean.setFromUnitVectors(up, side.copy(face).normalize());
-      matrix.compose(node, lean, scale.set(Math.min(1, bud.grown), face.length() || 0.001, Math.min(1, bud.grown)));
+      matrix.compose(node, lean, scale.set(thick, face.length() || 0.001, thick));
       this.stalks.setMatrixAt(i, matrix);
       tip
         .copy(out)
         .multiplyScalar(0.75)
-        .addScaledVector(up, -0.78 + sway * 1.6);
+        .addScaledVector(up, -droop + sway * 1.6);
       face.set(Math.sin(heading * 0.5) * 0.8, 0.55, Math.cos(heading * 0.5) * 0.8);
       side.crossVectors(tip, face).normalize().multiplyScalar(-1);
       side.applyAxisAngle(face.normalize(), bud.roll + sway * 2);
       tip.crossVectors(face, side).normalize();
-      matrix.makeBasis(side.multiplyScalar(size), tip.multiplyScalar(size), face.multiplyScalar(size)).setPosition(at);
-      this.leaves.setMatrixAt(i, matrix);
+      matrix
+        .makeBasis(side.multiplyScalar(size * unfurled), tip.multiplyScalar(size), face.multiplyScalar(size))
+        .setPosition(at);
+      this.leaves[bud.age].setMatrixAt(bud.slot, matrix);
     }
-    this.leaves.instanceMatrix.needsUpdate = true;
+    for (const mesh of this.leaves) mesh.instanceMatrix.needsUpdate = true;
     this.stalks.instanceMatrix.needsUpdate = true;
   }
 }

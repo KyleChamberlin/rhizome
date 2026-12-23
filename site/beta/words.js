@@ -21,7 +21,7 @@ const ERRORS = [
   [/^Section length/, (text) => `A section has to be at least ${atLeast(text)} cm long.`],
   [
     /exceeds the printer envelope/,
-    () => 'That is as big as your printer can make it. You can pick another printer in step 3.',
+    () => 'That is as big as your printer can make it. You can pick another printer in step 4.',
   ],
 ];
 export const plainError = (text) =>

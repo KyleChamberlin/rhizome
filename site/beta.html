@@ -12,7 +12,7 @@
     >
     <link rel="stylesheet" href="./beta/beta.css">
   </head>
-  <body data-step="pot" data-mood="morning">
+  <body data-step="plant" data-mood="morning">
     <div id="scene"></div>
     <div id="handles"></div>
     <header>
@@ -40,12 +40,17 @@
     </header>
     <main id="card">
       <nav aria-label="Steps">
-        <button type="button" id="potTab"><b>1</b> Pot</button>
-        <button type="button" id="poleTab"><b>2</b> Pole</button>
-        <button type="button" id="printTab"><b>3</b> Print</button>
+        <button type="button" id="plantTab"><b>1</b> Plant</button>
+        <button type="button" id="potTab"><b>2</b> Pot</button>
+        <button type="button" id="poleTab"><b>3</b> Pole</button>
+        <button type="button" id="printTab"><b>4</b> Print</button>
       </nav>
       <div class="body">
-        <section id="potStep">
+        <section id="plantStep">
+          <h1>Who will <em>climb?</em></h1>
+          <div class="plants" id="plants" role="radiogroup" aria-label="Your plant"></div>
+        </section>
+        <section id="potStep" hidden>
           <h1>Make it <em>your</em> pot</h1>
           <p class="lead">Pull the yellow handles until this pot matches yours, or type what you measured.</p>
           <div class="choices"><button type="button" id="glaze">Another pot colour</button></div>

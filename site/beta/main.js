@@ -10,16 +10,19 @@ import { archive } from '../zip-adapter.js';
 import { Confetti } from './confetti.js';
 import { Garden } from './garden.js';
 import { HANDLES, Handles, spots } from './handles.js';
+import { leafPicture } from './leaves.js';
 import { FILAMENTS } from './plastic.js';
+import { rememberedPlant, rememberPlant } from './saved.js';
 import { change, KNOBS, shapeOf, withPrinter } from './shape.js';
 import { Sound } from './sound.js';
+import { SPECIES } from './species.js';
 import { MOOD_NAMES, Stage } from './stage.js';
 import { Tape } from './tape.js';
 import { cm, PART_NAMES, PRINTERS, plainWarnings } from './words.js';
 import { Workshop } from './workshop.js';
 
 const $ = (id) => document.getElementById(id);
-const STEPS = ['pot', 'pole', 'print'];
+const STEPS = ['plant', 'pot', 'pole', 'print'];
 const FIRST_KNOB = { pot: 'floor', pole: 'height' };
 const MOOD_LABELS = { morning: 'Morning', golden: 'Golden hour', night: 'Night' };
 const MOOD_ICONS = { morning: '☀', golden: '◒', night: '☾' };
@@ -44,7 +47,7 @@ function start(stage, planner) {
   stage.scene.add(garden.group, workshop.group, tape.group, confetti.mesh);
   let shape = shapeOf(DEFAULT),
     plan = planner(shape.config),
-    step = 'pot',
+    step = 'plant',
     knob = 'floor',
     kit = null,
     job = null,
@@ -129,6 +132,12 @@ function start(stage, planner) {
   };
 
   const PAINT = {
+    plant() {
+      const { latin, story } = SPECIES[garden.plant.id],
+        name = document.createElement('i');
+      name.textContent = latin;
+      $('sum').replaceChildren(name, `${story} This changes the picture, not the files.`);
+    },
     pot() {
       $('sum').textContent =
         `The foot will be ${cm(plan.dimensions.anchor_d)} across and fits through the opening of your pot.`;
@@ -215,11 +224,12 @@ function start(stage, planner) {
     frameCamera();
   };
   const showPlace = () => {
-    const atWork = step === 'print' && !built;
+    const atWork = step === 'print' && !built,
+      measuring = Boolean(FIRST_KNOB[step]);
     garden.group.visible = !atWork;
     workshop.group.visible = atWork;
-    tape.group.visible = step !== 'print';
-    stage.steady = step !== 'print';
+    tape.group.visible = measuring;
+    stage.steady = measuring;
     if (step !== 'print') garden.stopAssembly();
     garden.openPot(step === 'pot' ? 1 : 0);
   };
@@ -299,6 +309,27 @@ function start(stage, planner) {
     frameCamera();
   };
 
+  const choosePlant = (id) => {
+    garden.plant.become(id);
+    garden.plant.rustle(1);
+    $('plants').querySelector(`[value="${id}"]`).checked = true;
+    rememberPlant(id);
+    stale = true;
+    refit = true;
+  };
+  for (const [id, { name }] of Object.entries(SPECIES)) {
+    const label = document.createElement('label'),
+      input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'plant';
+    input.value = id;
+    label.append(input, leafPicture(id), name.replace('philodendron', 'philo\u00addendron'));
+    input.addEventListener('change', () => {
+      choosePlant(id);
+      sound.pop(Object.keys(SPECIES).indexOf(id));
+    });
+    $('plants').append(label);
+  }
   for (const [name, color] of Object.entries(FILAMENTS)) {
     const label = document.createElement('label'),
       input = document.createElement('input');
@@ -421,7 +452,7 @@ function start(stage, planner) {
       right = stage.camera.position.clone().set(Math.cos(turn), 0, -Math.sin(turn)),
       towards = stage.camera.position.clone().set(Math.sin(turn), 0, Math.cos(turn)),
       now = spots(shape, garden.pot, garden.axis, right);
-    if (step !== 'print') {
+    if (FIRST_KNOB[step]) {
       handles.place(now);
       if (HANDLES[knob]) tape.measure(now[knob], towards, tick, stage.still);
       if (handles.held) keepInView(now[handles.held].at);
@@ -445,9 +476,9 @@ function start(stage, planner) {
       plan = planner(shape.config);
     }
   }
+  choosePlant(Object.keys(SPECIES).find((id) => id === rememberedPlant()) ?? 'monstera');
   garden.show(shape, plan);
-  garden.pot.cut(1);
-  go('pot');
+  go(carried ? 'pot' : 'plant');
   Object.assign(stage.view, {
     target: stage.goal.target.clone(),
     distance: stage.goal.distance * 1.9,

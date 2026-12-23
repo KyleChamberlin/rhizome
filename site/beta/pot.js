@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import * as THREE from 'three';
-import { clay, earth, randomFrom } from './textures.js';
+import { randomFrom } from './random.js';
+import { clay, earth } from './textures.js';
 
 const WALL = 0.75;
 const LIP = 2.6;

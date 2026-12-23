@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import * as THREE from 'three';
-import { paperLeaf } from './textures.js';
+import { paperLeaf } from './leaves.js';
 
 const COUNT = 90;
 const COLORS = ['#ffd23f', '#e4572e', '#7fb069', '#8fd0c4', '#ffffff', '#b7e07a'];

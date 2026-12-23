@@ -1,21 +1,15 @@
 // SPDX-License-Identifier: MIT
 import * as THREE from 'three';
+import { randomFrom } from './random.js';
 
-export const randomFrom = (seed) => {
-  let state = seed;
-  return () => {
-    state = (state * 16807) % 2147483647;
-    return state / 2147483647;
-  };
-};
-const canvas = (width, height, draw) => {
+export const canvas = (width, height, draw) => {
   const element = document.createElement('canvas');
   element.width = width;
   element.height = height;
   draw(element.getContext('2d'), width, height);
   return element;
 };
-const texture = (element, { color = true, repeat } = {}) => {
+export const texture = (element, { color = true, repeat } = {}) => {
   const made = new THREE.CanvasTexture(element);
   if (color) made.colorSpace = THREE.SRGBColorSpace;
   if (repeat) {
@@ -34,89 +28,6 @@ const dot = (ctx, x, y, radius, color) => {
   ctx.beginPath();
   ctx.arc(x, y, radius, 0, Math.PI * 2);
   ctx.fill();
-};
-
-const leafCanvas = () =>
-  canvas(512, 640, (ctx) => {
-    const outline = (side) => {
-      ctx.moveTo(256, 84);
-      ctx.bezierCurveTo(256 + side * 40, -8, 256 + side * 214, 0, 256 + side * 238, 196);
-      ctx.bezierCurveTo(256 + side * 252, 366, 256 + side * 140, 520, 256, 634);
-    };
-    const fill = ctx.createRadialGradient(256, 250, 20, 256, 300, 360);
-    fill.addColorStop(0, '#4a9a41');
-    fill.addColorStop(0.55, '#23692f');
-    fill.addColorStop(1, '#0f4423');
-    ctx.fillStyle = fill;
-    for (const side of [-1, 1]) {
-      ctx.beginPath();
-      outline(side);
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.globalCompositeOperation = 'source-atop';
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = '#9fd078';
-    ctx.lineWidth = 9;
-    ctx.beginPath();
-    ctx.moveTo(256, 84);
-    ctx.quadraticCurveTo(262, 360, 256, 630);
-    ctx.stroke();
-    for (const side of [-1, 1])
-      for (let i = 0; i < 6; i++) {
-        const y = 104 + i * 74;
-        ctx.lineWidth = 4.5;
-        ctx.strokeStyle = '#8cc46bcc';
-        ctx.beginPath();
-        ctx.moveTo(256, y);
-        ctx.quadraticCurveTo(256 + side * 120, y - 2, 256 + side * 250, y + 84 - i * 6);
-        ctx.stroke();
-        ctx.lineWidth = 22;
-        ctx.strokeStyle = '#ffffff0d';
-        ctx.stroke();
-      }
-    ctx.globalCompositeOperation = 'destination-out';
-    for (const side of [-1, 1])
-      for (let i = 0; i < 5; i++) {
-        const y = 142 + i * 76,
-          inner = 256 + side * (92 - i * 6),
-          edge = 256 + side * 266;
-        ctx.beginPath();
-        ctx.moveTo(inner, y + 20);
-        ctx.quadraticCurveTo(256 + side * 180, y + 14, edge, y + 62);
-        ctx.lineTo(edge, y + 104);
-        ctx.quadraticCurveTo(256 + side * 170, y + 58, inner, y + 20);
-        ctx.fill();
-        if (i < 4) {
-          ctx.beginPath();
-          ctx.ellipse(256 + side * 48, y + 6, 17 - i * 2, 8, side * 0.3, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-  });
-
-export const monsteraLeaf = () => texture(leafCanvas());
-export const paperLeaf = () =>
-  texture(
-    canvas(128, 160, (ctx) => {
-      ctx.drawImage(leafCanvas(), 0, 0, 128, 160);
-      ctx.globalCompositeOperation = 'source-in';
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, 128, 160);
-    }),
-  );
-export const blurredLeaf = () => {
-  const leaf = leafCanvas();
-  return texture(
-    canvas(256, 320, (ctx) => {
-      ctx.filter = 'blur(9px)';
-      ctx.drawImage(leaf, 44, 44, 168, 232);
-      ctx.filter = 'none';
-      ctx.globalCompositeOperation = 'source-in';
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, 256, 320);
-    }),
-  );
 };
 
 export const clay = () =>

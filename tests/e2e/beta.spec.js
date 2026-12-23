@@ -9,9 +9,14 @@ const test = base.extend({
     await use({
       page,
       ready,
+      arrive: async () => {
+        await page.goto('./beta.html');
+        await ready();
+      },
       open: async () => {
         await page.goto('./beta.html');
         await ready();
+        await page.getByRole('navigation', { name: 'Steps' }).getByRole('button', { name: 'Pot' }).click();
       },
       goTo: (step) => page.getByRole('navigation', { name: 'Steps' }).getByRole('button', { name: step }).click(),
       handle: (name) => page.getByRole('slider', { name }),
@@ -89,6 +94,19 @@ test.describe('switching between the two designers', () => {
     await page.goto('./beta.html');
     await classic(beta.page);
     await expect(page.locator('#experienceNote')).toContainText('could not start the 3D view');
+  });
+});
+
+test.describe('choosing a plant', () => {
+  test('the plant on the pole is the one the grower picks, also the next time', async ({ beta, page }) => {
+    await beta.arrive();
+    await expect(page.getByRole('radio', { name: 'Monstera', exact: true })).toBeChecked();
+    const before = await page.locator('#scene canvas').screenshot();
+    await page.getByText('Golden pothos').click();
+    await expect(page.locator('#sum')).toContainText('Epipremnum aureum');
+    await expect.poll(async () => before.equals(await page.locator('#scene canvas').screenshot())).toBe(false);
+    await beta.arrive();
+    await expect(page.getByRole('radio', { name: 'Golden pothos' })).toBeChecked();
   });
 });
 
@@ -213,7 +231,7 @@ test.describe('on a phone, with less motion', () => {
   test.use({ viewport: { width: 390, height: 780 }, contextOptions: { reducedMotion: 'reduce' } });
   test('every step fits the screen and the kit can be printed', async ({ beta, page }) => {
     await beta.open();
-    for (const step of ['Pot', 'Pole', 'Print']) {
+    for (const step of ['Plant', 'Pot', 'Pole', 'Print']) {
       await beta.goTo(step);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
       for (const grip of await page.getByRole('slider').all()) await expect(grip).toBeInViewport({ ratio: 0.9 });
