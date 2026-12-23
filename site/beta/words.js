@@ -37,10 +37,5 @@ const WARNINGS = [
 export const plainWarnings = ({ warnings }) =>
   warnings.map((text) => WARNINGS.find(([pattern]) => pattern.test(text))?.[1] ?? text).filter(Boolean);
 
-export const PRINTERS = Object.freeze({
-  'Bambu Lab A1 mini': [180, 180, 180],
-  'Bambu Lab A1, P1S or X1': [256, 256, 256],
-  'Creality Ender-3 V3 SE': [220, 220, 250],
-  'Prusa MINI+': [180, 180, 180],
-  'Prusa MK4S': [250, 210, 220],
-});
+export const plateWarning = (size) =>
+  `The pieces are sized for a printer that makes things up to ${size.map((mm) => mm / 10).join(' × ')} cm. Choose yours to be sure they fit.`;

@@ -141,6 +141,7 @@ Use one of these before making a new one. They are in `site/beta.html` and `site
 | Picture choice   | `.plants label`        | One of a few things that look different                                                              |
 | Colour ring      | `.filaments input`     | One of a few colours                                                                                 |
 | Handle and label | `.handle`, `.tag`      | A measurement. Pull it or type it                                                                    |
+| Long list        | `.printer select`      | More than about ten choices. Ask for the group first, then show only what is in it                   |
 | Note to mind     | `.warnings`            | Shared by all steps; all notes run together in one paragraph. The words are in `words.js`            |
 | Trouble          | `#problem`             | Something went wrong                                                                                 |
 | What it comes to | `.sum`                 | The result of the choices in this step, in one or two sentences. In ink, set by `PAINT` in `main.js` |

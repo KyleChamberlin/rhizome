@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
 import { designFile, readDesign } from '../model.js';
+import { readPrinter } from './printers.js';
 
 const PLANT = 'rhizome.plant';
+const PRINTER = 'rhizome.printer';
 const POLES = 'rhizome.saved-poles';
 
 const attempt = (action) => {
@@ -14,6 +16,9 @@ const attempt = (action) => {
 
 export const rememberPlant = (id) => attempt(() => localStorage.setItem(PLANT, id));
 export const rememberedPlant = () => attempt(() => localStorage.getItem(PLANT));
+
+export const rememberPrinter = (printer) => attempt(() => localStorage.setItem(PRINTER, JSON.stringify(printer)));
+export const rememberedPrinter = () => attempt(() => readPrinter(JSON.parse(localStorage.getItem(PRINTER))));
 
 const records = () => attempt(() => JSON.parse(localStorage.getItem(POLES))) ?? [];
 const store = (poles) =>

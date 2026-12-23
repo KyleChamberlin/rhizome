@@ -38,6 +38,10 @@ const test = base.extend({
         await field.fill(String(cm));
         await field.press('Enter');
       },
+      choosePrinter: async (brand, model) => {
+        await page.getByLabel('Brand').selectOption(brand);
+        await page.getByLabel('Model').selectOption(model);
+      },
       print: async () => {
         await page.getByRole('button', { name: 'Print my pole' }).click();
         await expect(page.getByRole('button', { name: 'Download kit' })).toBeVisible({ timeout: 60_000 });
@@ -268,7 +272,7 @@ test.describe('printing', () => {
   test('a smaller printer gets shorter sections', async ({ beta, page }) => {
     await beta.open();
     await beta.goTo('Print');
-    await page.getByLabel('Your 3D printer').selectOption('Prusa MINI+');
+    await beta.choosePrinter('Prusa', 'MINI+');
     await expect(page.locator('#say')).toContainText('The sections are now 12.0 cm tall');
     await beta.goTo('Pole');
     await expect(beta.handle('Climbing height')).toHaveAttribute('aria-valuenow', '36.0');
@@ -284,6 +288,78 @@ test.describe('printing', () => {
     await page.unroute('**/rhizome.scad');
     await page.getByRole('button', { name: 'Try again' }).click();
     await expect(page.getByRole('button', { name: 'Download kit' })).toBeVisible({ timeout: 60_000 });
+  });
+});
+
+test.describe('choosing a printer', () => {
+  const note = (page) => page.locator('#warnings').getByText('Choose yours');
+
+  test('the grower picks a brand and then sees only its models', async ({ beta, page }) => {
+    await beta.open();
+    await beta.goTo('Print');
+    await expect(page.getByLabel('Model')).toBeHidden();
+    await expect(page.locator('#warnings')).toContainText('up to 22 × 22 × 25 cm');
+    await page.getByLabel('Brand').selectOption('Elegoo');
+    const models = await page.getByLabel('Model').locator('option').allTextContents();
+    expect(models).toEqual(expect.arrayContaining(['Neptune 4', 'Neptune 4 Pro', 'Neptune 4 Plus', 'Neptune 4 Max']));
+    expect(models).not.toContain('MK4S');
+    await expect(note(page)).toBeVisible();
+    await page.getByLabel('Model').selectOption('Neptune 4 Plus');
+    await expect(page.locator('#warnings')).toBeHidden();
+    await beta.print();
+    expect((await beta.downloadKit()).design.config).toMatchObject({ bed_x: 320, bed_y: 320, bed_z: 385 });
+  });
+  test('a big printer is remembered, so a big pot fits from the start next time', async ({ beta, page }) => {
+    await beta.open();
+    await beta.measure('Pot opening', 40);
+    await beta.measure('Pot floor', 35);
+    await expect(beta.handle('Pot floor')).not.toHaveAttribute('aria-valuenow', '35.0');
+    await beta.goTo('Print');
+    await beta.choosePrinter('Elegoo', 'Neptune 4 Max');
+    await beta.open();
+    await beta.measure('Pot opening', 40);
+    await beta.measure('Pot floor', 35);
+    await expect(beta.handle('Pot floor')).toHaveAttribute('aria-valuenow', '35.0');
+    await beta.goTo('Print');
+    await expect(page.getByLabel('Brand')).toHaveValue('Elegoo');
+    await expect(page.getByLabel('Model')).toHaveValue('Neptune 4 Max');
+  });
+  test('a printer that is not in the list can be measured, and is remembered too', async ({ beta, page }) => {
+    await beta.open();
+    await beta.goTo('Print');
+    await page.getByLabel('Brand').selectOption('Another brand');
+    await expect(page.getByLabel('Model')).toBeHidden();
+    await page.getByLabel('Wide').fill('30');
+    await page.getByLabel('Deep').click();
+    await beta.open();
+    await beta.goTo('Print');
+    await expect(page.getByLabel('Brand')).toHaveValue('other');
+    await expect(page.getByLabel('Wide')).toHaveValue('30.0');
+    await page.getByLabel('Brand').selectOption('Elegoo');
+    await page.getByLabel('Model').selectOption('Another model');
+    await expect(page.getByLabel('Wide')).toHaveValue('30.0');
+  });
+  test('a printer that is too small for the pole is not taken', async ({ beta, page }) => {
+    await beta.open();
+    await beta.measure('Pot floor', 21);
+    await beta.goTo('Print');
+    await beta.choosePrinter('Creality', 'K1C');
+    await beta.choosePrinter('Bambu Lab', 'A1 mini');
+    await expect(page.locator('#say')).toContainText('does not fit that printer');
+    await expect(page.getByLabel('Brand')).toHaveValue('Creality');
+    await expect(page.getByLabel('Model')).toHaveValue('K1C');
+  });
+  test('a design made for another printer keeps its own size', async ({ designer, beta, page }) => {
+    await beta.open();
+    await beta.goTo('Print');
+    await beta.choosePrinter('Elegoo', 'Neptune 4 Pro');
+    await page.getByRole('button', { name: 'My poles' }).click();
+    await designer.openDesign(
+      JSON.stringify({ schema_version: 1, cad_version: '0.4.0', config: { bed_x: 256, bed_y: 256, bed_z: 256 } }),
+    );
+    await beta.goTo('Print');
+    await expect(page.getByLabel('Brand')).toHaveValue('other');
+    await expect(page.getByLabel('Wide')).toHaveValue('25.6');
   });
 });
 

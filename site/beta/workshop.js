@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { printerCorners } from './framing.js';
 import { color } from './identity.js';
 import { plastic, printAll, printTo } from './plastic.js';
 import { CAD_SCALE } from './pole.js';
@@ -132,6 +133,7 @@ export class Workshop {
       height: tall * 1.35,
       turn: -0.22,
       tilt: 0.36,
+      corners: printerCorners(this.bed),
     };
   }
   stand(geometry, material) {

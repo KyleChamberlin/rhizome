@@ -14,19 +14,29 @@ import { HANDLES, Handles, spots } from './handles.js';
 import { leafPicture, surprisePicture } from './leaves.js';
 import { MIXED } from './openings.js';
 import { FILAMENTS } from './plastic.js';
-import { rememberedPlant, rememberPlant, removePole, savedPoles, savePole } from './saved.js';
+import { ASSUMED, listed, measured, OTHER, PRINTERS, plateOf, sameSize, sizeOf } from './printers.js';
+import {
+  rememberedPlant,
+  rememberedPrinter,
+  rememberPlant,
+  rememberPrinter,
+  removePole,
+  savedPoles,
+  savePole,
+} from './saved.js';
 import { additions, change, extend, KNOBS, onPrinter, shapeOf, withPrinter } from './shape.js';
 import { Sound } from './sound.js';
 import { SPECIES } from './species.js';
 import { MOOD_NAMES, Stage } from './stage.js';
 import { Tape } from './tape.js';
-import { cm, PART_NAMES, PRINTERS, plainWarnings } from './words.js';
+import { cm, PART_NAMES, plainWarnings, plateWarning } from './words.js';
 import { Workshop } from './workshop.js';
 
 const $ = (id) => document.getElementById(id);
 const STEPS = ['plant', 'pot', 'pole', 'print'];
 const PLANTS = Object.keys(SPECIES);
 const SURPRISE = 'surprise';
+const PLATE = ['bedX', 'bedY', 'bedZ'];
 const FIXED_ON_A_PRINTED_POLE = ['pole'];
 const FIRST_KNOB = { pot: 'floor', pole: 'height' };
 const MOOD_LABELS = { morning: 'Morning', golden: 'Golden hour', night: 'Night' };
@@ -58,6 +68,8 @@ function start(stage, planner) {
     made = null,
     owned = null,
     named = '',
+    printer = null,
+    brand = '',
     job = null,
     built = false,
     stale = true,
@@ -130,8 +142,8 @@ function start(stage, planner) {
     },
   });
   const reframe = () => {
-    const { target, width, height } = place();
-    stage.lookAt({ target, width, height });
+    const { target, width, height, corners } = place();
+    stage.lookAt({ target, width, height, corners });
   };
 
   const measureMargins = () => {
@@ -154,6 +166,26 @@ function start(stage, planner) {
     if (leaf_shape === MIXED) return 'Every opening in the pole gets a different leaf.';
     if (!leaf_shape) return 'The openings in this pole have the classic leaf shape.';
     return 'The openings in the pole get the shape of its leaf.';
+  };
+  const offer = (select, ask, names, last) =>
+    select.replaceChildren(
+      new Option(ask, ''),
+      ...names.map((name) => new Option(name, name)),
+      new Option(last, OTHER),
+    );
+  const paintPrinter = () => {
+    const mine = brand === (printer?.brand ?? ''),
+      models = PRINTERS[brand];
+    $('brand').value = brand;
+    $('modelField').hidden = !models;
+    if (models && $('model').dataset.brand !== brand) {
+      offer($('model'), 'Choose a model', Object.keys(models), 'Another model');
+      $('model').dataset.brand = brand;
+    }
+    $('model').value = mine && printer ? printer.model : '';
+    $('ownPrinter').hidden = !mine || !printer || Boolean(listed(printer));
+    for (const [i, id] of PLATE.entries())
+      if (document.activeElement !== $(id)) $(id).value = (plateOf(shape)[i] / 10).toFixed(1);
   };
   const PAINT = {
     plant() {
@@ -197,16 +229,7 @@ function start(stage, planner) {
       $('bar').value = job?.done ?? 0;
       $('ready').hidden = !kit;
       $('printerFields').disabled = making;
-      const { bed_x, bed_y, bed_z } = shape.config,
-        known = Object.entries(PRINTERS).find(([, size]) => size.join() === [bed_x, bed_y, bed_z].join())?.[0];
-      if (!$('ownPrinter').dataset.chosen) $('printer').value = known ?? 'other';
-      $('ownPrinter').hidden = $('printer').value !== 'other';
-      for (const [id, value] of [
-        ['bedX', bed_x],
-        ['bedY', bed_y],
-        ['bedZ', bed_z],
-      ])
-        if (document.activeElement !== $(id)) $(id).value = (value / 10).toFixed(1);
+      paintPrinter();
       $('addNote').hidden = !owned;
       $('ringsNote').hidden = Boolean(owned);
       $('keepPole').textContent = owned ? `Update ${owned.name}` : 'Save this pole for later';
@@ -241,6 +264,7 @@ function start(stage, planner) {
   const paint = () => {
     PAINT[step]();
     const warnings = plainWarnings(plan);
+    if (step === 'print' && (!printer || brand !== printer.brand)) warnings.push(plateWarning(plateOf(shape)));
     $('warnings').textContent = warnings.join(' ');
     $('warnings').hidden = !warnings.length;
     const exact = kit && (step === 'print' || garden.pole.exact);
@@ -358,15 +382,31 @@ function start(stage, planner) {
     owned = add ?? null;
     shape = look ? { ...next, opening: look.opening } : next;
     plan = planner(shape.config);
-    delete $('ownPrinter').dataset.chosen;
+    settlePrinter(onPrinter);
     if (look) wear(look);
     else matchPlant();
     go(add ? 'pole' : step);
   };
-  const usePrinter = (size) => {
-    const { shape: next, stopped } = (owned ? onPrinter : withPrinter)(shape, size, planner);
-    if (stopped) say(`Your pole does not fit that printer. ${stopped}`);
-    else {
+  const settlePrinter = (fit) => {
+    const mine = rememberedPrinter();
+    if (mine && sameSize(plateOf(shape), ASSUMED)) {
+      shape = fit(shape, sizeOf(mine), planner).shape;
+      plan = planner(shape.config);
+    }
+    const plate = plateOf(shape);
+    if (mine && sameSize(sizeOf(mine), plate)) printer = mine;
+    else printer = sameSize(plate, ASSUMED) ? null : { brand: OTHER, model: OTHER, size: plate };
+    brand = printer?.brand ?? '';
+  };
+  const usePrinter = (chosen) => {
+    const { shape: next, stopped } = (owned ? onPrinter : withPrinter)(shape, sizeOf(chosen), planner);
+    if (stopped) {
+      say(`Your pole does not fit that printer. ${stopped}`);
+      brand = printer?.brand ?? '';
+    } else {
+      printer = chosen;
+      brand = chosen.brand;
+      rememberPrinter(chosen);
       const resized = cadKey(next.config) !== cadKey(shape.config);
       accept(next);
       if (!kit) layOut();
@@ -434,7 +474,7 @@ function start(stage, planner) {
     });
     $('filaments').append(label);
   }
-  for (const name of Object.keys(PRINTERS)) $('printer').add(new Option(name, name), $('printer').options.length - 1);
+  offer($('brand'), 'Choose a brand', Object.keys(PRINTERS), 'Another brand');
   for (const name of STEPS) $(`${name}Tab`).addEventListener('click', () => go(name));
   $('next').addEventListener('click', () => walk(1));
   $('previous').addEventListener('click', () => walk(-1));
@@ -454,22 +494,22 @@ function start(stage, planner) {
     garden.nudge('floor', 6);
     sound.pop(garden.pot.glaze);
   });
-  $('printer').addEventListener('change', ({ target }) => {
-    if (target.value === 'other') {
-      $('ownPrinter').dataset.chosen = 'yes';
-      $('ownPrinter').hidden = false;
+  $('brand').addEventListener('change', ({ target }) => {
+    if (target.value === OTHER) usePrinter({ brand: OTHER, model: OTHER, size: plateOf(shape) });
+    else {
+      brand = target.value;
+      paint();
       measureMargins();
-      return;
     }
-    delete $('ownPrinter').dataset.chosen;
-    usePrinter(PRINTERS[target.value]);
   });
-  for (const id of ['bedX', 'bedY', 'bedZ'])
+  $('model').addEventListener('change', ({ target }) => {
+    if (target.value) usePrinter({ brand, model: target.value, size: plateOf(shape) });
+    else paint();
+  });
+  for (const id of PLATE)
     $(id).addEventListener('change', () => {
-      const size = ['bedX', 'bedY', 'bedZ'].map((each) =>
-        Math.min(500, Math.max(60, Math.round($(each).valueAsNumber * 10))),
-      );
-      if (size.every(Number.isFinite)) usePrinter(size);
+      const values = PLATE.map((each) => $(each).valueAsNumber * 10);
+      if (values.every(Number.isFinite)) usePrinter({ ...printer, size: measured(values) });
     });
   $('make').addEventListener('click', make);
   $('stop').addEventListener('click', () => {
@@ -686,6 +726,7 @@ function start(stage, planner) {
       plan = planner(shape.config);
     }
   }
+  settlePrinter(carried ? onPrinter : withPrinter);
   if (shape.config.leaf_shape) matchPlant();
   else choosePlant(PLANTS.find((id) => id === rememberedPlant()) ?? SURPRISE);
   garden.show(shape, plan);

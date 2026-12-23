@@ -77,12 +77,11 @@
         <section id="printStep" hidden>
           <h1>Watch it <em>print</em></h1>
           <fieldset id="printerFields">
-            <label class="printer"
-              >Your 3D printer
-              <select id="printer">
-                <option value="other">Another printer</option>
-              </select></label
-            >
+            <legend>Your 3D printer</legend>
+            <div class="printer">
+              <label>Brand <select id="brand"></select></label>
+              <label id="modelField" hidden>Model <select id="model"></select></label>
+            </div>
             <div id="ownPrinter" class="own" hidden>
               <label>Wide <input id="bedX" type="number" step="0.1" inputmode="decimal"></label>
               <label>Deep <input id="bedY" type="number" step="0.1" inputmode="decimal"></label>

@@ -317,13 +317,30 @@ fieldset {
   padding: 0;
   border: 0;
 }
+legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 650;
+}
 .printer {
-  display: grid;
-  gap: 5px;
+  display: flex;
+  gap: 8px;
+}
+.printer label {
+  flex: 2;
+  min-width: 0;
+  font-size: var(--size-small);
   color: var(--soft);
 }
+.printer #modelField {
+  flex: 3;
+}
 .printer select {
-  padding: 11px;
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 11px 6px;
+  font-size: var(--size-body);
   color: var(--ink);
 }
 .own {

@@ -5,6 +5,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { distanceFor, FIELD_OF_VIEW, openView } from './framing.js';
 import { blurredLeaf } from './leaves.js';
 import { randomFrom } from './random.js';
 import { glow, windowLight, wood } from './textures.js';
@@ -68,7 +69,6 @@ const LOOKS = [
   { ratio: 1.25, shadows: 1024, effects: false },
   { ratio: 2, shadows: 2048, effects: true },
 ];
-const FIELD_OF_VIEW = 32;
 const SLOW_FRAME_MS = 38;
 const SOFTWARE_FRAME_MS = 100;
 const REST_AFTER_MS = 1500;
@@ -367,16 +367,17 @@ export class Stage {
   onFrame(listener) {
     this.frameListeners.push(listener);
   }
-  lookAt({ target, width, height, turn, tilt }) {
-    const { clientWidth: w, clientHeight: h } = this.host,
-      { left, right, top, bottom } = this.margins;
-    const freeHeight = Math.max(0.3, (h - top - bottom) / h),
-      freeWidth = Math.max(0.3, (w - left - right) / w),
-      half = Math.tan((FIELD_OF_VIEW * Math.PI) / 360);
+  lookAt({ target, width, height, turn = this.goal.turn, tilt = this.goal.tilt, corners = [] }) {
+    const { clientWidth, clientHeight } = this.host,
+      open = openView({ width: clientWidth, height: clientHeight, margins: this.margins });
     this.goal.target.copy(target);
-    this.goal.distance = Math.max(height / (2 * half * freeHeight), width / (2 * half * (w / h) * freeWidth));
-    if (turn !== undefined) this.goal.turn = turn;
-    if (tilt !== undefined) this.goal.tilt = tilt;
+    this.goal.distance = Math.max(
+      height / (2 * open.up),
+      width / (2 * open.across),
+      distanceFor(corners, target, { turn, tilt }, open),
+    );
+    this.goal.turn = turn;
+    this.goal.tilt = tilt;
   }
   steer() {
     const element = this.renderer.domElement;
