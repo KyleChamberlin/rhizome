@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+#MISE description="The same behaviour specs against the published site, after the workflow has deployed it"
+#USAGE flag "-g --grep <pattern>" help="Only run scenarios whose title matches"
+#USAGE flag "-b --browser <engine>" help="The browser to use; webkit is the engine of Safari" default="chromium" {
+#USAGE   choices "chromium" "webkit" "firefox"
+#USAGE }
+#USAGE flag "--site <url>" help="The page to test" default="https://kylechamberlin.github.io/rhizome/"
+set -euo pipefail
+
+export BROWSER_ENGINE="${usage_browser?}" SITE="${usage_site?}"
+pnpm exec playwright test ${usage_grep:+--grep "$usage_grep"}

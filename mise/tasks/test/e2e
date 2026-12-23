@@ -4,6 +4,10 @@
 #USAGE flag "-g --grep <pattern>" help="Only run scenarios whose title matches"
 #USAGE flag "-r --repeat <times>" help="Run each scenario this many times" default="1"
 #USAGE flag "--shard <part>" help="Only run one part of the scenarios, such as 1/4"
+#USAGE flag "-b --browser <engine>" help="The browser to use; webkit is the engine of Safari" default="chromium" {
+#USAGE   choices "chromium" "webkit" "firefox"
+#USAGE }
+#USAGE flag "--slow" help="Draw without a graphics card, as GitHub does"
 #USAGE flag "--ui" help="Open Playwright's interactive runner"
 #USAGE arg "[spec]" help="Only run spec files whose path contains this"
 set -euo pipefail
@@ -13,4 +17,6 @@ if [ -n "${usage_grep:-}" ]; then args+=(--grep "$usage_grep"); fi
 if [ -n "${usage_shard:-}" ]; then args+=(--shard "$usage_shard"); fi
 if [ "${usage_ui:-false}" = true ]; then args+=(--ui); fi
 if [ -n "${usage_spec:-}" ]; then args+=("$usage_spec"); fi
+export BROWSER_ENGINE="${usage_browser?}"
+if [ "${usage_slow:-false}" = true ]; then export DRAW_SLOWLY=1; fi
 pnpm exec playwright test "${args[@]}"
