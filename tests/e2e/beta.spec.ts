@@ -760,6 +760,18 @@ test.describe('coming back for more', () => {
     await expect(page.locator('#poles')).toContainText('New pieces would not fit it');
     await expect(page.getByRole('button', { name: /^Add to it:/ })).toHaveCount(0);
   });
+  test('a saved pole that lost its colours and plant can still be opened', async ({ beta, page }) => {
+    await beta.open('Plant');
+    await page.locator('#plants').getByText('Dragon tail').click();
+    await save(page, 'Bare');
+    await page.evaluate(() => {
+      for (const [key, value] of Object.entries<string>(localStorage))
+        localStorage.setItem(key, value.replace(/"look":\{[^}]+\}/, '"look":null'));
+    });
+    await page.getByRole('button', { name: 'My poles' }).click();
+    await page.getByRole('button', { name: 'Open: Bare' }).click();
+    await expect(page.locator('#shelf')).toBeHidden();
+  });
   test('a browser that keeps nothing offers a file instead', async ({ beta, page }) => {
     await page.addInitScript(() => {
       Storage.prototype.setItem = () => {

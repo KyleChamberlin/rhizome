@@ -885,9 +885,9 @@ function start(stage: Stage, planner: Planner) {
       ? `This replaces the ${name} you saved before.`
       : '';
   };
-  const pictured = (plant: string): SpeciesId => (isSpecies(plant) ? plant : 'monstera');
   const row = ({ name, saved, config, look: worn }: SavedPole) => {
-    const item = document.createElement('li'),
+    const plant = isSpecies(worn?.plant) ? worn.plant : 'monstera',
+      item = document.createElement('li'),
       title = document.createElement('b'),
       about = document.createElement('span'),
       actions = document.createElement('div');
@@ -921,12 +921,7 @@ function start(stage: Stage, planner: Planner) {
         }
       }),
     );
-    item.append(
-      config?.leaf_shape === MIXED ? surprisePicture() : leafPicture(pictured(sure(worn, 'The saved look').plant)),
-      title,
-      about,
-      actions,
-    );
+    item.append(config?.leaf_shape === MIXED ? surprisePicture() : leafPicture(plant), title, about, actions);
     return item;
   };
   const fillShelf = () => {
