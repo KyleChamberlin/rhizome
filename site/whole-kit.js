@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { agentBrief, BRIEF } from './agent-brief.js';
 import { listed } from './beta/printers.js';
 import { PART_NAMES } from './beta/words.js';
 import { kitFiles } from './kit.js';
@@ -38,17 +39,13 @@ export const layoutFile = (plan, stls, { printer, color = FERN } = {}) =>
 export function wholeKit(plan, stls, documents, { printer, color = FERN } = {}) {
   const laid = layOut(plan, printer),
     meshes = readAll(plan, stls),
-    layout = layoutOf(laid, meshes, color);
+    layout = layoutOf(laid, meshes, color),
+    { plates, area, name } = laid,
+    facts = { plan, plates, area, names: PART_NAMES, printer: name, hasLayout: Boolean(layout) },
+    pictures = new Map([...meshes].map(([id, mesh]) => [id, drawPart(mesh, rgb(color))]));
   return {
-    [GUIDE]: printGuide({
-      plan,
-      plates: laid.plates,
-      area: laid.area,
-      names: PART_NAMES,
-      pictures: new Map([...meshes].map(([id, mesh]) => [id, drawPart(mesh, rgb(color))])),
-      printer: laid.name,
-      hasLayout: Boolean(layout),
-    }),
+    [GUIDE]: printGuide({ ...facts, pictures }),
+    [BRIEF]: agentBrief(facts),
     ...(layout && { [LAYOUT]: layout }),
     ...kitFiles(plan, stls, documents),
   };

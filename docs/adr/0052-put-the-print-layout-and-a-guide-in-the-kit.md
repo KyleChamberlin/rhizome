@@ -21,6 +21,8 @@ Details are the agent's choice.
   plates, and walls, infill, brim and "no supports" per piece. It holds no G-code.
 - The file only *names* the printer, process and PETG presets. OrcaSlicer takes the values from its own installation. We
   do not copy its profiles, and nobody prints with start code from our site.
+- Kyle also asked for an `AGENTS.md` in the kit instead of the README of the repository. It tells an agent what to print
+  and how to lay it out in any program, with the position of every copy, and to slice only when asked.
 - `mise run orca:profiles <versions>` reads those names from official releases. A name is used only if it exists in all
   of the versions given, now 2.4.2 and 2.5.4.
 - Test rings are alone on plate 1. Flat pieces come next, then at most four tall ones per plate, so that one failure

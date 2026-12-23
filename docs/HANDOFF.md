@@ -25,29 +25,29 @@ Complete kit, or nothing    kit-maker.js, shared by both pages
           +--> kit.js, zip-adapter.js   ZIP with manifest, design, CAD source and licences
 ```
 
-| File                                                                  | Responsibility                                                                    |
-| --------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `core/src/lib.rs`                                                     | Planner; `plan_json` is the WebAssembly entry point                               |
-| `site/model.js`                                                       | Defaults, presets, input normalisation, CAD key and arguments, JS planner         |
-| `site/app.js`                                                         | Page state and events                                                             |
-| `site/cad-adapter.js`, `cad-job.js`, `cad-worker.js`                  | Engine boundary, one part render, the job running in a worker                     |
-| `site/stl.js`                                                         | Binary STL checks and clean-up                                                    |
-| `site/placement.js`                                                   | Where each part stands in the 3D view                                             |
-| `site/kit-maker.js`                                                   | Stock files or the CAD worker; a checked, complete kit or an error                |
-| `site/whole-kit.js`, `plates.js`, `print-guide.js`, `part-picture.js` | Everything in a kit: places on the plates, guide, pictures                        |
-| `site/orca-project.js`, `orca-profiles.js`                            | The layout file for OrcaSlicer; preset names, written by `mise run orca:profiles` |
-| `site/experience.js`                                                  | Switching between the classic page and the beta, with the design                  |
-| `site/beta/identity.css`, `identity.js`                               | Colours, type, shape and speed; explained in [IDENTITY.md](IDENTITY.md)           |
-| `site/beta/main.js`                                                   | The beta: steps, controls, printing                                               |
-| `site/beta/shape.js`, `words.js`                                      | What each handle changes and where it stops; plain wording                        |
-| `site/beta/stage.js`, `framing.js`, `garden.js`, `workshop.js`        | Light and camera; pot, pole and plant; printer and real parts                     |
-| `site/beta/sketch.js`                                                 | The sketch of each part, drawn by hand to resemble the CAD model                  |
-| `site/beta/species.js`, `leaves.js`, `plant.js`                       | The plants: facts and growth, leaf pictures, the climbing plant                   |
-| `site/beta/saved.js`                                                  | Poles, plant and printer kept in the browser                                      |
-| `site/beta/printers.js`                                               | Printers by brand and model, with the sizes their makers state                    |
-| `site/beta/openings.js`                                               | The leaf-shaped openings for the sketch, held to the CAD file by a test           |
-| `site/kit.js`                                                         | Contents of a kit; also used to build the stock ZIP                               |
-| `mise/tasks/assets.js`                                                | Keeps `site/assets` equal to `cad/`                                               |
+| File                                                                                    | Responsibility                                                                          |
+| --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `core/src/lib.rs`                                                                       | Planner; `plan_json` is the WebAssembly entry point                                     |
+| `site/model.js`                                                                         | Defaults, presets, input normalisation, CAD key and arguments, JS planner               |
+| `site/app.js`                                                                           | Page state and events                                                                   |
+| `site/cad-adapter.js`, `cad-job.js`, `cad-worker.js`                                    | Engine boundary, one part render, the job running in a worker                           |
+| `site/stl.js`                                                                           | Binary STL checks and clean-up                                                          |
+| `site/placement.js`                                                                     | Where each part stands in the 3D view                                                   |
+| `site/kit-maker.js`                                                                     | Stock files or the CAD worker; a checked, complete kit or an error                      |
+| `site/whole-kit.js`, `plates.js`, `print-guide.js`, `agent-brief.js`, `part-picture.js` | Everything in a kit: places on the plates, guide for people, brief for agents, pictures |
+| `site/orca-project.js`, `orca-profiles.js`                                              | The layout file for OrcaSlicer; preset names, written by `mise run orca:profiles`       |
+| `site/experience.js`                                                                    | Switching between the classic page and the beta, with the design                        |
+| `site/beta/identity.css`, `identity.js`                                                 | Colours, type, shape and speed; explained in [IDENTITY.md](IDENTITY.md)                 |
+| `site/beta/main.js`                                                                     | The beta: steps, controls, printing                                                     |
+| `site/beta/shape.js`, `words.js`                                                        | What each handle changes and where it stops; plain wording                              |
+| `site/beta/stage.js`, `framing.js`, `garden.js`, `workshop.js`                          | Light and camera; pot, pole and plant; printer and real parts                           |
+| `site/beta/sketch.js`                                                                   | The sketch of each part, drawn by hand to resemble the CAD model                        |
+| `site/beta/species.js`, `leaves.js`, `plant.js`                                         | The plants: facts and growth, leaf pictures, the climbing plant                         |
+| `site/beta/saved.js`                                                                    | Poles, plant and printer kept in the browser                                            |
+| `site/beta/printers.js`                                                                 | Printers by brand and model, with the sizes their makers state                          |
+| `site/beta/openings.js`                                                                 | The leaf-shaped openings for the sketch, held to the CAD file by a test                 |
+| `site/kit.js`                                                                           | Contents of a kit; also used to build the stock ZIP                                     |
+| `mise/tasks/assets.js`                                                                  | Keeps `site/assets` equal to `cad/`                                                     |
 
 ## Data contract
 

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { strFromU8, unzipSync } from 'fflate';
+import { BRIEF } from '../site/agent-brief.js';
 import { PRINTERS } from '../site/beta/printers.js';
 import { additions, change, shapeOf, withPrinter } from '../site/beta/shape.js';
 import { DEFAULT, PRESETS, referencePlan } from '../site/model.js';
@@ -144,4 +145,43 @@ test('a kit for a pole that grows has only the new pieces and no test rings', ()
   );
   assert(!files[GUIDE].includes('test rings first'));
   assert.match(files[GUIDE], /new pieces click in/);
+});
+test('an agent can rebuild the layout from its brief alone', () => {
+  const brief = kit[BRIEF],
+    { plates } = layOut(standard, neptune),
+    sections = brief.split('### Plate ').slice(1);
+  assert.equal(sections.length, plates.length);
+  for (const [i, { name, items }] of plates.entries()) {
+    assert(sections[i].startsWith(`${i + 1}: ${name}\n`));
+    const placed = [...sections[i].matchAll(/`stl\/(\w+)\.stl`\), centre at x ([\d.]+), y ([\d.]+)/g)];
+    assert.deepEqual(
+      placed.map(([, id]) => id),
+      items.map(({ id }) => id),
+    );
+    for (const [k, [, , x, y]] of placed.entries())
+      assert(Math.abs(x - items[k].x) < 0.06 && Math.abs(y - items[k].y) < 0.06);
+  }
+  for (const { id, qty, size } of standard.parts) {
+    const row = brief.split('\n').find((line) => line.startsWith('|') && line.includes(`stl/${id}.stl`));
+    assert(row.includes(`| ${qty} | ${size.map((value) => Number(value.toFixed(1))).join(' × ')} |`), id);
+  }
+  assert.match(brief, /laid out for the Elegoo Neptune 4 Plus/);
+  assert.match(brief, /a straight stick 25\.4 mm thick/);
+});
+test('the brief only speaks of files that are in the kit', () => {
+  const owned = { ...standard.config, section_count: 1 };
+  for (const files of [
+    { ...kit },
+    wholeKit(referencePlan(DEFAULT), stls, {}, {}),
+    wholeKit(additions(standard, owned), stls, {}, { printer: neptune }),
+  ]) {
+    const named = [...files[BRIEF].matchAll(/`([^`\n]+\.(?:stl|3mf|html|json|md))`/g)].map(([, name]) => name);
+    assert(named.length > 3);
+    for (const name of named) assert(files[name], name);
+    assert.equal(files['README.md'], undefined);
+    assert(!/undefined|null|NaN/.test(files[BRIEF]));
+  }
+});
+test('the brief tells an agent to leave slicing and printing to the user', () => {
+  assert.match(kit[BRIEF], /Slice, export or send something to the printer only when they ask/);
 });

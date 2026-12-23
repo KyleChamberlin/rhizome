@@ -3,13 +3,13 @@ import { HOW_TO_PRINT } from './plates.js';
 
 export const GUIDE = 'Start here.html';
 export const LAYOUT = 'rhizome.3mf';
-const STANDS = {
-  test_female: 'The side with the marks down.',
+export const STANDS = {
+  test_female: 'The edge with the small grooves on the outside goes down.',
   test_male: 'Flat rim down, narrow ring up.',
   anchor: 'Flat plate down, ring up.',
   base: 'Wide end down, narrow ring up.',
   section: 'Wide end down, narrow ring up.',
-  reservoir: 'The end that locks goes down, the open top goes up.',
+  reservoir: 'The end with the slots inside goes down, the open top goes up.',
   lid: 'Smooth side down, rim up.',
   rod_guide: 'Flat. Either side can be down.',
 };
@@ -23,7 +23,7 @@ const JOB = {
   lid: 'Keeps dirt out of the water.',
   rod_guide: 'Keeps the stick in the middle. One in the top of each section.',
 };
-const ORDER = Object.keys(HOW_TO_PRINT);
+export const ORDER = Object.keys(HOW_TO_PRINT);
 
 const safe = (text) => String(text).replace(/[&<>"]/g, (sign) => `&#${sign.charCodeAt(0)};`);
 const image = (bytes) =>
@@ -31,7 +31,7 @@ const image = (bytes) =>
 const cm = (mm) => (mm / 10).toFixed(1).replace(/\.0$/, '');
 const pieces = (count) => `${count} ${count === 1 ? 'piece' : 'pieces'}`;
 
-const settings = (id) => {
+export const settings = (id) => {
   const { walls, infill, brim, bottom } = HOW_TO_PRINT[id];
   return `${walls} walls, ${infill}% infill, ${brim ? `${brim} mm brim on the outside` : 'no brim'}${bottom ? `, ${bottom} bottom layers` : ''}`;
 };
@@ -103,7 +103,7 @@ ${hasLayout ? withLayout : withoutLayout}
 ${plates ? `<h2>What goes on each plate</h2>\n<div class="plates">${plates.map((plate, i) => plateDrawing(plate, i, area, parts, names)).join('')}</div>\n<p class="small">Seen from above, the front of the printer at the bottom. The numbers are those of the pieces below.</p>` : ''}
 <h2>For every piece</h2>
 <ul>
-<li>The files already stand the right way up. Do not turn, scale or mirror them.</li>
+<li>The files already stand the right way up. Do not tip, scale or mirror them.</li>
 <li>Leave supports off. The pieces are shaped to print without them.</li>
 <li>Use PETG, which copes well with water, and the same plastic for every piece, the test rings too.</li>
 <li>Use a 0.4 mm nozzle and layers of 0.2 mm.</li>

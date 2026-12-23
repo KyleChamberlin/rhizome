@@ -3,7 +3,6 @@ import { CAD_VERSION, CONNECTOR, designFile, presetFile } from './model.js';
 export const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 export const KIT_DOCUMENTS = Object.freeze({
   'rhizome.scad': 'rhizome.scad',
-  'README.md': 'HARDWARE-README.md',
   LICENSE: 'HARDWARE-LICENSE.txt',
   NOTICE: 'HARDWARE-NOTICE.txt',
 });
