@@ -17,7 +17,9 @@ user can use a tape measure and has never 3D printed
   before removing a comment that is already committed.
 - ALWAYS use the newest version of every dependency and tool, looked up at its official release channel, never from
   memory. Read `.agents/skills/newest-versions/SKILL.md` before adding, updating or naming a version.
-- Before you change the shape, size or limits of a part, read `.agents/skills/change-the-cad/SKILL.md`.
+- Before you add or change a browser test, read `.agents/skills/browser-scenarios/SKILL.md`.
+- Before you change the shape, size or limits of a part, read `.agents/skills/change-the-cad/SKILL.md`. To try a shape
+  on the printer first, read `.agents/skills/test-print/SKILL.md`.
 - Before you change anything a grower sees or hears, read `.agents/skills/visual-identity/SKILL.md`.
 - Markdown is wrapped at 120 characters and its tables line up. `mise run fix` does both; keep table cells short.
 - Python runs with `uv run`, and its packages are in `pyproject.toml`. Every function has types, and data from outside
@@ -31,10 +33,26 @@ user can use a tape measure and has never 3D printed
 | Planner or adapter changed    | `mise run test:unit`                      |
 | Rust changed                  | `mise run test:core`                      |
 | One scenario                  | `mise run test:e2e --grep "saved design"` |
+| A scenario is new or changed  | `mise run test:e2e --slow --grep "title"` |
+| Safari or Firefox             | `mise run test:e2e --browser webkit`      |
 | Geometry or export changed    | `mise run test:cad`                       |
 | Pictures of the parts changed | `mise run cad:render`                     |
 | Something in `cad/` changed   | `mise run assets sync`                    |
 | Before handing work over      | `mise run check`                          |
+| After the workflow deployed   | `mise run test:live`                      |
+
+## Working with Kyle
+
+- Keep a detailed task list in your harness for anything with more than two steps. When he interrupts, add his request
+  to it, then return to what was open.
+- Answer a question in words before the next tool call. "Status?" gets: done, doing now, still to do.
+- Before a wait of more than a minute, say what you are waiting for and roughly how long it takes.
+- Make what he asked for and stop there. A layout is not a sliced file; "brainstorm" means options, not code.
+- Push finished work to `main`, wait until the workflow is green, then run `mise run test:live`. Only then is it done.
+- End with at most one question: the one that blocks the next step.
+- What he sees on his printer, phone or screen is a fact. Find the cause; do not ask him to prove it.
+- A rule he gives in chat that should last goes into this file or a skill in the same session. What is only in the chat
+  gets lost.
 
 ## Rules that protect the person printing
 
@@ -49,7 +67,8 @@ user can use a tape measure and has never 3D printed
   (`mise run cad:export`), new fixtures and an ADR.
 - The dimension rules exist in `core/src/lib.rs`, `site/model.ts` and the CAD file. Change all three together, with
   `tests/planner-fixtures.json` and `tests/dimension-limits.json`.
-- Nothing has been printed yet. Do not write that a pole is strong, watertight or prints without supports.
+- Only the lock has been tried in print: it fits, but its click does not hold. Do not write that a pole is strong,
+  watertight or prints without supports.
 - Keep the hardware licence and notice with the CAD files, and never copy another vendor's model.
 
 ## Decisions and background

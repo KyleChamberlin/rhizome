@@ -35,6 +35,10 @@ description: Change the shape, size or limits of a printed part, or the data tha
 ## 4. Check
 
 - `mise run lint:scad`, `test:core`, `test:unit` and `test:cad`, then `mise run check`.
+- Parts have play, so test every fit, stop and click centred and pushed aside by the full gap in every direction. The
+  first click passed centred and failed in print.
+- Look at the assembled pole the right way up: water runs down from each piece into the next, and leaves hang tip down.
+  Parts are printed in other positions than they are used in.
 - Slice every changed part with supports off, and look at the pictures and every step of Build in the beta.
 - OrcaSlicer on the command line exits with 239 and slices nothing when it cannot match process and printer. No G-code
   means no result.

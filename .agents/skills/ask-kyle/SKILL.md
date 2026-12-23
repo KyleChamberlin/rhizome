@@ -24,12 +24,12 @@ Before you answer:
 2. **Settle the open questions** with Kyle, one round, facts looked up first. Record each decision that lasts:
    `mise exec -- adr new <title>`.
 3. **RED.** See a test fail for the right reason. If a grower can notice the change, that is a scenario in `tests/e2e`,
-   in the words of someone who has never 3D printed: `mise run test:e2e --grep "<title>"`. A rule underneath gets a unit
-   test, too or instead.
+   in the words of someone who has never 3D printed: `browser-scenarios`. A rule underneath gets a unit test, too or
+   instead.
 4. **GREEN.** `write-without-comments` while coding. A dimension rule changes in Rust, TypeScript, the CAD file and
    `tests/planner-fixtures.json` and `tests/dimension-limits.json` together. `mise run dev` shows the page.
 5. **Commit** at every GREEN, and again after a refactor: `commit-messages`.
-6. **Hand over** after `mise run check`.
+6. **Publish** after `mise run check`: push to `main`, wait for a green workflow, then `mise run test:live`.
 
 Text that no test covers, such as documents and skills, goes from step 2 to step 5.
 
@@ -37,19 +37,21 @@ Text that no test covers, such as documents and skills, goes from step 2 to step
 
 Take the first row that fits.
 
-| Situation                                        | Do first                                                                                                                                                          | Join at |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| A print binds, wobbles or leaks                  | Change no code. Try the gap settings in the app and print the two fit coupons (`cad/README.md`). Bring Kyle the result: it is the first physical evidence (ADR 4) | 2       |
-| A new default for a gap or size                  | Kyle decides: the app then refuses designs saved with the old version. `change-the-cad`                                                                           | 2       |
-| Lugs, lock angles, connector sizes or gap limits | Kyle decides: parts already printed stop fitting (ADR 43). `change-the-cad`                                                                                       | 2       |
-| Any other change to a shape in `cad/`            | `change-the-cad`                                                                                                                                                  | 3       |
-| Something is broken, or is in `docs/issues`      | Look there first: it may be known. Make it fail on demand. The commit that fixes a known one deletes its file                                                     | 3       |
-| Tidying code, same behaviour                     | Start with the tests green, change no test, and commit it apart from other changes                                                                                | 4       |
-| Adding or updating a dependency                  | `newest-versions`; `mise run update` for everything at once                                                                                                       | 5       |
-| Something a grower sees or hears                 | `visual-identity`: answer its questions before writing code                                                                                                       | 2       |
-| `lint:comments` stops your change                | `write-without-comments`: say it elsewhere and remove the comment                                                                                                 | 5       |
-| A comment that was already committed             | `delete-comment`, in a commit of its own                                                                                                                          | 5       |
-| A new rule for agents                            | A skill, one line in `AGENTS.md`, and a task and hook if a tool can check it                                                                                      | 5       |
+| Situation                                           | Do first                                                                                                                | Join at |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------- |
+| A print binds, wobbles, leaks or does not click     | `test-print`: find the cause, then print two or three variants. Bring the result back before any change to the CAD file | 2       |
+| Variants or test pieces to print                    | `test-print`                                                                                                            | 2       |
+| A test fails on GitHub, in Safari or only sometimes | `browser-scenarios`                                                                                                     | 3       |
+| A new default for a gap or size                     | Kyle decides: the app then refuses designs saved with the old version. `change-the-cad`                                 | 2       |
+| Lugs, lock angles, connector sizes or gap limits    | Kyle decides: parts already printed stop fitting (ADR 43). `change-the-cad`                                             | 2       |
+| Any other change to a shape in `cad/`               | `change-the-cad`                                                                                                        | 3       |
+| Something is broken, or is in `docs/issues`         | Look there first: it may be known. Make it fail on demand. The commit that fixes a known one deletes its file           | 3       |
+| Tidying code, same behaviour                        | Start with the tests green, change no test, and commit it apart from other changes                                      | 4       |
+| Adding or updating a dependency                     | `newest-versions`; `mise run update` for everything at once                                                             | 5       |
+| Something a grower sees or hears                    | `visual-identity`: answer its questions before writing code                                                             | 2       |
+| `lint:comments` stops your change                   | `write-without-comments`: say it elsewhere and remove the comment                                                       | 5       |
+| A comment that was already committed                | `delete-comment`, in a commit of its own                                                                                | 5       |
+| A new rule for agents                               | A skill, one line in `AGENTS.md`, and a task and hook if a tool can check it                                            | 5       |
 
 ## What only Kyle decides
 
@@ -58,7 +60,7 @@ Take the first row that fits.
 - What a grower is asked for, and what the app does when a pot does not fit (ADR 3).
 - Using an older version because the newest does not work.
 - Dropping the TypeScript planner (ADR 9).
-- Publishing, pushing, or rewriting commits that exist.
+- Rewriting commits that are on GitHub, and publishing anywhere else.
 
 Look facts up yourself. Bring him the choice, what each option costs, and which one you would take.
 
