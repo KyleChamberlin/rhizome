@@ -134,6 +134,15 @@ base_inner = R-base_wall;
 base_taper_h = max(0,base_inner-base_guide_r)+1.2;
 base_top_h = reinforcement ? 6 : 4;
 base_min = socket_top+4+base_taper_h+base_top_h;
+fin_w = 5;
+soil_drain_w = min(6,R*0.3);
+soil_drain_h = min(6,base_h-socket_top-3.5-soil_drain_w/2-5);
+hole_row = anchor_hole_pitch*sqrt(3)/2;
+groove_w = 4;
+groove_h = 2;
+drain_bite = 1.2;
+foot_drain_d = min(8,male_bore-rod_r+drain_bite);
+open_drain_r = min(12,male_bore-1.5);
 section_inner = R-section_wall;
 guide_ledge_r = reinforcement ? male_bore-1.2 : male_bore;
 guide_seat_depth = T+1;
@@ -278,10 +287,27 @@ module socket_cut() {
   rotate([0,0,detent_a-lock_turn]) mark(-E,3);
 }
 
+module groove(length) {
+  translate([length/2,0,0]) rotate([90,0,-90]) linear_extrude(length)
+    polygon([[-groove_w/2,-E],[groove_w/2,-E],[groove_w/2,groove_h/2],[groove_w/4,groove_h],[-groove_w/4,groove_h],[-groove_w/2,groove_h/2]]);
+}
+module underside_grooves() {
+  difference() {
+    union() {
+      for(j=[-ceil(A/hole_row):ceil(A/hole_row)]) if(abs(j*hole_row)<=A-6) translate([0,j*hole_row,0]) groove(2*A+2);
+      translate([anchor_x,0,0]) rotate([0,0,90]) groove(2*hole_row);
+    }
+    if(reinforcement) translate([anchor_x,0,-1]) cylinder(h=groove_h+2,r=rod_r-drain_bite,$fn=48);
+  }
+}
+module foot_bore() {
+  if(reinforcement) {
+    profile([[0,3],[rod_r,3],[rod_r,anchor_plate_h+0.5],[male_bore,anchor_height],[male_bore,anchor_height+T+E],[0,anchor_height+T+E]]);
+    for(a=[0:90:270]) rotate([0,0,a]) translate([rod_r-drain_bite+foot_drain_d/2,0,-E]) cylinder(h=anchor_height,d=foot_drain_d,$fn=32);
+  }
+  else profile([[0,-E],[open_drain_r,-E],[open_drain_r,anchor_plate_h+0.5],[male_bore,anchor_height],[male_bore,anchor_height+T+E],[0,anchor_height+T+E]]);
+}
 module anchor() {
-  sr=reinforcement?rod_r:min(12,male_bore-4);
-  drain_r=sr+1.2;
-  drain_d=3.5;
   difference() {
     union() {
       profile([[0,0],[A-0.65,0],[A,0.65],[A,anchor_plate_h-0.65],[A-0.65,anchor_plate_h],[0,anchor_plate_h]],96);
@@ -291,24 +317,23 @@ module anchor() {
       }
       translate([anchor_x,0,0]) male_connector(anchor_height);
     }
-    for(i=[-ceil(A/anchor_hole_pitch):ceil(A/anchor_hole_pitch)],j=[-ceil(A/anchor_hole_pitch):ceil(A/anchor_hole_pitch)])
-      let(x=(i+0.5*wrap(j,2))*anchor_hole_pitch,y=j*anchor_hole_pitch*sqrt(3)/2)
+    for(i=[-ceil(A/anchor_hole_pitch):ceil(A/anchor_hole_pitch)],j=[-ceil(A/hole_row):ceil(A/hole_row)])
+      let(x=(i+0.5*wrap(j,2))*anchor_hole_pitch,y=j*hole_row)
       if(norm([x,y])<=A-anchor_hole_d/2-5 && norm([x-anchor_x,y])>=R+anchor_flare+anchor_hole_d/2+3)
         translate([x,y,-E]) cylinder(h=anchor_plate_h+2*E,d=anchor_hole_d,$fn=24);
-    translate([anchor_x,0,0]) {
-      lower_mark(anchor_height);
-      profile([[0,3],[sr,3],[sr,anchor_plate_h+0.5],[male_bore,anchor_height],[male_bore,anchor_height+T+E],[0,anchor_height+T+E]]);
-      for(a=[0,120,240]) {
-        translate([drain_r*cos(a),drain_r*sin(a),-E]) cylinder(h=anchor_height+2,d=drain_d,$fn=18);
-        rotate([0,0,a]) hull() {
-          translate([drain_r,0,-E]) cylinder(h=1.55,d=drain_d,$fn=16);
-          translate([2*A+abs(anchor_x),0,-E]) cylinder(h=1.55,d=drain_d,$fn=16);
-        }
-      }
-    }
+    underside_grooves();
+    translate([anchor_x,0,0]) { lower_mark(anchor_height); foot_bore(); }
   }
 }
-
+module base_bore(r,top_h,taper_h) {
+  profile([[0,socket_top-E],[vault_r,socket_top-E],[base_inner,socket_top+3.5],
+    [base_inner,base_h-top_h-taper_h+0.2],[r,base_h-top_h],
+    [r,base_h-2],[male_bore,base_h+2],[male_bore,base_h+T+E],[0,base_h+T+E]]);
+}
+module soil_drain(a) {
+  rotate([0,0,a]) translate([male_bore-1,0,socket_top+3]) rotate([90,0,90]) linear_extrude(R)
+    polygon([[-soil_drain_w/2,0],[soil_drain_w/2,0],[soil_drain_w/2,soil_drain_h],[0,soil_drain_h+soil_drain_w/2],[-soil_drain_w/2,soil_drain_h]]);
+}
 module base() {
   difference() {
     union() {
@@ -317,9 +342,12 @@ module base() {
     }
     socket_cut();
     lower_mark(base_h);
-    profile([[0,socket_top-E],[vault_r,socket_top-E],[base_inner,socket_top+3.5],
-      [base_inner,base_h-base_top_h-base_taper_h+0.2],[base_guide_r,base_h-base_top_h],
-      [base_guide_r,base_h-2],[male_bore,base_h+2],[male_bore,base_h+T+E],[0,base_h+T+E]]);
+    base_bore(base_guide_r,base_top_h,base_taper_h);
+    if(reinforcement) difference() {
+      base_bore(male_bore,4,base_inner-male_bore+1.2);
+      for(a=[0,120,240]) rotate([0,0,a]) translate([0,-fin_w/2,socket_top]) cube([R,fin_w,base_h-2-socket_top]);
+    }
+    for(a=[60,180,300]) soil_drain(a);
   }
 }
 

@@ -1,6 +1,6 @@
 # RHIZOME
 
-## Parametric, pot-independent moss pole system · v0.3.0
+## Parametric, pot-independent moss pole system · v0.4.0
 
 An original modular FDM-printable support for Monstera, Philodendron and other aerial-rooting climbers. Parts join with
 a keyed twist lock: push, turn 35 degrees clockwise, click. The buried anchor stands off centre, the shell has
@@ -75,9 +75,11 @@ The anchor's finished diameter is `pot_bottom_d - 2*anchor_fit_gap`, unless over
 1.5 mm radial clearance produce a 177 mm plate. The pole axis is biased towards +X, bounded by the pole's radius, a
 minimum 2 mm plate-edge margin, and `pole_wall_gap` relative to the narrowest pot diameter. `anchor_bias=0` centers the
 pole; `1` moves it to the closest admissible edge. The flare is clipped within the circular plate envelope. A continuous
-region around the socket is deliberately kept free from soil holes. Three small bottom drains and shallow underside
-channels prevent the central socket becoming a sealed sump; channels require short ~3.5 mm bridges. Most of the
-underside remains flat.
+region around the socket is deliberately kept free from soil holes. Water leaves the pole in two places. Three windows
+low in the base wall, up to 6 mm wide, open into the soil just above the lower joint. The rest runs down into the
+anchor: with a rod, through four drains of up to 8 mm around the rod seat; without one, through a single opening of up
+to 24 mm. Grooves under the plate, 4 mm wide and 2 mm deep, join every soil hole and drain to the edge, so the pot's own
+drain hole is not covered. The rod is guided by three fins in the base, with open space between them.
 
 The assembly uses shoulders rather than overall printed heights:
 
@@ -110,7 +112,7 @@ dimensions.
 where `organic_seed` decides which leaf goes where. Plant leaves stand tip up like a pointed arch. No ceiling is flatter
 than 45 degrees, and at the thinnest level at least as much of the wall is left as in the classic default pole. Both are
 checked in the CAD outline, not on a print. The shape does not touch the joints: sections with different leaves fit each
-other, and parts printed before 0.3.0 still fit.
+other, and parts printed since 0.2.0 still fit. An anchor and base printed before 0.4.0 trap water; print both again.
 
 ### Optional continuous reinforcement
 

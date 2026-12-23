@@ -147,7 +147,7 @@ separated catchment is implemented. Verify pot drainage, moss saturation and res
 
 ## 4. Dimensional contract and examples
 
-For the web MVP, non-exposed CAD constants are fixed to v0.3.0. The SCAD source exposes more controls for advanced
+For the web MVP, non-exposed CAD constants are fixed to v0.4.0. The SCAD source exposes more controls for advanced
 desktop users. Do not change constants in the Rust/JS planner without regenerating the stock family and testing parity.
 
 Let `R = pole_d / 2`, `A = anchor_d_override / 2` when override > 0, otherwise `pot_bottom_d / 2 - 1.5`. Let

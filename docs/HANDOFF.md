@@ -52,7 +52,7 @@ Complete kit, or nothing    kit-maker.js, shared by both pages
 `lock_radial_gap`, `lock_axial_gap`, `bark_relief`, `bed_x`, `bed_y`, `bed_z`. Geometry args exclude quantity and
 printer dimensions. All physical values use mm, except angles/degrees, counts and boolean. Config is normalized against
 a fixed schema; user-supplied text must never become raw SCAD syntax. Unknown keys are not passed to the CAD engine.
-Design JSON is `{schema_version:1,cad_version:"0.3.0",config:{...}}`. The OpenSCAD preset is a separate
+Design JSON is `{schema_version:1,cad_version:"0.4.0",config:{...}}`. The OpenSCAD preset is a separate
 Customizer-compatible JSON format. No silent migration of incompatible versioned designs.
 
 `Plan` contains normalized config, human-readable errors and warnings, dimensions (`anchor_d`, `anchor_x`, `base_h`,

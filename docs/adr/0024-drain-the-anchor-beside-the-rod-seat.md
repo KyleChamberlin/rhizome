@@ -4,7 +4,8 @@ Date: 2026-12-22
 
 ## Status
 
-Accepted
+Accepted. The drains and channels are replaced by
+[ADR 49](0049-let-water-out-of-the-pole-into-the-soil-and-the-pot.md).
 
 ## Context
 

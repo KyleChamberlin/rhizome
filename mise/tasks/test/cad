@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-#MISE description="Try the twist lock digitally, then check the browser's meshes against native OpenSCAD"
+#MISE description="Try the twist lock digitally, let water run out, then check the browser's meshes against native OpenSCAD"
 set -euo pipefail
 
 node --test tests/*.cad.mjs
+uv run --script tests/drainage.py
 uv run --script tests/native_cad.py

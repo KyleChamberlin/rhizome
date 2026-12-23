@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-export const CAD_VERSION = '0.3.0';
-const SAME_LOCK = ['0.2.0', CAD_VERSION];
+export const CAD_VERSION = '0.4.0';
+const SAME_LOCK = ['0.2.0', '0.3.0', CAD_VERSION];
 export const CONNECTOR = 'twist-lock-1';
 export const DEFAULT = Object.freeze({
   pot_bottom_d: 180,

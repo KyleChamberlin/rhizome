@@ -69,11 +69,12 @@ test('a design from before the leaf shapes keeps the opening it was printed with
   const { leaf_shape, ...earlier } = PRESETS.compact;
   assert.equal(leaf_shape, 0);
   assert.deepEqual(readDesign({ schema_version: 1, cad_version: '0.2.0', config: earlier }), PRESETS.compact);
+  assert.deepEqual(readDesign({ schema_version: 1, cad_version: '0.3.0', config: DEFAULT }), DEFAULT);
 });
 test('design and native customizer roundtrip', () => {
   assert.deepEqual(readDesign(designFile(PRESETS.compact)), PRESETS.compact);
-  assert.throws(() => readDesign({ schema_version: 2, cad_version: '0.3.0', config: DEFAULT }));
-  assert.throws(() => readDesign({ schema_version: 1, cad_version: '0.3.0' }));
+  assert.throws(() => readDesign({ schema_version: 2, cad_version: '0.4.0', config: DEFAULT }));
+  assert.throws(() => readDesign({ schema_version: 1, cad_version: '0.4.0' }));
   const set = presetFile(PRESETS.compact).parameterSets['RHIZOME web design'];
   assert.equal(set.reinforcement, 'false');
   assert.equal(set.part, 'section');
