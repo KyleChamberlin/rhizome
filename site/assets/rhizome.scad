@@ -143,6 +143,10 @@ hole_row = anchor_hole_pitch*sqrt(3)/2;
 groove_w = 4;
 groove_h = 2;
 drain_bite = 1.2;
+// A stick this close to the middle would close the pot's own drain hole.
+pot_drain_r = 8;
+seat_over_drain = reinforcement && anchor_x<rod_r+pot_drain_r;
+seat_z = seat_over_drain ? groove_h+3 : 3;
 foot_drain_d = min(8,male_bore-rod_r+drain_bite);
 open_drain_r = min(12,male_bore-1.5);
 section_inner = R-section_wall;
@@ -299,12 +303,12 @@ module underside_grooves() {
       for(j=[-ceil(A/hole_row):ceil(A/hole_row)]) if(abs(j*hole_row)<=A-6) translate([0,j*hole_row,0]) groove(2*A+2);
       translate([anchor_x,0,0]) rotate([0,0,90]) groove(2*hole_row);
     }
-    if(reinforcement) translate([anchor_x,0,-1]) cylinder(h=groove_h+2,r=rod_r-drain_bite,$fn=48);
+    if(reinforcement && !seat_over_drain) translate([anchor_x,0,-1]) cylinder(h=groove_h+2,r=rod_r-drain_bite,$fn=48);
   }
 }
 module foot_bore() {
   if(reinforcement) {
-    profile([[0,3],[rod_r,3],[rod_r,anchor_plate_h+0.5],[male_bore,anchor_height],[male_bore,anchor_height+T+E],[0,anchor_height+T+E]]);
+    profile([[0,seat_z],[rod_r,seat_z],[rod_r,seat_z+3.5],[male_bore,anchor_height],[male_bore,anchor_height+T+E],[0,anchor_height+T+E]]);
     for(a=[0:90:270]) rotate([0,0,a]) translate([rod_r-drain_bite+foot_drain_d/2,0,-E]) cylinder(h=anchor_height,d=foot_drain_d,$fn=32);
   }
   else profile([[0,-E],[open_drain_r,-E],[open_drain_r,anchor_plate_h+0.5],[male_bore,anchor_height],[male_bore,anchor_height+T+E],[0,anchor_height+T+E]]);

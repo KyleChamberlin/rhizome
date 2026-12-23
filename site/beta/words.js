@@ -13,6 +13,14 @@ export const PART_NAMES = Object.freeze({
 export const cm = (mm) => `${(mm / 10).toFixed(1)} cm`;
 const atLeast = (text) => (Math.ceil(Number(text.match(/at least ([\d.]+)/)[1])) / 10).toFixed(1);
 
+export const standing = ({ config, dimensions: { anchor_x } }, opening) => {
+  const narrowest = Math.min(config.pot_bottom_d, opening),
+    room = Math.floor(narrowest / 2 - anchor_x - config.pole_d / 2 + 1e-6) / 10;
+  if (!config.anchor_bias) return 'The pole stands in the middle.';
+  if (anchor_x < 1) return 'This pot is so narrow that the pole can only stand in the middle.';
+  return `The pole stands near the edge and stays at least ${room.toFixed(1)} cm clear of the wall and the lip.`;
+};
+
 const ERRORS = [
   [/^Anchor\/pole/, () => 'Any further and the pole would touch the side of the pot.'],
   [/^Rod is too large/, () => 'That stick is too thick for this pole.'],

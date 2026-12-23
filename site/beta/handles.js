@@ -31,10 +31,16 @@ export const spots = ({ config, opening }, pot, axisZ, right) => {
     soil = config.soil_height / 10,
     height = (config.section_count * config.section_length) / 10,
     half = config.pole_d / 20,
-    level = (y) => axis.clone().setY(y);
+    level = (y) => axis.clone().setY(y),
+    towards = new THREE.Vector3(-right.z, 0, right.x),
+    before = (y, thick) =>
+      towards
+        .clone()
+        .multiplyScalar(Math.max(0, axisZ * towards.z + thick))
+        .setY(y);
   return {
-    floor: across(new THREE.Vector3(0, 0.6, 0), right, config.pot_bottom_d / 20),
-    opening: across(new THREE.Vector3(0, pot.height, 0), right, opening / 20),
+    floor: across(before(0.6, half + 1.8), right, config.pot_bottom_d / 20),
+    opening: across(before(pot.height, half + 0.6), right, opening / 20),
     soil: upwards(new THREE.Vector3().addScaledVector(right, -pot.radius(pot.height) - 3), soil),
     height: upwards(level(soil).addScaledVector(right, -half - 2.6), height),
     pole: across(level(soil + height * 0.3), right, half),

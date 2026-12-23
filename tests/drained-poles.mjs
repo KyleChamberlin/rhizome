@@ -16,6 +16,10 @@ const poles = {
   'small with a stick': { ...PRESETS.small, ...short, reinforcement: true },
   smallest: PRESETS.test,
   large: { ...PRESETS.large, ...short },
+  'in the middle with a stick': { ...DEFAULT, ...short, anchor_bias: 0 },
+  'in the middle with the thickest stick': { ...DEFAULT, ...short, anchor_bias: 0, rod_d: 35.8 },
+  'in the middle without a stick': { ...DEFAULT, ...short, anchor_bias: 0, reinforcement: false },
+  'hardly off the middle': { ...DEFAULT, ...short, pot_bottom_d: 100 },
 };
 const rendered = await Promise.all(
   Object.entries(poles).map(async ([name, config], i) => {

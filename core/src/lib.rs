@@ -9,6 +9,7 @@ pub struct Config {
     pub pot_bottom_d: f64,
     pub pot_path_min_d: f64,
     pub anchor_d_override: f64,
+    pub anchor_bias: f64,
     pub soil_height: f64,
     pub pole_d: f64,
     pub section_length: f64,
@@ -32,6 +33,7 @@ impl Default for Config {
             pot_bottom_d: 180.,
             pot_path_min_d: 0.,
             anchor_d_override: 0.,
+            anchor_bias: 1.,
             soil_height: 120.,
             pole_d: 65.,
             section_length: 180.,
@@ -106,6 +108,7 @@ pub fn plan(c: Config) -> Plan {
         ("pot_bottom_d", c.pot_bottom_d, 40., 400.),
         ("pot_path_min_d", c.pot_path_min_d, 0., 400.),
         ("anchor_d_override", c.anchor_d_override, 0., 400.),
+        ("anchor_bias", c.anchor_bias, 0., 1.),
         ("soil_height", c.soil_height, 40., 400.),
         ("pole_d", c.pole_d, 30., 120.),
         ("section_length", c.section_length, 30., 400.),
@@ -127,11 +130,11 @@ pub fn plan(c: Config) -> Plan {
             errors.push(format!("{key}: enter {min}–{max}."));
         }
     }
-    if [c.section_count, c.organic_seed, c.leaf_shape]
+    if [c.section_count, c.organic_seed, c.leaf_shape, c.anchor_bias]
         .iter()
         .any(|x| x.fract() != 0.)
     {
-        errors.push("Section count, organic seed and leaf shape must be integers.".into());
+        errors.push("Section count, organic seed, leaf shape and pole position must be integers.".into());
     }
     let r = c.pole_d / 2.;
     let a = if c.anchor_d_override > 0. {
@@ -144,7 +147,7 @@ pub fn plan(c: Config) -> Plan {
     } else {
         c.pot_bottom_d
     }) / 2.;
-    let offset = (a - r - 2.).min(path_r - r - 5.).max(0.);
+    let offset = c.anchor_bias * (a - r - 2.).min(path_r - r - 5.).max(0.);
     let pilot = r - 5.2;
     let bore = pilot - 3.;
     let socket = pilot + c.lock_radial_gap;

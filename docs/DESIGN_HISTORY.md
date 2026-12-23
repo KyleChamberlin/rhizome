@@ -147,12 +147,13 @@ implemented. Verify pot drainage, moss saturation and reservoir leakage separate
 
 ## 4. Dimensional contract and examples
 
-For the web MVP, non-exposed CAD constants are fixed to v0.5.0. The SCAD source exposes more controls for advanced
+For the web MVP, non-exposed CAD constants are fixed to v0.6.0. The SCAD source exposes more controls for advanced
 desktop users. Do not change constants in the Rust/JS planner without regenerating the stock family and testing parity.
 
 Let `R = pole_d / 2`, `A = anchor_d_override / 2` when override > 0, otherwise `pot_bottom_d / 2 - 1.5`. Let
 `path_R = min(pot_path_min_d, pot_bottom_d)/2` when specified, otherwise `pot_bottom_d/2`. The pole axis offset is
-`max(0, min(A-R-2, path_R-R-5))` at the default edge bias of 1. `T = 18` for the fixed connector family.
+`anchor_bias * max(0, min(A-R-2, path_R-R-5))`, with `anchor_bias` 1 near the edge or 0 in the middle. `T = 18` for the
+fixed connector family.
 
 - Anchor print height = `22 + T = 40`.
 - Base installed height = `soil_height - 22`; print height = `soil_height - 22 + T`.

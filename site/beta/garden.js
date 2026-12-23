@@ -74,9 +74,14 @@ export class Garden {
       tilt: 0.1,
     };
   }
+  holdPot() {
+    this.opening = (this.opening ?? 0) + 1;
+    return this.opening;
+  }
   openPot(open) {
     const from = this.pot.open;
-    if (from !== open) this.stage.play(900, (t) => this.pot.cut(from + (open - from) * t));
+    const run = this.holdPot();
+    if (from !== open) this.stage.play(900, (t) => run === this.opening && this.pot.cut(from + (open - from) * t));
   }
   update(time, step) {
     if (!this.stage.still) {

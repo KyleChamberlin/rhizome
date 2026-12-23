@@ -1,6 +1,6 @@
 # RHIZOME
 
-## Parametric, pot-independent moss pole system · v0.5.0
+## Parametric, pot-independent moss pole system · v0.6.0
 
 An original modular FDM-printable support for Monstera, Philodendron and other aerial-rooting climbers. Parts join with
 a keyed twist lock: push, turn 35 degrees clockwise, click. The buried anchor stands off centre, the shell has
@@ -74,12 +74,14 @@ mark over the same mark is locked. To open the joint, turn the upper part back p
 The anchor's finished diameter is `pot_bottom_d - 2*anchor_fit_gap`, unless overridden. A 180 mm internal pot floor and
 1.5 mm radial clearance produce a 177 mm plate. The pole axis is biased towards +X, bounded by the pole's radius, a
 minimum 2 mm plate-edge margin, and `pole_wall_gap` relative to the narrowest pot diameter. `anchor_bias=0` centers the
-pole; `1` moves it to the closest admissible edge. The flare is clipped within the circular plate envelope. A continuous
-region around the socket is deliberately kept free from soil holes. Water leaves the pole in two places. Three windows
-low in the base wall, up to 6 mm wide, open into the soil just above the lower joint. The rest runs down into the
-anchor: with a rod, through four drains of up to 8 mm around the rod seat; without one, through a single opening of up
-to 24 mm. Grooves under the plate, 4 mm wide and 2 mm deep, join every soil hole and drain to the edge, so the pot's own
-drain hole is not covered. The rod is guided by three fins in the base, with open space between them.
+pole; `1` moves it to the closest admissible edge. A rod seat within 8 mm of the middle of the plate is 2 mm higher,
+with the grooves running on below it, so the pot's drain hole stays open. The flare is clipped within the circular plate
+envelope. A continuous region around the socket is deliberately kept free from soil holes. Water leaves the pole in two
+places. Three windows low in the base wall, up to 6 mm wide, open into the soil just above the lower joint. The rest
+runs down into the anchor: with a rod, through four drains of up to 8 mm around the rod seat; without one, through a
+single opening of up to 24 mm. Grooves under the plate, 4 mm wide and 2 mm deep, join every soil hole and drain to the
+edge, so the pot's own drain hole is not covered. The rod is guided by three fins in the base, with open space between
+them.
 
 The assembly uses shoulders rather than overall printed heights:
 

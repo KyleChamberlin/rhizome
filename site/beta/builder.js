@@ -103,6 +103,7 @@ export class Builder {
   open(plan) {
     this.plan = plan;
     this.steps = howTo(plan);
+    this.garden.holdPot();
     this.build();
     this.group.visible = true;
   }

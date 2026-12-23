@@ -78,6 +78,27 @@
         <section id="potStep" hidden>
           <h1>Make it <em>your</em> pot</h1>
           <p class="lead">Pull the yellow handles until this pot matches yours, or type what you measured.</p>
+          <fieldset>
+            <legend>Where the pole stands</legend>
+            <div class="places">
+              <label
+                ><input type="radio" name="place" value="1" checked>
+                <svg viewBox="0 0 40 40" aria-hidden="true">
+                  <circle cx="20" cy="20" r="18" />
+                  <circle cx="20" cy="11" r="6" />
+                </svg>
+                Near the edge</label
+              >
+              <label
+                ><input type="radio" name="place" value="0">
+                <svg viewBox="0 0 40 40" aria-hidden="true">
+                  <circle cx="20" cy="20" r="18" />
+                  <circle cx="20" cy="20" r="6" />
+                </svg>
+                In the middle</label
+              >
+            </div>
+          </fieldset>
           <div class="choices"><button type="button" id="glaze">Another pot colour</button></div>
         </section>
         <section id="poleStep" hidden>

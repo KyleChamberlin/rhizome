@@ -20,6 +20,7 @@ for (const [name, design] of Object.entries({
   ...PRESETS,
   'small with a rod': { ...PRESETS.small, reinforcement: true },
   'thickest rod': { ...DEFAULT, rod_d: 35.8 },
+  'in the middle': { ...DEFAULT, anchor_bias: 0 },
 })) {
   test(`${name}: locked parts touch nowhere they should not`, async () =>
     clear(await overlaps(design, Object.values(stack))));
@@ -43,6 +44,7 @@ for (const [name, design] of Object.entries({
           `section(); ${rod}`,
           `rod_guide(); ${rod}`,
           `base(); ${rod}`,
+          'translate([-anchor_x,0,0]) anchor(); translate([0,0,seat_z]) cylinder(d=rod_d,h=soil_height);',
           `section(); ${guide}`,
           `${guide} translate([0,0,section_length]) reservoir();`,
           `${rod} translate([0,0,section_length]) reservoir();`,

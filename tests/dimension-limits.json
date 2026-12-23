@@ -227,5 +227,21 @@
     "vary": "leaf_shape",
     "accepted": 8,
     "refused": 9
+  },
+  {
+    "limit": "pole in the middle",
+    "part": "anchor",
+    "design": {},
+    "vary": "anchor_bias",
+    "accepted": 0,
+    "refused": -1
+  },
+  {
+    "limit": "pole at the edge",
+    "part": "anchor",
+    "design": {},
+    "vary": "anchor_bias",
+    "accepted": 1,
+    "refused": 2
   }
 ]

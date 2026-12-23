@@ -263,7 +263,8 @@ select {
   gap: 6px;
   margin: 14px 0 16px;
 }
-.plants label {
+.plants label,
+.places label {
   position: relative;
   display: grid;
   justify-items: center;
@@ -279,18 +280,22 @@ select {
   background: var(--wash);
   transition: background var(--quick);
 }
-.plants label:hover {
+.plants label:hover,
+.places label:hover {
   background: var(--wash-strong);
 }
-.plants label:has(:checked) {
+.plants label:has(:checked),
+.places label:has(:checked) {
   background: var(--sprout);
   box-shadow: var(--ring);
 }
-.plants label:has(:focus-visible) {
+.plants label:has(:focus-visible),
+.places label:has(:focus-visible) {
   outline: 3px solid var(--clay);
   outline-offset: 2px;
 }
-.plants input {
+.plants input,
+.places input {
   position: absolute;
   opacity: 0;
 }
@@ -306,6 +311,29 @@ select {
 .sum i {
   display: block;
   font-family: var(--display);
+}
+.places {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.places label {
+  grid-template-columns: 34px 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  font-size: var(--size-small);
+  text-align: left;
+}
+.places svg {
+  width: 34px;
+  fill: none;
+  stroke: var(--clay-toy);
+  stroke-width: 3;
+}
+.places circle + circle {
+  fill: var(--leaf);
+  stroke: none;
 }
 .filaments {
   display: flex;

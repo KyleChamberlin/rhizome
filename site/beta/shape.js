@@ -43,6 +43,7 @@ export const KNOBS = Object.freeze({
     read: ({ config }) => config.section_count * config.section_length,
     write: climb,
   },
+  place: plain('anchor_bias', [0, 1]),
   pole: plain('pole_d', [30, 120]),
   water: plain('reservoir_height', [40, 250]),
   back: plain('closed_back_deg', [0, 180], 15),

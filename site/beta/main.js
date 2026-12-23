@@ -33,7 +33,7 @@ import { Sound } from './sound.js';
 import { SPECIES } from './species.js';
 import { MOOD_NAMES, Stage } from './stage.js';
 import { Tape } from './tape.js';
-import { cm, PART_NAMES, plainWarnings, plateWarning } from './words.js';
+import { cm, PART_NAMES, plainWarnings, plateWarning, standing } from './words.js';
 import { Workshop } from './workshop.js';
 
 const $ = (id) => document.getElementById(id);
@@ -128,7 +128,7 @@ function start(stage, planner) {
     }
   };
   function focusOn(name) {
-    if (name === knob) return;
+    if (name === knob || !HANDLES[name]) return;
     knob = name;
     tape.restart();
   }
@@ -202,8 +202,11 @@ function start(stage, planner) {
       $('sum').replaceChildren(name, `${story} ${openings()}`);
     },
     pot() {
+      const { anchor_bias } = shape.config;
+      for (const input of $('potStep').querySelectorAll('[name="place"]'))
+        input.checked = Number(input.value) === anchor_bias;
       $('sum').textContent =
-        `The foot will be ${cm(plan.dimensions.anchor_d)} across and fits through the opening of your pot.`;
+        `The foot will be ${cm(plan.dimensions.anchor_d)} across and fits through the opening of your pot. ${standing(plan, shape.opening)}`;
     },
     pole() {
       const { section_count, section_length, closed_back_deg, reinforcement } = shape.config,
@@ -546,6 +549,8 @@ function start(stage, planner) {
     event.target.blur();
     paint();
   });
+  for (const input of $('potStep').querySelectorAll('[name="place"]'))
+    input.addEventListener('change', () => pull('place', Number(input.value)));
   $('glaze').addEventListener('click', () => {
     garden.pot.nextGlaze();
     garden.nudge('floor', 6);

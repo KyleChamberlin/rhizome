@@ -18,6 +18,7 @@ const designs = {
   },
   smallest: PRESETS.test,
   small: { ...PRESETS.small, reinforcement: true },
+  middle: { ...PRESETS.compact, anchor_bias: 0 },
 };
 const sections = {
   mixed: { ...DEFAULT, section_length: 150, leaf_shape: 8 },

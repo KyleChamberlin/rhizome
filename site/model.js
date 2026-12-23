@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: MIT
-export const CAD_VERSION = '0.5.0';
-const SAME_LOCK = ['0.2.0', '0.3.0', '0.4.0', CAD_VERSION];
+export const CAD_VERSION = '0.6.0';
+const SAME_LOCK = ['0.2.0', '0.3.0', '0.4.0', '0.5.0', CAD_VERSION];
 export const CONNECTOR = 'twist-lock-1';
 export const DEFAULT = Object.freeze({
   pot_bottom_d: 180,
   pot_path_min_d: 0,
   anchor_d_override: 0,
+  anchor_bias: 1,
   soil_height: 120,
   pole_d: 65,
   section_length: 180,
@@ -124,6 +125,7 @@ export function referencePlan(raw) {
     pot_bottom_d: [40, 400],
     pot_path_min_d: [0, 400],
     anchor_d_override: [0, 400],
+    anchor_bias: [0, 1],
     soil_height: [40, 400],
     pole_d: [30, 120],
     section_length: [30, 400],
@@ -142,12 +144,12 @@ export function referencePlan(raw) {
   };
   for (const [k, [min, max]] of Object.entries(bounds))
     if (c[k] < min || c[k] > max) errors.push(`${k}: enter ${min}–${max}.`);
-  if (![c.section_count, c.organic_seed, c.leaf_shape].every(Number.isInteger))
-    errors.push('Section count, organic seed and leaf shape must be integers.');
+  if (![c.section_count, c.organic_seed, c.leaf_shape, c.anchor_bias].every(Number.isInteger))
+    errors.push('Section count, organic seed, leaf shape and pole position must be integers.');
   const r = c.pole_d / 2,
     a = c.anchor_d_override > 0 ? c.anchor_d_override / 2 : c.pot_bottom_d / 2 - 1.5;
   const pathR = Math.min(c.pot_path_min_d || c.pot_bottom_d, c.pot_bottom_d) / 2;
-  const offset = Math.max(0, Math.min(a - r - 2, pathR - r - 5));
+  const offset = c.anchor_bias * Math.max(0, Math.min(a - r - 2, pathR - r - 5));
   const pilot = r - 5.2,
     bore = pilot - 3,
     socket = pilot + c.lock_radial_gap,

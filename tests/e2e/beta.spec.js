@@ -245,6 +245,26 @@ test.describe('printing', () => {
     expect(Object.keys(files).filter((name) => name.endsWith('.stl'))).toHaveLength(manifest.parts.length);
     await expect(page.locator('#badge')).toContainText('Exact shape');
   });
+  test('a grower who wants the pole in the middle gets a foot like that', async ({ beta, designer, page }) => {
+    await beta.open();
+    await expect(page.getByRole('radio', { name: 'Near the edge' })).toBeChecked();
+    await page.locator('#potStep').getByText('In the middle').click();
+    await expect(page.locator('#sum')).toContainText('in the middle');
+    await beta.goTo('Print');
+    await beta.print();
+    const { design, files } = await beta.downloadKit();
+    expect(design.config.anchor_bias).toBe(0);
+    const foot = files['stl/anchor.stl'],
+      view = new DataView(foot.buffer, foot.byteOffset, foot.byteLength);
+    const ring = [];
+    for (let at = 84; at < foot.byteLength; at += 50)
+      for (const corner of [12, 24, 36])
+        if (view.getFloat32(at + corner + 8, true) > 39) ring.push(view.getFloat32(at + corner, true));
+    expect((Math.min(...ring) + Math.max(...ring)) / 2).toBeCloseTo(0, 0);
+    await page.getByRole('switch', { name: 'Beta' }).click();
+    await classic(page);
+    await expect(designer.field('Pole position')).toHaveValue('0');
+  });
   test('the test rings come first in the list of files', async ({ beta, page }) => {
     await beta.open();
     await beta.goTo('Print');

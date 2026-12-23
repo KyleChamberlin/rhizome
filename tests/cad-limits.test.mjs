@@ -16,10 +16,11 @@ for (const { limit, part, design, vary, accepted, refused } of limits)
     assert.match(await evaluate(beyond, part), /ERROR: Assertion/);
   });
 
-for (const [name, design] of Object.entries(PRESETS))
+for (const [name, design] of Object.entries({ ...PRESETS, centred: { ...DEFAULT, anchor_bias: 0 } }))
   test(`planner and CAD file give the ${name} design the same dimensions`, async () => {
     const { dimensions, parts } = referencePlan(design);
     const echo = await evaluate(design, 'lid');
+    assert.doesNotMatch(echo, /WARNING/);
     const height = (id) => parts.find((part) => part.id === id).size[2];
     for (const [label, planned] of Object.entries({
       'anchor diameter=': dimensions.anchor_d,

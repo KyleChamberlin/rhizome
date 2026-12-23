@@ -53,12 +53,12 @@ Complete kit, or nothing    kit-maker.js, shared by both pages
 
 ## Data contract
 
-`Config` contains `pot_bottom_d`, `pot_path_min_d`, `anchor_d_override`, `soil_height`, `pole_d`, `section_length`,
-`section_count`, `reservoir_height`, `reinforcement`, `rod_d`, `closed_back_deg`, `organic_seed`, `leaf_shape`,
-`lock_radial_gap`, `lock_axial_gap`, `bark_relief`, `bed_x`, `bed_y`, `bed_z`. Geometry args exclude quantity and
-printer dimensions. All physical values use mm, except angles/degrees, counts and boolean. Config is normalized against
-a fixed schema; user-supplied text must never become raw SCAD syntax. Unknown keys are not passed to the CAD engine.
-Design JSON is `{schema_version:1,cad_version:"0.5.0",config:{...}}`. The OpenSCAD preset is a separate
+`Config` contains `pot_bottom_d`, `pot_path_min_d`, `anchor_d_override`, `anchor_bias`, `soil_height`, `pole_d`,
+`section_length`, `section_count`, `reservoir_height`, `reinforcement`, `rod_d`, `closed_back_deg`, `organic_seed`,
+`leaf_shape`, `lock_radial_gap`, `lock_axial_gap`, `bark_relief`, `bed_x`, `bed_y`, `bed_z`. Geometry args exclude
+quantity and printer dimensions. All physical values use mm, except angles/degrees, counts and boolean. Config is
+normalized against a fixed schema; user-supplied text must never become raw SCAD syntax. Unknown keys are not passed to
+the CAD engine. Design JSON is `{schema_version:1,cad_version:"0.6.0",config:{...}}`. The OpenSCAD preset is a separate
 Customizer-compatible JSON format. No silent migration of incompatible versioned designs.
 
 `Plan` contains normalized config, human-readable errors and warnings, dimensions (`anchor_d`, `anchor_x`, `base_h`,

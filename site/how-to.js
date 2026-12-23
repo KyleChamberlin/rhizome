@@ -20,9 +20,9 @@ const WORDS = {
     'Put in a longer stick',
     `The new stick has to be ${cm(stickLength(config))} cm long. Pull out the old one and push in the new one until it stands on the foot. If roots hold the old stick, do not force it. Nobody has tried yet how well a taller pole stands without a longer stick.`,
   ],
-  foot: () => [
+  foot: ({ config }) => [
     'Lay the foot in the pot',
-    'Flat side down, on the floor of the empty pot, with the ring up. The pot needs a hole in the bottom, so that water can get out.',
+    `Flat side down, ${config.anchor_d_override ? 'in the middle of the floor. It is smaller than the floor, so that it fits through the opening.' : 'on the floor of the empty pot, with the ring up.'} The pot needs a hole in the bottom, so that water can get out.`,
   ],
   tube: () => [
     'Click on the buried tube',
@@ -36,9 +36,9 @@ const WORDS = {
     'Put moss in the tube',
     'Soak sphagnum moss in water and squeeze it, so that it is damp but no longer drips. Push it into the tube loosely. It carries the moss above it.',
   ],
-  soil: () => [
+  soil: ({ config }) => [
     'Add the soil and your plant',
-    'Fill the pot with soil up to the shoulder of the tube. Keep the ring on top clean, because the next piece clicks on there. Set your plant close to the pole, on the side of the middle of the pot.',
+    `Fill the pot with soil up to the shoulder of the tube. Keep the ring on top clean, because the next piece clicks on there. Set your plant close to the pole, ${config.anchor_bias ? 'on the side of the middle of the pot' : 'in front of the marks'}.`,
   ],
   section: ({ config, parts }) => [
     parts.some(({ id }) => id === 'anchor') ? 'Click on the first section' : 'Click on the new section',
