@@ -18,6 +18,7 @@ pub struct Config {
     pub rod_d: f64,
     pub closed_back_deg: f64,
     pub organic_seed: f64,
+    pub leaf_shape: f64,
     pub lock_radial_gap: f64,
     pub lock_axial_gap: f64,
     pub bark_relief: f64,
@@ -40,6 +41,7 @@ impl Default for Config {
             rod_d: 25.4,
             closed_back_deg: 0.,
             organic_seed: 17.,
+            leaf_shape: 0.,
             lock_radial_gap: 0.35,
             lock_axial_gap: 0.25,
             bark_relief: 1.15,
@@ -112,6 +114,7 @@ pub fn plan(c: Config) -> Plan {
         ("rod_d", c.rod_d, 5., 50.),
         ("closed_back_deg", c.closed_back_deg, 0., 180.),
         ("organic_seed", c.organic_seed, 0., 999999.),
+        ("leaf_shape", c.leaf_shape, 0., 8.),
         ("lock_radial_gap", c.lock_radial_gap, 0.15, 0.8),
         ("lock_axial_gap", c.lock_axial_gap, 0.1, 0.65),
         ("bark_relief", c.bark_relief, 0., 2.),
@@ -124,8 +127,11 @@ pub fn plan(c: Config) -> Plan {
             errors.push(format!("{key}: enter {min}–{max}."));
         }
     }
-    if c.section_count.fract() != 0. || c.organic_seed.fract() != 0. {
-        errors.push("Section count and organic seed must be integers.".into());
+    if [c.section_count, c.organic_seed, c.leaf_shape]
+        .iter()
+        .any(|x| x.fract() != 0.)
+    {
+        errors.push("Section count, organic seed and leaf shape must be integers.".into());
     }
     let r = c.pole_d / 2.;
     let a = if c.anchor_d_override > 0. {

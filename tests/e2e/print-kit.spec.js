@@ -98,4 +98,12 @@ test.describe('Getting a print kit for a new pot', () => {
     await expect(designer.part('Male fit coupon')).toContainText('print first');
     await expect(designer.part('Female fit coupon')).toContainText('print first');
   });
+
+  test('the openings can take the shape of a plant leaf', async ({ designer, page }) => {
+    await designer.open();
+    await page.getByText('Organic surface & fit').click();
+    await page.getByLabel('Opening shape').selectOption('Blue star fern');
+    await designer.generate();
+    expect((await designer.downloadKit()).design.config.leaf_shape).toBe(2);
+  });
 });

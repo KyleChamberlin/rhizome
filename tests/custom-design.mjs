@@ -19,11 +19,17 @@ const designs = {
   smallest: PRESETS.test,
   small: { ...PRESETS.small, reinforcement: true },
 };
+const sections = {
+  mixed: { ...DEFAULT, section_length: 150, leaf_shape: 8 },
+  monstera: { ...PRESETS.large, leaf_shape: 1 },
+  heart: { ...PRESETS.test, leaf_shape: 6 },
+};
 const parts = [];
-for (const [name, config] of Object.entries(designs)) {
+for (const [name, config] of Object.entries({ ...designs, ...sections })) {
   const plan = referencePlan(config);
   if (plan.errors.length) throw Error(plan.errors.join('; '));
   for (const { id, size } of plan.parts) {
+    if (sections[name] && id !== 'section') continue;
     const file = `${name}-${id}.stl`;
     writeFileSync(join(out, file), (await renderPart(createEngine, source, config, id)).bytes);
     parts.push({ file, size, args: scadArgs(config, id) });

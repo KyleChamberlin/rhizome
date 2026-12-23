@@ -53,7 +53,7 @@ function formConfig() {
   const raw = {};
   for (const [k, v] of Object.entries(DEFAULT)) {
     const el = form.elements.namedItem(k);
-    raw[k] = typeof v === 'boolean' ? el.checked : el.valueAsNumber;
+    raw[k] = typeof v === 'boolean' ? el.checked : (el.valueAsNumber ?? Number(el.value));
   }
   return normalize(raw);
 }

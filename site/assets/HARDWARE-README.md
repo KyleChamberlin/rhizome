@@ -1,13 +1,14 @@
 # RHIZOME
 
-## Parametric, pot-independent moss pole system · v0.2.0
+## Parametric, pot-independent moss pole system · v0.3.0
 
 An original modular FDM-printable support for Monstera, Philodendron and other aerial-rooting climbers. Parts join with
 a keyed twist lock: push, turn 35 degrees clockwise, click. The buried anchor stands off centre, the shell has
 leaf-shaped openings, and a removable reservoir waters the moss through wicks. No external CAD libraries are required.
 **Prototype release: checked digitally, not physically printed or load-tested.**
 
-**Version 0.2.0 parts do not fit the screw-thread parts of version 0.1.0.** They also fit only their own pole diameter.
+**Parts since version 0.2.0 do not fit the screw-thread parts of version 0.1.0.** They also fit only their own pole
+diameter.
 
 ![Assembled default model](docs/assembly.png)
 
@@ -104,6 +105,12 @@ around the rear (+X), e.g. 135 degrees; actual closed angle is quantized to cell
 same way, so closed backs line up from section to section and point at the pot edge, within the play of the lock (about
 one degree at 65 mm and two at 30 mm). Changing `organic_seed` creates visual variation while retaining joint
 dimensions.
+
+`leaf_shape` picks the outline of the openings: the classic leaf (0), one of seven plants (1 to 7) or a mix of them (8),
+where `organic_seed` decides which leaf goes where. Plant leaves stand tip up like a pointed arch. No ceiling is flatter
+than 45 degrees, and at the thinnest level at least as much of the wall is left as in the classic default pole. Both are
+checked in the CAD outline, not on a print. The shape does not touch the joints: sections with different leaves fit each
+other, and parts printed before 0.3.0 still fit.
 
 ### Optional continuous reinforcement
 

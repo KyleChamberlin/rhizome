@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
-export const CAD_VERSION = '0.2.0';
+export const CAD_VERSION = '0.3.0';
+const SAME_LOCK = ['0.2.0', CAD_VERSION];
 export const CONNECTOR = 'twist-lock-1';
 export const DEFAULT = Object.freeze({
   pot_bottom_d: 180,
@@ -14,6 +15,7 @@ export const DEFAULT = Object.freeze({
   rod_d: 25.4,
   closed_back_deg: 0,
   organic_seed: 17,
+  leaf_shape: 0,
   lock_radial_gap: 0.35,
   lock_axial_gap: 0.25,
   bark_relief: 1.15,
@@ -130,6 +132,7 @@ export function referencePlan(raw) {
     rod_d: [5, 50],
     closed_back_deg: [0, 180],
     organic_seed: [0, 999999],
+    leaf_shape: [0, 8],
     lock_radial_gap: [0.15, 0.8],
     lock_axial_gap: [0.1, 0.65],
     bark_relief: [0, 2],
@@ -139,8 +142,8 @@ export function referencePlan(raw) {
   };
   for (const [k, [min, max]] of Object.entries(bounds))
     if (c[k] < min || c[k] > max) errors.push(`${k}: enter ${min}–${max}.`);
-  if (!Number.isInteger(c.section_count) || !Number.isInteger(c.organic_seed))
-    errors.push('Section count and organic seed must be integers.');
+  if (![c.section_count, c.organic_seed, c.leaf_shape].every(Number.isInteger))
+    errors.push('Section count, organic seed and leaf shape must be integers.');
   const r = c.pole_d / 2,
     a = c.anchor_d_override > 0 ? c.anchor_d_override / 2 : c.pot_bottom_d / 2 - 1.5;
   const pathR = Math.min(c.pot_path_min_d || c.pot_bottom_d, c.pot_bottom_d) / 2;
@@ -244,7 +247,8 @@ export function readDesign(obj) {
     throw Error(
       'This design is for the older screw-together parts, which do not fit twist-lock parts. Enter your measurements again.',
     );
-  if (obj?.schema_version !== 1 || obj?.cad_version !== CAD_VERSION) throw Error('Unsupported design or CAD version.');
+  if (obj?.schema_version !== 1 || !SAME_LOCK.includes(obj?.cad_version))
+    throw Error('Unsupported design or CAD version.');
   if (!obj.config || typeof obj.config !== 'object' || Array.isArray(obj.config))
     throw Error('Missing design configuration.');
   return normalize(obj.config);

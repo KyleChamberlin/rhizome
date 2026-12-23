@@ -219,5 +219,13 @@
     "vary": "reservoir_height",
     "accepted": 91.2,
     "refused": 91.1
+  },
+  {
+    "limit": "last leaf shape",
+    "part": "lid",
+    "design": {},
+    "vary": "leaf_shape",
+    "accepted": 8,
+    "refused": 9
   }
 ]
