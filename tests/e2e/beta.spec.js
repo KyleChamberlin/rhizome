@@ -15,6 +15,19 @@ const test = base.extend({
       },
       goTo: (step) => page.getByRole('navigation', { name: 'Steps' }).getByRole('button', { name: step }).click(),
       handle: (name) => page.getByRole('slider', { name }),
+      holdsStill: async (name) => {
+        const grip = page.getByRole('slider', { name });
+        const wandered = async () => {
+          const places = [];
+          for (let i = 0; i < 9; i++) {
+            places.push(await grip.boundingBox());
+            await page.waitForTimeout(1000);
+          }
+          const spread = (key) => Math.max(...places.map((at) => at[key])) - Math.min(...places.map((at) => at[key]));
+          return Math.max(spread('x'), spread('y'));
+        };
+        await expect.poll(wandered, { timeout: 40_000 }).toBeLessThan(0.3);
+      },
       measure: async (name, cm) => {
         const field = page.getByLabel(`${name} in cm`);
         await field.fill(String(cm));
@@ -84,13 +97,7 @@ test.describe('designing by hand', () => {
     await beta.open();
     const grip = beta.handle('Pot opening');
     await expect(grip).toHaveAttribute('aria-valuenow', '22.0');
-    const settled = async () => {
-      const before = await grip.boundingBox();
-      await page.waitForTimeout(400);
-      const after = await grip.boundingBox();
-      return Math.hypot(after.x - before.x, after.y - before.y);
-    };
-    await expect.poll(settled, { timeout: 20_000 }).toBeLessThan(2);
+    await beta.holdsStill('Pot opening');
     const { x, y, width, height } = await grip.boundingBox();
     await page.mouse.move(x + width / 2, y + height / 2);
     await page.mouse.down();

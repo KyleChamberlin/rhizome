@@ -219,6 +219,7 @@ function start(stage, planner) {
     garden.group.visible = !atWork;
     workshop.group.visible = atWork;
     tape.group.visible = step !== 'print';
+    stage.steady = step !== 'print';
     if (step !== 'print') garden.stopAssembly();
     garden.openPot(step === 'pot' ? 1 : 0);
   };

@@ -62,13 +62,22 @@ const MOODS = {
 };
 export const MOOD_NAMES = Object.keys(MOODS);
 const LOOKS = [
-  { ratio: 0.5, shadows: 0, effects: false },
+  { ratio: 0.4, shadows: 0, effects: false },
   { ratio: 1.25, shadows: 1024, effects: false },
   { ratio: 2, shadows: 2048, effects: true },
 ];
 const FIELD_OF_VIEW = 32;
 const SLOW_FRAME_MS = 38;
 const SOFTWARE_FRAME_MS = 100;
+const REST_AFTER_MS = 1500;
+
+const drawnInSoftware = () => {
+  const gl = document.createElement('canvas').getContext('webgl2'),
+    info = gl?.getExtension('WEBGL_debug_renderer_info'),
+    name = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '';
+  gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  return /swiftshader|llvmpipe|software/i.test(name);
+};
 
 const backdrop = () =>
   new THREE.Mesh(
@@ -218,14 +227,15 @@ export class Stage {
   constructor(host, { still }) {
     this.host = host;
     this.still = still;
-    this.renderer = new THREE.WebGLRenderer({ powerPreference: 'high-performance', antialias: true });
+    this.software = drawnInSoftware();
+    THREE.Texture.DEFAULT_ANISOTROPY = this.software ? 1 : 8;
+    this.renderer = new THREE.WebGLRenderer({ powerPreference: 'high-performance', antialias: !this.software });
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.renderer.localClippingEnabled = true;
     this.renderer.domElement.setAttribute('aria-hidden', 'true');
     host.replaceChildren(this.renderer.domElement);
     this.scene = new THREE.Scene();
-    this.software = this.drawnInSoftware();
     if (!this.software)
       this.scene.environment = new THREE.PMREMGenerator(this.renderer).fromScene(new RoomEnvironment(), 0.04).texture;
     this.camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 1, 2000);
@@ -276,16 +286,14 @@ export class Stage {
     this.setMood('morning', true);
     this.setLook(this.software ? 0 : 2);
     this.watchSpeed();
+    this.stir();
+    for (const event of ['pointermove', 'pointerdown', 'keydown', 'input', 'change', 'click', 'focusin'])
+      addEventListener(event, () => this.stir());
     this.steer();
     new ResizeObserver(() => this.resize()).observe(host);
     this.resize();
     this.last = performance.now();
     this.renderer.setAnimationLoop(() => this.frame());
-  }
-  drawnInSoftware() {
-    const gl = this.renderer.getContext(),
-      info = gl.getExtension('WEBGL_debug_renderer_info');
-    return /swiftshader|llvmpipe|software/i.test(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '');
   }
   setLook(level) {
     this.look = level;
@@ -406,6 +414,7 @@ export class Stage {
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.motes.material.uniforms.scale.value = h * ratio * 1.8;
+    this.stir();
     this.onResize?.();
   }
   setMargins(margins) {
@@ -416,6 +425,16 @@ export class Stage {
       { clientWidth: w, clientHeight: h } = this.host;
     return { x: (seen.x * 0.5 + 0.5) * w, y: (-seen.y * 0.5 + 0.5) * h };
   }
+  resting(now) {
+    const { view, goal, tasks } = this,
+      far = view.target.distanceTo(goal.target) + Math.abs(view.distance - goal.distance * goal.zoom);
+    if (tasks.size || far > 0.05 || Math.abs(view.turn - goal.turn) + Math.abs(view.tilt - goal.tilt) > 0.001)
+      this.stir(now);
+    return now > this.awakeUntil;
+  }
+  stir(now = performance.now()) {
+    this.awakeUntil = now + REST_AFTER_MS;
+  }
   moveCamera(step) {
     const { view, goal, camera, host, margins } = this,
       ease = this.still ? 1 : 1 - Math.exp(-step * 4.2);
@@ -423,7 +442,7 @@ export class Stage {
     view.distance += (goal.distance * goal.zoom - view.distance) * ease;
     view.turn += (goal.turn - view.turn) * ease;
     view.tilt += (goal.tilt - view.tilt) * ease;
-    const drift = this.still ? 0 : Math.sin(this.last * 0.00016) * 0.05,
+    const drift = this.still || this.steady ? 0 : Math.sin(this.last * 0.00016) * 0.05,
       flat = Math.cos(view.tilt) * view.distance;
     camera.position.set(
       view.target.x + Math.sin(view.turn + drift) * flat,
@@ -441,8 +460,9 @@ export class Stage {
   }
   frame() {
     const now = performance.now();
-    if (this.software && now - this.last < SOFTWARE_FRAME_MS) return;
-    const step = Math.min(0.1, (now - this.last) / 1000);
+    if (this.software && (now - this.last < SOFTWARE_FRAME_MS || this.resting(now))) return;
+    const elapsed = (now - this.last) / 1000,
+      step = Math.min(0.1, elapsed);
     this.last = now;
     for (const task of this.tasks) {
       if (now < task.start) continue;
@@ -452,7 +472,7 @@ export class Stage {
       this.tasks.delete(task);
       task.resolve();
     }
-    this.moveCamera(step);
+    this.moveCamera(Math.min(1, elapsed));
     if (!this.still) this.motes.material.uniforms.time.value = now / 1000;
     for (const listener of this.frameListeners) listener(now / 1000, step);
     if (LOOKS[this.look].effects) this.composer.render(step);

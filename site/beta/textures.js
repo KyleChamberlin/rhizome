@@ -18,7 +18,6 @@ const canvas = (width, height, draw) => {
 const texture = (element, { color = true, repeat } = {}) => {
   const made = new THREE.CanvasTexture(element);
   if (color) made.colorSpace = THREE.SRGBColorSpace;
-  made.anisotropy = 8;
   if (repeat) {
     made.wrapS = THREE.RepeatWrapping;
     made.wrapT = THREE.RepeatWrapping;
