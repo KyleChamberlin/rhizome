@@ -94,6 +94,8 @@ const LOOKS = [
 ];
 const SLOW_FRAME_MS = 38;
 const SOFTWARE_FRAME_MS = 100;
+const FAR = 2000;
+const CLOSE_ENOUGH = 260;
 const REST_AFTER_MS = 1500;
 
 const drawnInSoftware = () => {
@@ -254,7 +256,7 @@ export class Stage {
     this.scene = new THREE.Scene();
     if (!this.software)
       this.scene.environment = new THREE.PMREMGenerator(this.renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-    this.camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 1, 2000);
+    this.camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 1, FAR);
     const sprite = glow();
     this.sky = backdrop();
     this.table = table();
@@ -311,6 +313,7 @@ export class Stage {
     this.stir();
     for (const event of ['pointermove', 'pointerdown', 'keydown', 'input', 'change', 'click', 'focusin'])
       addEventListener(event, () => this.stir());
+    document.addEventListener('visibilitychange', () => this.watchSpeed());
     this.steer();
     new ResizeObserver(() => this.resize()).observe(host);
     this.resize();
@@ -481,7 +484,10 @@ export class Stage {
       view.target.y + Math.sin(view.tilt) * view.distance,
       view.target.z + Math.cos(view.turn + drift) * flat,
     );
-    if (this.shake > 0.001) {
+    const scenery = Math.max(1, view.distance / CLOSE_ENOUGH);
+    for (const part of [this.sky, this.jungle, this.farLights]) part.scale.setScalar(scenery);
+    camera.far = FAR * scenery;
+    if (this.shake > 0.001 && !this.still) {
       camera.position.y += Math.sin(this.last * 0.09) * this.shake;
       this.shake *= Math.exp(-step * 9);
     }

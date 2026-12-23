@@ -58,8 +58,14 @@ export class Pole {
   geometry(id, plan) {
     return this.exact?.get(id) ?? this.sketches.draw(id, plan);
   }
+  tidy() {
+    if (!this.extras) return;
+    const { moss, ...others } = this.extras;
+    for (const mesh of [...moss, ...Object.values(others)]) mesh?.geometry.dispose();
+  }
   build(plan) {
     this.plan = plan;
+    this.tidy();
     this.group.clear();
     printAll(this.solid);
     this.extras = { moss: [], filling: null, cap: null, water: null, wick: null, stick: null };
@@ -95,6 +101,7 @@ export class Pole {
       const made = new THREE.Mesh(new THREE.CylinderGeometry(r - 8.4, r - 8.4, to - from, 40), this.mossy);
       made.rotation.x = Math.PI / 2;
       made.position.set(dimensions.anchor_x, 0, (from + to) / 2);
+      made.userData.from = from;
       this.group.add(made);
       return made;
     };

@@ -189,6 +189,7 @@ export class Workshop {
       await stage.play(
         700 + tall * 5,
         (t) => {
+          if (run !== this.run) return;
           const layer = t * (tall + 2),
             turn = t * turns * Math.PI * 2;
           printTo(material, layer);

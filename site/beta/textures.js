@@ -172,8 +172,7 @@ export const glow = () =>
     }),
   );
 
-export const TAPE_CM = 100;
-export const measuringTape = () =>
+export const measuringTape = (long, every) =>
   texture(
     canvas(4096, 72, (ctx, w, h) => {
       ctx.fillStyle = color('tape');
@@ -181,11 +180,11 @@ export const measuringTape = () =>
       ctx.fillStyle = '#1b1b1b';
       ctx.font = '700 25px system-ui, sans-serif';
       ctx.textAlign = 'center';
-      const each = w / TAPE_CM;
-      for (let mark = 0; mark <= TAPE_CM; mark++) {
-        ctx.fillRect(mark * each - 1.5, 0, 3, mark % 5 ? 24 : 34);
-        ctx.fillRect((mark + 0.5) * each - 1, 0, 2, 14);
-        if (mark) ctx.fillText(String(mark), mark * each - (mark === TAPE_CM ? 24 : 0), 62);
+      const each = w / long;
+      for (let mark = 0; mark <= long; mark += every) {
+        ctx.fillRect(mark * each - 1.5, 0, 3, mark % (5 * every) ? 24 : 34);
+        ctx.fillRect((mark + every / 2) * each - 1, 0, 2, 14);
+        if (mark) ctx.fillText(String(mark), mark * each - (mark === long ? 24 : 0), 62);
       }
     }),
     { repeat: [1, 1] },

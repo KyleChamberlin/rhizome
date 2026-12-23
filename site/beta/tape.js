@@ -2,16 +2,20 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { color } from './identity.js';
-import { measuringTape, TAPE_CM } from './textures.js';
+import { measuringTape } from './textures.js';
+
+const SHORT = 100;
+const LONG = 500;
 
 export class Tape {
   constructor() {
     this.group = new THREE.Group();
-    this.map = measuringTape();
+    this.short = measuringTape(SHORT, 1);
+    this.long = measuringTape(LONG, 5);
     const flat = { depthTest: false, depthWrite: false, transparent: true };
     this.strip = new THREE.Mesh(
       new THREE.PlaneGeometry(1, 1).translate(0.5, 0, 0),
-      new THREE.MeshBasicMaterial({ map: this.map, side: THREE.DoubleSide, toneMapped: false, ...flat }),
+      new THREE.MeshBasicMaterial({ map: this.short, side: THREE.DoubleSide, toneMapped: false, ...flat }),
     );
     this.box = new THREE.Mesh(
       new RoundedBoxGeometry(2.6, 2.9, 1.5, 4, 0.5),
@@ -38,7 +42,10 @@ export class Tape {
     this.group.matrixAutoUpdate = false;
     this.group.matrixWorldNeedsUpdate = true;
     this.strip.scale.set(this.length, wide, 1);
-    this.map.repeat.x = this.length / TAPE_CM;
+    const longer = goal > SHORT,
+      map = longer ? this.long : this.short;
+    map.repeat.x = this.length / (longer ? LONG : SHORT);
+    this.strip.material.map = map;
     this.box.scale.setScalar(wide / 1.6);
     this.box.position.x = -1.2 * (wide / 1.6);
   }
