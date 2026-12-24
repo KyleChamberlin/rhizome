@@ -9,7 +9,7 @@ export default defineConfig({
     outDir: '../dist',
     emptyOutDir: true,
     target: 'es2022',
-    rolldownOptions: { input: [site('index.html'), site('beta.html')] },
+    rolldownOptions: { input: [site('index.html'), site('beta.html'), site('fit.html')] },
   },
   worker: { format: 'es' },
 });

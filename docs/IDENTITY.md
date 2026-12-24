@@ -125,7 +125,7 @@ Mixed from those, so they fit on any surface:
   Never anchor, reservoir, rod, coupon, parameter, STL or mesh. Say plastic, not filament; a spool is a spool. File
   names are the exception.
 - Centimetres with one decimal, whole millilitres, grams in steps of 50, kilograms with one decimal. Millimetres only
-  inside the files.
+  inside the files, and on the help page for the fields of the classic page.
 - A number we worked out roughly gets "about", and is rounded to the side that is safe for the grower.
 - A button says what happens: "Print my pole", "Put it together". Not "Submit", "OK" or "Generate".
 - At a limit, say what limits it: "Any further and the pole would touch the side of the pot."
@@ -160,5 +160,6 @@ Use one of these before making a new one. They are in `site/beta.html` and `site
 | More             | `details`              | What most growers never need                                                                         |
 | Sketch or exact  | `#badge`               | Says whether the picture is a sketch or the real files                                               |
 | Dialog           | `#shelf`               | A side trip that keeps the place in the app                                                          |
+| Help page        | `site/fit.html`        | More than fits on the card, read beside the printer. Opens in its own tab, so the app stays as it is |
 
 The card is at most 46% of the screen high on a phone and scrolls. What the grower must see goes first.

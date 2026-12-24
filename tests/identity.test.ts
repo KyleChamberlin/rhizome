@@ -5,9 +5,9 @@ import { sure } from '../site/typed.ts';
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const identity = read('site/beta/identity.css');
-const styles = read('site/beta/beta.css');
+const styles = read('site/beta/beta.css') + read('site/beta/fit.css');
 const guide = read('docs/IDENTITY.md');
-const page = read('site/beta.html');
+const pages = ['site/beta.html', 'site/fit.html'].map(read);
 const scene = readdirSync(new URL('../site/beta/', import.meta.url)).filter((name) => name.endsWith('.ts'));
 const tokens = new Map(
   [...identity.matchAll(/^ {2}--([\w-]+): ([^;]+);/gm)].map(([, name, value]): [string, string] => [
@@ -103,8 +103,10 @@ test('the scene asks for identity colours by name', () => {
       assert(!read(`site/beta/${name}`).includes(value), `${name} repeats --${token} (${value})`);
 });
 test('the browser bar and the tab icon wear the identity', () => {
-  assert(page.includes(`name="theme-color" content="${tokens.get('sky')}"`));
-  assert(page.includes(`stroke='%23${sure(tokens.get('leaf')).slice(1)}'`));
+  for (const page of pages) {
+    assert(page.includes(`name="theme-color" content="${tokens.get('sky')}"`));
+    assert(page.includes(`stroke='%23${sure(tokens.get('leaf')).slice(1)}'`));
+  }
 });
 test('the guide names every token and shows the right colours, sizes and times', () => {
   for (const name of tokens.keys()) assert(guide.includes(`\`--${name}\``), `--${name} is missing in docs/IDENTITY.md`);

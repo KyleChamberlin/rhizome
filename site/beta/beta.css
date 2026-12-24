@@ -578,19 +578,27 @@ summary {
 .walk #next {
   flex: 1;
 }
+.first a {
+  color: inherit;
+}
 .keep {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 4px;
 }
-.keep button {
+.keep button,
+.keep a {
   padding: 5px 10px;
   font-size: var(--size-small);
   font-weight: 500;
   color: var(--soft);
+  text-decoration: none;
+  border-radius: var(--round-pill);
   background: none;
 }
-.keep button:hover {
+.keep button:hover,
+.keep a:hover {
   background: var(--wash);
 }
 .handle {

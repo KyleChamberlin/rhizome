@@ -637,6 +637,36 @@ test.describe('choosing a printer', () => {
   });
 });
 
+test.describe('when the test rings do not fit', () => {
+  test('help is always on the card, and opening it leaves the pot alone', async ({ beta, page, context }) => {
+    await beta.open('Pot');
+    await beta.measure('Pot floor', 17);
+    const [help] = await Promise.all([
+      context.waitForEvent('page'),
+      page.getByRole('link', { name: 'Fit help' }).click(),
+    ]);
+    await expect(help.getByRole('heading', { level: 1 })).toHaveText('Too tight, too loose?');
+    await expect(beta.handle('Pot floor')).toHaveAttribute('aria-valuenow', '17.0');
+  });
+  test('the numbers found with the rings stay with the pole in the beta', async ({ designer, beta, page }) => {
+    await beta.open('Pot');
+    await beta.measure('Pot floor', 17);
+    await page.getByRole('switch', { name: 'Beta' }).click();
+    await classic(page);
+    await page.getByText('Organic surface & fit').click();
+    await designer.measure({ 'Radial gap': 0.4, 'Lock tightness': 0.05 });
+    await page.getByRole('switch', { name: 'Beta' }).click();
+    await beta.ready();
+    await beta.goTo('Pot');
+    await beta.measure('Pot floor', 18);
+    await page.getByRole('switch', { name: 'Beta' }).click();
+    await classic(page);
+    await expect(designer.field('Floor diameter')).toHaveValue('180');
+    await expect(designer.field('Radial gap')).toHaveValue('0.4');
+    await expect(designer.field('Lock tightness')).toHaveValue('0.05');
+  });
+});
+
 test.describe('getting it onto the printer', () => {
   test('the kit has a guide with pictures and a layout for the chosen printer', async ({ beta, page }) => {
     await beta.open();

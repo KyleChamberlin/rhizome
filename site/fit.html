@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#8fd0c4">
+    <meta name="description" content="What to change when the printed pieces are too tight or too loose.">
+    <title>RHIZOME / Help with the fit</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M18 32V11m0 10C7 21 4 14 4 6c8 0 14 5 14 15Zm0-4C18 9 24 4 32 4c0 8-6 13-14 13Z' fill='none' stroke='%232f7a3f' stroke-width='3'/%3E%3C/svg%3E"
+    >
+    <link rel="stylesheet" href="./beta/identity.css">
+    <link rel="stylesheet" href="./beta/fit.css">
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./"
+        ><svg viewBox="0 0 36 36" aria-hidden="true">
+          <path
+            d="M18 32V11m0 10C7 21 4 14 4 6c8 0 14 5 14 15Zm0-4C18 9 24 4 32 4c0 8-6 13-14 13Z"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg><span>Rhizome</span></a
+      >
+    </header>
+    <main>
+      <h1>Too tight, too <em>loose?</em></h1>
+      <p class="lead">
+        Every printer lays down its plastic a little thicker or thinner. Two numbers in your design make up for that.
+        Find them with the two test rings before you print the rest.
+      </p>
+
+      <section aria-labelledby="good">
+        <h2 id="good">How it should feel</h2>
+        <ol>
+          <li>The rings slide together by hand, with the mark on the upper one over the short mark below.</li>
+          <li>They turn easily. A little wobble is fine here.</li>
+          <li>Just before the end it gets a little stiffer. Then it clicks, with the mark over the long one.</li>
+          <li>Now nothing wobbles, and it takes a firm twist to undo.</li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="first">
+        <h2 id="first">Look at the rings first</h2>
+        <p>Often the numbers are fine and something is in the way.</p>
+        <ul>
+          <li><b>Strings and blobs.</b> Rub them out of the grooves and off the three small bumps.</li>
+          <li>
+            <b>Slits that are stuck together.</b> Beside each bump are two slits. They have to be open, or the bump
+            cannot spring back.
+          </li>
+          <li>
+            <b>A bulge around the bottom edge.</b> Trim it with a knife, cutting away from your hand. If every print has
+            one, make the plate a little cooler.
+          </li>
+          <li>
+            <b>Not pushed down all the way.</b> The rims have to touch before you turn, and the marks have to line up.
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="notice">
+        <h2 id="notice">What do you notice?</h2>
+        <div class="answers">
+          <article aria-labelledby="tight">
+            <h3 id="tight">They do not go together</h3>
+            <p>Or only with force. The ring needs more room all around.</p>
+            <p class="change"><b>Radial gap: 0.05 mm more.</b> Print both rings again.</p>
+          </article>
+          <article aria-labelledby="stiff">
+            <h3 id="stiff">The end is too stiff</h3>
+            <p>They turn, but get stuck before the click. The tabs pull too hard.</p>
+            <p class="change"><b>Lock tightness: 0.05 mm less.</b> Print only the outside ring again.</p>
+          </article>
+          <article aria-labelledby="play">
+            <h3 id="play">It clicks, but still wobbles</h3>
+            <p>The tabs do not pull hard enough to hold the rings together.</p>
+            <p class="change"><b>Lock tightness: 0.05 mm more.</b> Print only the outside ring again.</p>
+          </article>
+          <article aria-labelledby="loose">
+            <h3 id="loose">It is loose, and the click is weak</h3>
+            <p>They rattle a lot before the click, or turn back by themselves. There is too much room all around.</p>
+            <p class="change"><b>Radial gap: 0.05 mm less.</b> Print both rings again.</p>
+          </article>
+        </div>
+        <p>
+          Change one number at a time, and by no more than this. If it is still not right after four rounds, the printer
+          probably lays down too much or too little plastic. Set that right first.
+        </p>
+      </section>
+
+      <section aria-labelledby="numbers">
+        <h2 id="numbers">The two numbers</h2>
+        <div class="numbers">
+          <figure>
+            <svg viewBox="0 0 280 180" aria-hidden="true">
+              <circle class="outer" cx="140" cy="90" r="66" />
+              <circle class="room" cx="140" cy="90" r="52" />
+              <circle class="inner" cx="140" cy="90" r="38" />
+              <circle class="hole" cx="140" cy="90" r="24" />
+            </svg>
+            <figcaption>
+              <b>Radial gap, 0.15 to 0.8 mm</b>
+              The yellow room between the rings, all around. It starts at 0.35 mm. More is looser.
+            </figcaption>
+          </figure>
+          <figure>
+            <svg viewBox="0 0 280 180" aria-hidden="true">
+              <path class="ramp" d="M20 160V136L260 88V160Z" />
+              <path class="tab" d="M150 58H214V89L150 101.8Z" />
+              <path class="way" d="M42 84H126M112 70L126 84L112 98" />
+            </svg>
+            <figcaption>
+              <b>Lock tightness, -0.2 to 0.3 mm</b>
+              How hard the tabs pull when they reach the end of their slope. It starts at 0.10 mm. More is tighter.
+              Below zero they stay a little loose.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section aria-labelledby="where">
+        <h2 id="where">Where to change them</h2>
+        <ol>
+          <li>
+            Go back to the page with your pole. If you are in the beta, press the <b>Beta</b> switch at the top. Your
+            measurements come along.
+          </li>
+          <li>Under “Rooting pole”, open <b>Organic surface &amp; fit</b>, and change the number.</li>
+          <li>
+            Press <b>Generate print kit</b>. In the list below it, download only the ring you need. The outside ring is
+            called “Female fit coupon” there, the inside ring “Male fit coupon”.
+          </li>
+          <li>
+            Print it with the same plastic and settings as before, and try again. When it is right, press the switch
+            once more to go on in the beta.
+          </li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="then">
+        <h2 id="then">When it is right</h2>
+        <ul>
+          <li>
+            <b>Write both numbers down.</b> They belong to your printer and your plastic. A new design starts without
+            them.
+          </li>
+          <li><b>Make a new kit</b> and print every piece of the pole from it.</li>
+          <li><b>Test again</b> when you change the plastic, the printer or its nozzle, or how thick the pole is.</li>
+          <li>
+            <b>Adding to a pole you have?</b> Keep the numbers it was printed with. If only the new pieces are too
+            tight, compare plastic and settings with last time.
+          </li>
+          <li>
+            <b>Never make a piece bigger or smaller</b> in the program for your printer. Then it fits neither the pot
+            nor the pole.
+          </li>
+        </ul>
+      </section>
+
+      <p class="note">
+        This is a prototype. The lock has been tried on one printer so far, with rings 4.5 cm thick, so take these steps
+        as a starting point.
+      </p>
+    </main>
+  </body>
+</html>

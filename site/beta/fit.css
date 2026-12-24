@@ -1,0 +1,151 @@
+@import "@fontsource-variable/fraunces/full.css";
+@import "@fontsource-variable/fraunces/full-italic.css";
+
+* {
+  box-sizing: border-box;
+}
+body {
+  min-height: 100vh;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: var(--size-body);
+  line-height: 1.5;
+  background: linear-gradient(var(--sky), var(--dawn) 55%, var(--dusk));
+}
+header,
+main {
+  max-width: 760px;
+  margin: 0 auto;
+}
+header {
+  padding: 16px 24px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  font-family: var(--display);
+  font-size: var(--size-title);
+  font-weight: 700;
+  font-variation-settings: var(--character);
+  text-decoration: none;
+}
+.brand svg {
+  width: 32px;
+}
+:focus-visible {
+  outline: 3px solid var(--clay);
+  outline-offset: 2px;
+}
+main {
+  padding: 32px 32px 24px;
+  border-radius: var(--round-card);
+  background: var(--paper);
+  box-shadow: var(--floating);
+}
+h1,
+h2,
+h3 {
+  margin: 0 0 8px;
+  font-family: var(--display);
+  font-weight: 600;
+  line-height: 1.1;
+  font-variation-settings: var(--character);
+}
+h1 {
+  font-size: var(--size-headline);
+  letter-spacing: -0.03em;
+}
+h1 em {
+  color: var(--clay);
+  font-variation-settings: var(--character-italic);
+}
+h2 {
+  margin-top: 32px;
+  font-size: var(--size-title);
+}
+h3 {
+  font-size: var(--size-strong);
+}
+p {
+  margin: 0 0 12px;
+}
+.lead {
+  color: var(--soft);
+}
+ol,
+ul {
+  margin: 0;
+  padding-left: 24px;
+}
+li {
+  margin-bottom: 8px;
+}
+.answers,
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+article {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border-radius: var(--round-tile);
+  background: var(--wash);
+}
+.change {
+  margin: auto 0 0;
+}
+.change b {
+  display: block;
+}
+figure {
+  margin: 0;
+}
+figure svg {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+  border-radius: var(--round-tile);
+  background: var(--wash);
+}
+figcaption b {
+  display: block;
+}
+.outer,
+.ramp {
+  fill: var(--leaf);
+}
+.room {
+  fill: var(--tape);
+}
+.inner,
+.tab {
+  fill: var(--sprout);
+}
+.hole {
+  fill: var(--paper);
+}
+.way {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.note {
+  margin: 24px 0 0;
+  padding: 12px 16px;
+  border-radius: var(--round-tile);
+  background: var(--mind);
+}
+@media (max-width: 600px) {
+  main {
+    padding: 24px 16px 16px;
+    border-radius: var(--round-card) var(--round-card) 0 0;
+  }
+}
