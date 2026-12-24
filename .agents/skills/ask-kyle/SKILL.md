@@ -42,7 +42,7 @@ Take the first row that fits.
 | A print binds, wobbles, leaks or does not click     | `test-print`: find the cause, then print two or three variants. Bring the result back before any change to the CAD file | 2       |
 | Variants or test pieces to print                    | `test-print`                                                                                                            | 2       |
 | A test fails on GitHub, in Safari or only sometimes | `browser-scenarios`                                                                                                     | 3       |
-| A new default for a gap or size                     | Kyle decides: the app then refuses designs saved with the old version. `change-the-cad`                                 | 2       |
+| A new default for a gap or size                     | Kyle decides: new pieces may no longer fit printed ones. `change-the-cad`                                               | 2       |
 | Lugs, lock angles, connector sizes or gap limits    | Kyle decides: parts already printed stop fitting (ADR 43). `change-the-cad`                                             | 2       |
 | Any other change to a shape in `cad/`               | `change-the-cad`                                                                                                        | 3       |
 | Something is broken, or is in `docs/issues`         | Look there first: it may be known. Make it fail on demand. The commit that fixes a known one deletes its file           | 3       |

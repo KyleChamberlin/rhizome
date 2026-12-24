@@ -8,7 +8,7 @@ description: Change the shape, size or limits of a printed part, or the data tha
 ## 1. Before you edit
 
 - Does a part that is already printed stop fitting? Then Kyle decides. The lock is specified in
-  `cad/docs/twist-lock-1.md`; its lugs, angles, fixed sizes and gap rules need a new connector name when they change.
+  `cad/docs/twist-lock-2.md`; its lugs, angles, fixed sizes and gap rules need a new connector name when they change.
 - Read `docs/REQUIREMENTS.md` for what the pole must do.
 - See a test fail first: `tests/stack.cad.ts` for fit, `tests/drainage.py` for water, `tests/cad-limits.test.ts` for
   limits.
@@ -26,10 +26,11 @@ description: Change the shape, size or limits of a printed part, or the data tha
 
 ## 3. When the standard design comes out different
 
-1. Raise `CAD_VERSION` in `site/model.ts`. Keep the old version in `SAME_LOCK` if its parts still lock, and in
-   `SAME_STACK` only if new pieces fit a pole that already stands.
+1. Raise `CAD_VERSION` in `site/model.ts`. Keep the old version in `READABLE` if its measurements still mean the same,
+   so that saved designs open, and in `SAME_STACK` only if new pieces fit a pole that already stands. A setting that
+   changes its meaning gets a new name; old designs then take the new default.
 2. `mise run cad:export` for the stock files, `mise run cad:render` for the pictures, `mise run assets sync` last.
-3. Update `cad/README.md`, and `cad/docs/twist-lock-1.md` if the lock is described differently.
+3. Update `cad/README.md`, and `cad/docs/twist-lock-2.md` if the lock is described differently.
 4. Write a record that says which printed parts have to be printed again.
 
 ## 4. Check
@@ -47,7 +48,8 @@ description: Change the shape, size or limits of a printed part, or the data tha
 
 **Design file:** `{schema_version: 1, cad_version, config}`. `config` has the fields of `Config` in `site/model.ts`, in
 mm, except degrees, counts and switches. Input is normalised against that list, unknown fields are dropped, and text
-from a user never becomes CAD code. A design from a version that does not fit is refused, not converted in silence.
+from a user never becomes CAD code. A design from another version opens when its measurements still mean the same, but a
+pole that was printed with another lock cannot be added to. Other versions are refused.
 
 **Plan:** config, errors, warnings, dimensions, and parts as `{id, qty, size: [x, y, z], fits}`. Rust and TypeScript
 give the same plan, also at the limits.

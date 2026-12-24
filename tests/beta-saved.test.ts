@@ -92,11 +92,11 @@ test('a pole from another version is kept but cannot be added to', () => {
   savePole('New', DEFAULT, look);
   assert.equal(savedPoles().length, 2);
 });
-test('a pole printed when the pieces stood the other way up can be opened, not added to', () => {
+test('a pole printed with an earlier lock can be opened, not added to', () => {
   savePole('Earlier', owned, look);
   keepLast({ config: owned, look, shown: everything, adding: { name: 'Earlier', config: owned } });
   assert.equal(sure(savedPoles()[0]).growable, true);
-  for (const [key, value] of kept) kept.set(key, value.replace(/"cad_version":"[^"]+"/g, '"cad_version":"0.6.0"'));
+  for (const [key, value] of kept) kept.set(key, value.replace(/"cad_version":"[^"]+"/g, '"cad_version":"0.7.0"'));
   const [earlier] = savedPoles();
   assert.deepEqual([sure(earlier).config, sure(earlier).growable], [owned, false]);
   assert.equal(sure(lastDesign()).adding, null);

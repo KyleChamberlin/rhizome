@@ -79,6 +79,12 @@ test('a design from before the leaf shapes keeps the opening it was printed with
   assert.deepEqual(readDesign({ schema_version: 1, cad_version: '0.2.0', config: earlier }), PRESETS.compact);
   assert.deepEqual(readDesign({ schema_version: 1, cad_version: '0.3.0', config: DEFAULT }), DEFAULT);
 });
+test('a design from before the tightening lock gets the new lock, not its old play', () => {
+  const { lock_squeeze, ...measured } = PRESETS.compact;
+  const earlier = { ...measured, lock_axial_gap: 0.25 };
+  assert.deepEqual(readDesign({ schema_version: 1, cad_version: '0.7.0', config: earlier }), PRESETS.compact);
+  assert.equal(lock_squeeze, 0.1);
+});
 test('design and native customizer roundtrip', () => {
   assert.deepEqual(readDesign(designFile(PRESETS.compact)), PRESETS.compact);
   assert.throws(() => readDesign({ schema_version: 2, cad_version: '0.4.0', config: DEFAULT }));

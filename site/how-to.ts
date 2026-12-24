@@ -38,7 +38,7 @@ export const standingSections = (plan: Plan) =>
 const WORDS: Record<StepId, (plan: Plan) => [title: string, text: string]> = {
   rings: () => [
     'Try the lock',
-    'Take the two test rings. Lay the smooth one down with its small marks up. Hold the other one above it, narrow end down, with its mark over the short mark. Push them together and turn the upper ring clockwise until it clicks. All pieces go together like this, always with the narrow end down. If the rings do not, stop here and print nothing else yet.',
+    'Take the two test rings. Lay the smooth one down with its small marks up. Hold the other one above it, narrow end down, with its mark over the short mark. Push them together and turn the upper ring clockwise until it clicks. It gets a little tighter just before the click, and then nothing should wobble. All pieces go together like this, always with the narrow end down. If the rings do not, stop here and print nothing else yet.',
   ],
   off: () => [
     'Take off the tank',

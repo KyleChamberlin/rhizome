@@ -80,20 +80,20 @@
     "refused": 0.81
   },
   {
-    "limit": "smallest axial gap",
+    "limit": "loosest lock",
     "part": "lid",
     "design": {},
-    "vary": "lock_axial_gap",
-    "accepted": 0.1,
-    "refused": 0.09
+    "vary": "lock_squeeze",
+    "accepted": -0.2,
+    "refused": -0.21
   },
   {
-    "limit": "largest axial gap",
+    "limit": "tightest lock",
     "part": "lid",
     "design": {},
-    "vary": "lock_axial_gap",
-    "accepted": 0.65,
-    "refused": 0.66
+    "vary": "lock_squeeze",
+    "accepted": 0.3,
+    "refused": 0.31
   },
   {
     "limit": "shallowest soil",

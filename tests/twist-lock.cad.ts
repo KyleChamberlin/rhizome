@@ -9,6 +9,8 @@ const steps = (from: number, to: number, count: number) =>
   Array.from({ length: count + 1 }, (_, i) => from + ((to - from) * i) / count);
 const joint = (lift: number, turn: number, shift = [0, 0]) =>
   `test_male(); translate([${shift},${3 + lift}]) rotate([0,0,${turn}]) test_female();`;
+const aside = (by: number) =>
+  steps(0, 330, 11).map((turn) => [by * Math.cos((turn * Math.PI) / 180), by * Math.sin((turn * Math.PI) / 180)]);
 const poleOf = (pole_d: number, change: Partial<Config> = {}) => ({
   ...DEFAULT,
   pole_d,
@@ -19,6 +21,8 @@ const poleOf = (pole_d: number, change: Partial<Config> = {}) => ({
 });
 const FAMILIES = [30, 40, 45, 50, 65, 80, 120];
 const LOOSEST = 0.8;
+const JUST_CLEAR = -0.02;
+const WITHOUT_BUMPS = 'detent_click=-0.05;';
 const FITS: [pole_d: number, gap: number][] = [
   ...FAMILIES.map((pole_d): [number, number] => [pole_d, 0.35]),
   [30, LOOSEST],
@@ -26,21 +30,42 @@ const FITS: [pole_d: number, gap: number][] = [
 ];
 
 for (const [pole_d, lock_radial_gap] of FITS) {
-  const pole = poleOf(pole_d, { lock_radial_gap });
+  const pole = poleOf(pole_d, { lock_radial_gap }),
+    touching = { ...pole, lock_squeeze: JUST_CLEAR };
   const slack = (lock_radial_gap / (pole_d / 2 - 5.2)) * (180 / Math.PI);
   const title = `${pole_d} mm pole, ${lock_radial_gap} mm gap`;
 
-  test(`${title}: goes in and turns freely, apart from the click`, async () => {
+  test(`${title}: goes in and turns freely, then tightens little by little`, async () => {
     const inward = steps(20, 0, 8).map((lift) => joint(lift, TURN)),
-      around = steps(TURN, 0, 10).map((turn) => joint(0, turn));
-    clear(await overlaps(pole, [...inward, ...around], 'detent_click=-0.05;'));
-    const [entry, click, locked] = await overlaps(pole, [joint(0, TURN), joint(0, TURN / 2), joint(0, 0)]);
-    clear([sure(entry), sure(locked)], 'nothing is strained before or after the turn');
-    assert(sure(click) > 0 && sure(click) < 2, `the tongue bends a little: ${click}`);
+      around = steps(TURN, 7, 8).map((turn) => joint(0, turn));
+    clear(await overlaps(pole, [...inward, ...around], WITHOUT_BUMPS));
+    const [early, late, locked] = await overlaps(pole, [joint(0, 4), joint(0, 2), joint(0, 0)], WITHOUT_BUMPS);
+    assert(sure(early) < sure(late) && sure(late) < sure(locked), `tighter to the end: ${[early, late, locked]}`);
+  });
+
+  test(`${title}: clicks, also when the parts are pushed aside`, async () => {
+    const [entry, click, locked] = await overlaps(touching, [joint(0, TURN), joint(0, TURN / 2), joint(0, 0)]);
+    clear([sure(entry), sure(locked)], 'the springs rest before and after the turn');
+    const pushed = await overlaps(
+      touching,
+      aside(0.99 * lock_radial_gap).map((shift) => joint(0, TURN / 2, shift)),
+    );
+    assert(Math.min(...pushed) > sure(click) / 2 && sure(click) > 1, `${click} centred, ${pushed} pushed aside`);
+  });
+
+  test(`${title}: has no play once it has clicked`, async () => {
+    blocked(
+      await overlaps(
+        touching,
+        aside(0.1).map((shift) => joint(0, 0, shift)),
+      ),
+      'sideways',
+    );
+    blocked(await overlaps(touching, [joint(0.1, 0), joint(0, 3)]), 'up and back');
   });
 
   test(`${title}: cannot be pulled off or turned past the stop once locked`, async () => {
-    blocked(await overlaps(pole, [joint(pole.lock_axial_gap + 0.2, 0), joint(0, -slack - 2)]), 'held');
+    blocked(await overlaps(touching, [joint(0.2, 0), joint(0, -slack - 2)]), 'held');
   });
 }
 
@@ -56,3 +81,13 @@ for (const pole_d of [30, 65])
     const poses = wrong.flatMap((turn) => [joint(12, turn), joint(12, turn, pushed(turn))]);
     blocked(await overlaps(poleOf(pole_d, { lock_radial_gap: LOOSEST }), poses), 'refused');
   });
+
+test('parts that stand on the bed on their outer edge have it bevelled', async () => {
+  const edge = '$fn=144; difference() { cylinder(h=0.2,r=R+1); translate([0,0,-1]) cylinder(h=2,r=R-0.3); }';
+  clear(
+    await overlaps(
+      poleOf(45),
+      ['base', 'section', 'test_male', 'test_female'].map((part) => `${part}(); ${edge}`),
+    ),
+  );
+});

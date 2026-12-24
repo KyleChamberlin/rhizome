@@ -18,7 +18,7 @@ test.describe('Getting a print kit for a new pot', () => {
     await designer.generate();
 
     const anchor = await designer.downloadPart('Foundation anchor');
-    expect(anchor.name).toBe('rhizome-twist-lock-1-65mm-anchor.stl');
+    expect(anchor.name).toBe('rhizome-twist-lock-2-65mm-anchor.stl');
     expect(anchor.size[0]).toBeCloseTo(161, 1);
     const section = await designer.downloadPart('Rooting section');
     expect(section.size[2]).toBeCloseTo(144, 1);
@@ -31,7 +31,7 @@ test.describe('Getting a print kit for a new pot', () => {
 
     const { files, manifest, design } = await designer.downloadKit();
     expect(manifest.units).toBe('mm');
-    expect(manifest.connector).toEqual({ version: 'twist-lock-1', pole_d: 65 });
+    expect(manifest.connector).toEqual({ version: 'twist-lock-2', pole_d: 65 });
     expect(Object.fromEntries(manifest.parts.map(({ file, qty }) => [file, qty]))).toEqual({
       'stl/anchor.stl': 1,
       'stl/base.stl': 1,

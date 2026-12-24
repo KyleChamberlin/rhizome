@@ -5,6 +5,7 @@ Date: 2026-12-22
 ## Status
 
 Accepted. The pieces stand the other way up since [ADR 62](0062-stand-every-piece-with-its-narrow-end-down.md).
+[ADR 66](0066-tighten-the-lock-and-hold-it-with-three-springs.md) replaces the click and the gap of the lugs.
 
 ## Context
 

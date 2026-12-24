@@ -1,17 +1,17 @@
 # RHIZOME
 
-## Parametric, pot-independent moss pole system · v0.7.0
+## Parametric, pot-independent moss pole system · v0.8.0
 
 An original modular FDM-printable support for Monstera, Philodendron and other aerial-rooting climbers. Parts join with
 a keyed twist lock: push, turn 35 degrees clockwise, click. The buried anchor stands off centre, the shell has
 leaf-shaped openings, and a removable reservoir waters the moss through wicks. No external CAD libraries are required.
-**Prototype release: checked digitally. Only the lock has been tried in print: it fits, but its click does not hold.
-Nothing has been load-tested.**
+**Prototype release: checked digitally. Of the lock, test pieces at 45 mm have been printed: they click and hold by
+hand. Nothing has been load-tested.**
 
-**Since version 0.7.0 every piece stands with its narrow end down.** Water then runs from each piece into the next, and
-the leaf-shaped openings hang tip down. Print anchor, base, reservoir and rod guide from older versions again. Sections,
-lids and fit coupons since 0.2.0 still fit; turn them over. Nothing fits the screw-thread parts of version 0.1.0, and
-parts fit only their own pole diameter.
+**Version 0.8.0 has a new lock, `twist-lock-2`.** Print anchor, base, sections, reservoir and fit coupons from older
+versions again; do not mix them with new ones. Lid and rod guide of version 0.7.0 still fit. Every piece stands with its
+narrow end down, so water runs from each piece into the next and the leaf-shaped openings hang tip down. Parts fit only
+their own pole diameter.
 
 ![Assembled default model](docs/assembly.png)
 
@@ -34,10 +34,10 @@ parts fit only their own pole diameter.
 4. Select `test_male`, render (F6), export STL; repeat for `test_female`. Print both using the same material, nozzle,
    layer height and XY settings planned for the final parts. Lay the female ring down with its marks up and hold the
    male ring above it, narrow end down. Line its mark up with the short mark below, push together, and turn the upper
-   ring clockwise until it clicks and its mark is over the long one. Adjust `lock_radial_gap` if the pilot binds or
-   wobbles and `lock_axial_gap` if the turn is too stiff or the parts rattle up and down, and regenerate the matching
-   family. Do not scale an STL in the slicer to solve fit problems; that changes the connector dimensions, soil height
-   and rod fit.
+   ring clockwise until it clicks and its mark is over the long one. It should tighten a little just before the click
+   and have no play after it. Raise `lock_radial_gap` if the pilot is hard to push in. Lower `lock_squeeze` if the end
+   of the turn is too stiff, raise it if locked parts still have play, and regenerate the matching family. Do not scale
+   an STL in the slicer to solve fit problems; that changes the connector dimensions, soil height and rod fit.
 5. Select and export each desired part separately: `anchor`, `base`, `section`, `reservoir`, optional `lid`, optional
    `rod_guide`. Repeat the section as needed. Mixed section lengths are allowed if the connector family stays identical.
    Each part is oriented for printing as exported. Base, section, rod guide and lid are turned over in use; anchor and
@@ -65,11 +65,12 @@ print the fit coupons again at the real pole diameter before a full kit.
 | Rod guide    | Hub with four wings, resting at the bottom of each section; transfers side loads to a continuous rod, leaves paths for water and moss                      | 48.1 mm diameter; 6 mm high                                                                              |
 | Fit coupons  | Actual mating connector geometry, for material/printer calibration                                                                                         | 65 x 65 x 21 mm each                                                                                     |
 
-The joint is a **keyed twist lock, `twist-lock-1`**: an 18 mm pilot, three lugs at 120 degrees and a 35 degree clockwise
+The joint is a **keyed twist lock, `twist-lock-2`**: an 18 mm pilot, three lugs at 120 degrees and a 35 degree clockwise
 turn. One lug is wider, so parts go together one way round only, and every locked part faces the same way. The long
-pilot and the broad shoulder are meant to carry bending; the lugs hold the parts together and resist twisting. A bump on
-a springy tongue clicks into a groove so the joint does not work loose by itself. The male bore is 48.6 mm at the
-default diameter. Dimensions and limits are in [the connector specification](docs/twist-lock-1.md).
+pilot and the broad shoulder are meant to carry bending; the lugs hold the parts together, tighten over the last part of
+the turn and take away the play. Bumps on three springs click into grooves and keep the lugs from turning back. The male
+bore is 48.6 mm at the default diameter. Dimensions and limits are in
+[the connector specification](docs/twist-lock-2.md).
 
 Marks on the front show the position: the upper part's mark over the short mark below is the way in, and over the long
 mark it is locked. To open the joint, turn the upper part back past the click and lift.
@@ -111,15 +112,14 @@ rather than hundreds of expensive cutting booleans. The default has 8 columns by
 15–18 mm maximum widths and ~38–41 mm heights. The body is slightly recessed relative to the collars for a clean solid
 union; the collars are intentionally continuous structural rings. Optional `closed_back_deg` closes complete cells
 around the rear (+X), e.g. 135 degrees; actual closed angle is quantized to cell spacing. Every joint locks facing the
-same way, so closed backs line up from section to section and point at the pot edge, within the play of the lock (about
-one degree at 65 mm and two at 30 mm). Changing `organic_seed` creates visual variation while retaining joint
-dimensions.
+same way, so closed backs line up from section to section and point at the pot edge. Changing `organic_seed` creates
+visual variation while retaining joint dimensions.
 
 `leaf_shape` picks the outline of the openings: the classic leaf (0), one of seven plants (1 to 7) or a mix of them (8),
 where `organic_seed` decides which leaf goes where. Plant leaves print tip up like a pointed arch and hang tip down in
 use. No ceiling is flatter than 45 degrees, and at the thinnest level at least as much of the wall is left as in the
 classic default pole. Both are checked in the CAD outline, not on a print. The shape does not touch the joints: sections
-with different leaves fit each other, and sections printed since 0.2.0 still fit.
+with different leaves fit each other.
 
 ### Optional continuous reinforcement
 
@@ -171,34 +171,34 @@ childproof.
 
 ## Main parameters (mm unless noted)
 
-| Setting                              |     Default | Meaning                                                        |
-| ------------------------------------ | ----------: | -------------------------------------------------------------- |
-| `pot_bottom_d`                       |         180 | Interior floor diameter                                        |
-| `anchor_d_override`                  |           0 | Optional smaller final disc diameter; 0 auto                   |
-| `pot_path_min_d`                     |           0 | Minimum inside diameter through buried pole path; 0 uses floor |
-| `soil_height`                        |         120 | Floor to planned soil surface                                  |
-| `anchor_fit_gap`                     |         1.5 | Disc clearance per side                                        |
-| `pole_wall_gap`                      |           5 | Pole clearance from pot wall                                   |
-| `anchor_bias`                        |           1 | Off-axis placement, 0..1                                       |
-| `anchor_plate_h` / `anchor_height`   |      6 / 24 | Plate thickness and floor-to-shoulder height                   |
-| `anchor_flare`                       |          14 | Extra radial extent of reinforced boss at plate                |
-| `pole_d`                             |          65 | Common outside diameter / connector family                     |
-| `section_length`                     |         180 | Installed height gain; add engagement for print size           |
-| `section_wall` / `base_wall`         |   2.8 / 3.8 | Nominal shell and buried tube wall                             |
-| `cell_pitch` / `cell_height`         |     25 / 45 | Aperture cell targets; actual counts fitted to body            |
-| `cell_web`                           |         5.5 | Nominal web before cell variation                              |
-| `closed_back_deg`                    |           0 | Closed rear arc (whole cells)                                  |
-| `bark_relief` / `organic_seed`       |   1.15 / 17 | Subtle radial relief and reproducible organic variation        |
-| `connector_engagement`               |          18 | Pilot length, hidden inside the next part                      |
-| `lock_turn`                          |          35 | Degrees from insertion to lock                                 |
-| `lug_depth` / `cam_draw`             |   1.8 / 0.8 | How far lugs stand out; pull of the tracks over the turn       |
-| `lock_radial_gap` / `lock_axial_gap` | 0.35 / 0.25 | Clearance per side; gap under the locked lugs                  |
-| `detent_click`                       |        0.35 | How far the tongue bends while turning                         |
-| `connector_land` / `pilot_wall`      |     5.2 / 3 | Room outside the pilot; wall of the pilot                      |
-| `reinforcement` / `rod_d`            | true / 25.4 | Optional plain-shaft sizing                                    |
-| `rod_radial_gap`                     |         0.6 | Rod clearance per side                                         |
-| `reservoir_height`                   |         105 | Overall cap above the section shoulder                         |
-| `chimney_bore`                       |           6 | Passage for the wick                                           |
+| Setting                            |     Default | Meaning                                                        |
+| ---------------------------------- | ----------: | -------------------------------------------------------------- |
+| `pot_bottom_d`                     |         180 | Interior floor diameter                                        |
+| `anchor_d_override`                |           0 | Optional smaller final disc diameter; 0 auto                   |
+| `pot_path_min_d`                   |           0 | Minimum inside diameter through buried pole path; 0 uses floor |
+| `soil_height`                      |         120 | Floor to planned soil surface                                  |
+| `anchor_fit_gap`                   |         1.5 | Disc clearance per side                                        |
+| `pole_wall_gap`                    |           5 | Pole clearance from pot wall                                   |
+| `anchor_bias`                      |           1 | Off-axis placement, 0..1                                       |
+| `anchor_plate_h` / `anchor_height` |      6 / 24 | Plate thickness and floor-to-shoulder height                   |
+| `anchor_flare`                     |          14 | Extra radial extent of reinforced boss at plate                |
+| `pole_d`                           |          65 | Common outside diameter / connector family                     |
+| `section_length`                   |         180 | Installed height gain; add engagement for print size           |
+| `section_wall` / `base_wall`       |   2.8 / 3.8 | Nominal shell and buried tube wall                             |
+| `cell_pitch` / `cell_height`       |     25 / 45 | Aperture cell targets; actual counts fitted to body            |
+| `cell_web`                         |         5.5 | Nominal web before cell variation                              |
+| `closed_back_deg`                  |           0 | Closed rear arc (whole cells)                                  |
+| `bark_relief` / `organic_seed`     |   1.15 / 17 | Subtle radial relief and reproducible organic variation        |
+| `connector_engagement`             |          18 | Pilot length, hidden inside the next part                      |
+| `lock_turn`                        |          35 | Degrees from insertion to lock                                 |
+| `lug_depth` / `cam_draw`           |   1.8 / 0.6 | How far lugs stand out; pull of the tracks over the turn       |
+| `lock_radial_gap` / `lock_squeeze` |  0.35 / 0.1 | Clearance per side; how far the lugs pull past touching        |
+| `detent_click`                     |         0.5 | How far each spring bends while turning                        |
+| `connector_land` / `pilot_wall`    |     5.2 / 3 | Room outside the pilot; wall of the pilot                      |
+| `reinforcement` / `rod_d`          | true / 25.4 | Optional plain-shaft sizing                                    |
+| `rod_radial_gap`                   |         0.6 | Rod clearance per side                                         |
+| `reservoir_height`                 |         105 | Overall cap above the section shoulder                         |
+| `chimney_bore`                     |           6 | Passage for the wick                                           |
 
 For a connector family, keep the connector version, pole diameter, lock settings and resolution the same. Changing the
 pot dimensions and section/cap length does not change that family. Changing diameter does. Never mix different diameters
@@ -218,7 +218,7 @@ disc override or use a larger bed if needed.
 - Use native orientation; supports off for initial prototypes. Organic aperture upper edges, lugs and tracks, base
   reducer and tank vault are designed for gradual closure. A few very short bridges/ledges remain (anchor underside
   channels and 0.8 mm alignment marks). Inspect the sliced layers and overhangs. A brim is appropriate for tall thin
-  pieces if needed; remove elephant foot from the socket mouth.
+  pieces if needed. Outer bottom edges are bevelled against elephant foot; trim the socket mouth if it still bulges.
 - Print the fit coupons before a long print. Increase radial clearance in 0.05–0.10 mm steps if the parts bind. If the
   joint wobbles, decrease cautiously; test with the same filament, machine and orientation.
 - Put loose moss in the buried base too, so the moss above does not sink into it. This has not been tried.
@@ -251,8 +251,9 @@ Optional mesh verification: `uv run tools/validate.py stl` (or substitute a gene
 
 ## Verification and outstanding work
 
-What was checked digitally, with numbers, is in [the validation report](docs/twist-lock-1-validation.md). These are
-checks of the files, not proof of printability or real-world strength.
+What was checked digitally is in [the validation report](docs/twist-lock-1-validation.md), written for the first lock.
+`mise run test:cad` runs the checks of the lock, the stack and the water on the current one. These are checks of the
+files, not proof of printability or real-world strength.
 
 Before calling the design production-ready: (1) print the fit coupons and calibrate; (2) dry-assemble anchor, base and
 one section, check height and flex; (3) load-test the assembly on a representative pot with damp moss and a filled

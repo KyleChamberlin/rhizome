@@ -52,12 +52,12 @@ lock_turn = 35; // [30:1:40]
 lug_depth = 1.8;
 // Radial gap per side, not diametral clearance. Tune with test parts.
 lock_radial_gap = 0.35;
-// Gap under the locked lugs.
-lock_axial_gap = 0.25;
+// How far the tracks pull past the point where the lugs touch. Less if the last bit of the turn is too stiff.
+lock_squeeze = 0.1;
 // How far the tracks pull the shoulders together over the turn.
-cam_draw = 0.8;
-// How far the detent tongue bends while turning.
-detent_click = 0.35;
+cam_draw = 0.6;
+// How far each of the three springs bends while turning. More than lock_radial_gap, or a shifted part slips past.
+detent_click = 0.5;
 // Radial room outside the pilot for lug, gap and socket wall.
 connector_land = 5.2;
 socket_wall_min = 2.4;
@@ -102,7 +102,7 @@ R = pole_d/2;
 A = anchor_d_override>0 ? anchor_d_override/2 : pot_bottom_d/2-anchor_fit_gap;
 path_R = (pot_path_min_d>0 ? min(pot_path_min_d,pot_bottom_d) : pot_bottom_d)/2;
 anchor_x = anchor_bias*max(0,min(A-R-2,path_R-R-pole_wall_gap));
-connector_version = "twist-lock-1";
+connector_version = "twist-lock-2";
 T = connector_engagement;
 pilot_r = R-connector_land;
 male_bore = pilot_r-pilot_wall;
@@ -118,16 +118,18 @@ lugs = [[0,key_half],[120,lug_half],[240,lug_half]];
 flank = arc_deg(1.1,pilot_r);
 turn_gap = arc_deg(lock_radial_gap,pilot_r);
 cam_slope = cam_draw/lock_turn;
-detent_a = 180;
+front_a = 180;
+detents = [64,180,296];
 detent_r = 1.6;
 detent_axis = socket_r+detent_click-detent_r;
 detent_z0 = T-6;
 detent_z1 = T-1.5;
-tongue_root = T-14;
-tongue_t = 1.8;
+tongue_root = 1.5;
 tongue_half = min(18,arc_deg(4.5,pilot_r));
 tongue_slot = 1.2;
 mark_depth = 0.6;
+// Bevel of the edges that stand on the print bed.
+bed_edge = 0.7;
 neck_drop = lock_radial_gap+0.75;
 facet_offset = 1.7;
 rod_r = rod_d/2+rod_radial_gap;
@@ -210,11 +212,11 @@ assert(lock_turn>=30 && lock_turn<=40,"lock_turn supported range: 30..40 degrees
 assert(connector_engagement>=16,"Pilot too short to resist bending");
 assert(lug_depth>=1.2 && lug_z1-lug_z0>=2*lug_depth+1,"Lugs too shallow or too thin");
 assert(lock_radial_gap>=0.15 && lock_radial_gap<=0.8,"lock_radial_gap supported range: 0.15..0.8 mm; use coupons");
-assert(lock_axial_gap>=0.10 && lock_axial_gap<=0.65,"lock_axial_gap supported range: 0.10..0.65 mm; use coupons");
+assert(lock_squeeze>=-0.2 && lock_squeeze<=0.3,"lock_squeeze supported range: -0.2..0.3 mm; use coupons");
 assert(connector_land-lug_depth-lock_radial_gap>=socket_wall_min,"Socket wall behind the tracks too thin; reduce lock_radial_gap or lug_depth");
 assert(male_bore>5 && pilot_wall>=2.6,"Pilot bore or wall too small; increase pole_d");
 assert((key_half-lug_half)*PI/180*pilot_r>=1.5*lock_radial_gap,"Key lug could enter a normal channel; reduce lock_radial_gap");
-assert(detent_click<=0.6,"Detent would overstress its tongue");
+assert(detent_click<=0.6,"Detent would overstress its springs");
 assert(!reinforcement || rod_r+2+guide_passage+2+guide_fit_gap<=male_bore,str("Rod too large; reduce rod_d or increase pole_d, or disable reinforcement. Largest rod: ",2*(male_bore-5.5-guide_fit_gap-rod_radial_gap)));
 assert(round_facets>=48,"Mesh resolution too coarse");
 assert(part!="anchor" && part!="assembly" || (A>=R+2 && A<=pot_bottom_d/2-anchor_fit_gap && path_R>=R+pole_wall_gap && anchor_plate_h>=4 && anchor_height>=max(anchor_plate_h+8,socket_top+5) && anchor_bias>=0 && anchor_bias<=1),"Pot too narrow or anchor too thin/short");
@@ -245,7 +247,7 @@ module lug(centre,half) {
     [for(a=arc_steps(centre-half,centre+half)) [a,lug_section(a,centre,lug_depth)]],
     [[centre+half+flank,lug_section(centre+half+flank,centre,-0.4)]]));
 }
-function track_section(a,centre,depth)=let(floor_z=lug_underside(a,centre)+lock_radial_gap-lock_axial_gap,roof_z=lug_z1+lug_headroom) [
+function track_section(a,centre,depth)=let(floor_z=lug_underside(a,centre)+lock_radial_gap+lock_squeeze,roof_z=lug_z1+lug_headroom) [
   [socket_r-1,floor_z-1],[socket_r+depth,floor_z+depth],
   [socket_r+depth,roof_z-depth],[socket_r-1,roof_z+1]];
 module track(centre,half) {
@@ -279,24 +281,27 @@ module male_connector(z) {
     union() {
       profile([[0,-0.25],[pilot_r+0.6,-0.25],[pilot_r+0.6,0],[pilot_r,0.6],[pilot_r,T-1.5],[pilot_r-1,T],[0,T]]);
       for(l=lugs) lug(l[0],l[1]);
-      rotate([0,0,detent_a]) ridge(detent_r,detent_z0,detent_z1);
+      for(a=detents) rotate([0,0,a]) ridge(detent_r,detent_z0,detent_z1);
     }
-    for(side=[-1,1]) rotate([0,0,detent_a+side*(tongue_half+arc_deg(tongue_slot/2,pilot_r))])
-      translate([male_bore-2,-tongue_slot/2,tongue_root]) cube([connector_land+pilot_wall+2,tongue_slot,T]);
-    rotate([0,0,detent_a]) intersection() {
-      translate([0,0,tongue_root]) cylinder(h=T,r=pilot_r-tongue_t,$fn=round_facets);
-      translate([0,-pilot_r*sin(tongue_half),tongue_root]) cube([R,2*pilot_r*sin(tongue_half),T]);
-    }
+    for(a=detents,side=[-1,1]) rotate([0,0,a+side*(tongue_half+arc_deg(tongue_slot/2,pilot_r))])
+      translate([male_bore-2,0,tongue_root+tongue_slot/2]) {
+        translate([0,-tongue_slot/2,0]) cube([connector_land+pilot_wall+2,tongue_slot,T]);
+        rotate([0,90,0]) cylinder(h=connector_land+pilot_wall+2,d=tongue_slot,$fn=24);
+      }
   }
 }
-module lower_mark(z) { rotate([0,0,detent_a]) mark(z-6,z+E); }
+module lower_mark(z) { rotate([0,0,front_a]) mark(z-6,z+E); }
 module socket_cut() {
   rotate([0,0,facet_offset]) profile([[0,-E],[socket_r+0.8+E,-E],[socket_r,0.8],[socket_r,socket_top],[0,socket_top]]);
   for(l=lugs) { track(l[0],l[1]); channel(l[0],l[1]); }
-  for(a=[detent_a,detent_a-lock_turn]) rotate([0,0,a]) ridge(detent_r+0.25,-2,detent_z1+0.6);
-  rotate([0,0,detent_a]) mark(-E,6);
-  rotate([0,0,detent_a-lock_turn]) mark(-E,3);
+  for(a=detents) {
+    rotate([0,0,a]) ridge(detent_r+0.1,-2,detent_z1+0.6);
+    rotate([0,0,a-lock_turn]) ridge(detent_r+0.25,-2,detent_z1+0.6);
+  }
+  rotate([0,0,front_a]) mark(-E,6);
+  rotate([0,0,front_a-lock_turn]) mark(-E,3);
 }
+module bed_cylinder(h,fn=round_facets) { profile([[0,0],[R-bed_edge,0],[R,bed_edge],[R,h],[0,h]],fn); }
 
 module hanging() { rotate([180,0,0]) children(); }
 
@@ -359,7 +364,7 @@ module soil_drain(a) {
 module base() {
   difference() {
     union() {
-      cylinder(h=base_h,r=R,$fn=round_facets);
+      bed_cylinder(base_h);
       male_connector(base_h);
     }
     socket_cut();
@@ -446,7 +451,7 @@ module organic_shell() {
 }
 module lower_collar() {
   difference() {
-    cylinder(h=collar_bottom,r=R,$fn=ring_n);
+    bed_cylinder(collar_bottom,ring_n);
     socket_cut();
     profile([[0,socket_top-E],[vault_r,socket_top-E],[section_inner,collar_bottom-0.5],[section_inner,collar_bottom+E],[0,collar_bottom+E]],ring_n);
   }
@@ -487,7 +492,7 @@ module reservoir() {
       profile(concat([[0,T-neck_drop],[pilot_r,T-neck_drop]],
         [for(i=[0:32]) let(z=mix(T-neck_drop+connector_land,reservoir_top,i/32)) [res_outer_r(z),z]],[[0,reservoir_top]]));
     }
-    rotate([0,0,detent_a]) mark(T,T+12);
+    rotate([0,0,front_a]) mark(T,T+12);
     profile([[0,-E],[male_bore,-E],[male_bore,res_vault_z],[chimney_bore/2,vault_z(chimney_bore/2)],
       [chimney_bore/2,chimney_top-chimney_wall/4],[0,chimney_top-chimney_wall/4]]);
     profile(concat([for(a=[180:-22.5:0]) [(chimney_bore+chimney_wall)/2+chimney_wall/2*cos(a),chimney_top-chimney_wall/2*(1-sin(a))]],
@@ -508,14 +513,14 @@ module lid() {
 }
 module test_male() {
   difference() {
-    union() { cylinder(h=3,r=R,$fn=round_facets); male_connector(3); }
-    rotate([0,0,detent_a]) mark(1,3+E);
+    union() { bed_cylinder(3); male_connector(3); }
+    rotate([0,0,front_a]) mark(1,3+E);
     translate([0,0,-E]) cylinder(h=T+3+2*E,r=male_bore,$fn=round_facets);
   }
 }
 module test_female() {
   difference() {
-    cylinder(h=collar_bottom,r=R,$fn=round_facets);
+    bed_cylinder(collar_bottom);
     socket_cut();
     translate([0,0,socket_top-E]) cylinder(h=collar_bottom-socket_top+2*E,r=vault_r,$fn=round_facets);
   }

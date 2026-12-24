@@ -1,6 +1,7 @@
 # Requirements for the hardware
 
-What the pole must do, what nobody has checked, and how to find out. Only the lock has been tried in print.
+What the pole must do, what nobody has checked, and how to find out. Only test pieces of the lock have been tried in
+print.
 
 ## What it must do
 
@@ -16,11 +17,11 @@ What the pole must do, what nobody has checked, and how to find out. Only the lo
 ## What has not been checked
 
 - **Printing.** Parts were sliced with supports off, for one printer. Whether they come out well is unknown.
-- **Fit and strength.** Kyle printed the lock on 23 December 2026: the parts fit, but it does not click and turns back
-  by itself. The bump sits on one side, and the play lets the part slide away from it. A test piece with three springs
-  around the ring clicks reasonably well, but he finds the springs, 1.8 mm thick, too flimsy and wants them as thick as
-  the wall. The test pieces also had some elephant foot. No ring has been measured and no load applied. There is no safe
-  height or load.
+- **Fit and strength.** Kyle printed test pieces of the lock at 45 mm on 23 December 2026. One bump did not hold. Three
+  springs, 1.8 mm thick, clicked but felt flimsy; 3 mm thick they were good, with a touch of play left. The lock since
+  CAD 0.8.0 has those springs, and lugs that tighten at the end. That tightening has not been printed, nor has any other
+  diameter. The narrow end is cut by six slits now; what that costs in strength is unknown. No load has been applied, so
+  there is no safe height or load.
 - **Water.** No tank has been filled. That joints stay dry on the outside is a calculation, and how fast a wick waters
   the moss is unknown. In the standard tank it has to lift water 90 mm.
 - **Plants.** Roots, moss and algae have not met this design.
@@ -29,8 +30,8 @@ What the pole must do, what nobody has checked, and how to find out. Only the lo
 
 ## Test plan
 
-1. **Rings.** Print both in the final material and position. Measure fit, turning, opening and elephant foot. Change
-   only the gap settings, and write them down. Repeat when wet.
+1. **Rings.** Print both in the final material and position. Measure fit, how stiff the end of the turn is, play after
+   the click, opening and elephant foot. Change only the gap settings, and write them down. Repeat when wet.
 2. **Slices.** Go through every layer of the standard and the extreme sizes with supports off. Look for islands, long
    bridges and thin walls. Then print foot, tube, one section and tank.
 3. **Pot.** Put them in a real pot. Measure floor, opening, soil depth, total height and play. Try adding a section.

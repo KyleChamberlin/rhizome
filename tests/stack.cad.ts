@@ -28,7 +28,7 @@ for (const [name, design] of Object.entries({
   'in the middle': { ...DEFAULT, anchor_bias: 0 },
 })) {
   test(`${name}: locked parts touch nowhere they should not`, async () =>
-    clear(await overlaps(design, Object.values(stack))));
+    clear(await overlaps({ ...design, lock_squeeze: -0.02 }, Object.values(stack))));
 
   test(`${name}: the tank holds its water, and only a wick over the chimney lets it out`, async () => {
     clear(

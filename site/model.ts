@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 import { entriesOf, isFields, keysOf } from './typed.ts';
 
-export const CAD_VERSION = '0.7.0';
-const SAME_LOCK = ['0.2.0', '0.3.0', '0.4.0', '0.5.0', '0.6.0', CAD_VERSION];
+export const CAD_VERSION = '0.8.0';
+const READABLE = ['0.2.0', '0.3.0', '0.4.0', '0.5.0', '0.6.0', '0.7.0', CAD_VERSION];
 const SAME_STACK = [CAD_VERSION];
-export const CONNECTOR = 'twist-lock-1';
+export const CONNECTOR = 'twist-lock-2';
 export interface Config {
   pot_bottom_d: number;
   pot_path_min_d: number;
@@ -21,7 +21,7 @@ export interface Config {
   organic_seed: number;
   leaf_shape: number;
   lock_radial_gap: number;
-  lock_axial_gap: number;
+  lock_squeeze: number;
   bark_relief: number;
   bed_x: number;
   bed_y: number;
@@ -76,7 +76,7 @@ export const DEFAULT: Readonly<Config> = Object.freeze({
   organic_seed: 17,
   leaf_shape: 0,
   lock_radial_gap: 0.35,
-  lock_axial_gap: 0.25,
+  lock_squeeze: 0.1,
   bark_relief: 1.15,
   bed_x: 220,
   bed_y: 220,
@@ -198,7 +198,7 @@ export function referencePlan(raw: unknown): Plan {
     organic_seed: [0, 999999],
     leaf_shape: [0, 8],
     lock_radial_gap: [0.15, 0.8],
-    lock_axial_gap: [0.1, 0.65],
+    lock_squeeze: [-0.2, 0.3],
     bark_relief: [0, 2],
     bed_x: [60, 500],
     bed_y: [60, 500],
@@ -316,7 +316,7 @@ export function readDesign(file: unknown): Config {
     throw Error(
       'This design is for the older screw-together parts, which do not fit twist-lock parts. Enter your measurements again.',
     );
-  if (schema_version !== 1 || typeof cad_version !== 'string' || !SAME_LOCK.includes(cad_version))
+  if (schema_version !== 1 || typeof cad_version !== 'string' || !READABLE.includes(cad_version))
     throw Error('Unsupported design or CAD version.');
   if (!isFields(config)) throw Error('Missing design configuration.');
   return normalize(config);

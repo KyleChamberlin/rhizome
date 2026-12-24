@@ -8,6 +8,8 @@ below are from the older anchor, base, reservoir and guide. The new ones were ch
 `mise run test:cad`, and the default family was sliced once with supports off: anchor, base, reservoir, guide and
 section, no support material in any file.
 
+**Note of 24 December 2026, CAD 0.8.0:** [`twist-lock-2`](twist-lock-2.md) replaced this lock after Kyle's prints.
+
 ## The joint
 
 The two fit coupons were moved through their whole path in the CAD engine and the volume where they overlap was

@@ -893,7 +893,7 @@ function start(stage: Stage, planner: Planner) {
       actions = document.createElement('div');
     title.textContent = name;
     about.textContent = config
-      ? `${config.section_count} × ${cm(config.section_length)}, tank ${cm(config.reservoir_height)}. Saved ${new Date(saved).toLocaleDateString()}.${growable ? '' : ' Printed before the pieces were turned over, so new ones would not fit it. Open it to print a new pole of this size.'}`
+      ? `${config.section_count} × ${cm(config.section_length)}, tank ${cm(config.reservoir_height)}. Saved ${new Date(saved).toLocaleDateString()}.${growable ? '' : ' Printed with an earlier lock, so new pieces would not fit it. Open it to print a new pole of this size.'}`
       : 'Made with an older version of the parts. New pieces would not fit it.';
     if (config) {
       const pick = (add: boolean) => {

@@ -821,15 +821,15 @@ test.describe('coming back for more', () => {
     await expect(page.locator('#poles')).toContainText('New pieces would not fit it');
     await expect(page.getByRole('button', { name: /^Add to it:/ })).toHaveCount(0);
   });
-  test('a pole printed before the pieces were turned over can be opened but not added to', async ({ beta, page }) => {
+  test('a pole printed with an earlier lock can be opened but not added to', async ({ beta, page }) => {
     await beta.open();
     await save(page, 'Earlier');
     await page.evaluate(() => {
       for (const [key, value] of Object.entries<string>(localStorage))
-        localStorage.setItem(key, value.replace(/"cad_version":"[^"]+"/, '"cad_version":"0.6.0"'));
+        localStorage.setItem(key, value.replace(/"cad_version":"[^"]+"/, '"cad_version":"0.7.0"'));
     });
     await page.getByRole('button', { name: 'My poles' }).click();
-    await expect(page.locator('#poles')).toContainText('Printed before the pieces were turned over');
+    await expect(page.locator('#poles')).toContainText('Printed with an earlier lock');
     await expect(page.getByRole('button', { name: /^Add to it:/ })).toHaveCount(0);
     await page.getByRole('button', { name: 'Open: Earlier' }).click();
     await expect(page.locator('#shelf')).toBeHidden();

@@ -15,7 +15,7 @@ const plateText = ({ name, items }: Plate, i: number, names: KitFacts['names']) 
   ].join('\n');
 
 export function agentBrief({ plan, plates, area, names, printer, hasLayout, notes }: KitFacts) {
-  const { pole_d, bed_z, lock_radial_gap, pot_bottom_d, soil_height, reinforcement, rod_d } = plan.config,
+  const { pole_d, bed_z, lock_radial_gap, lock_squeeze, pot_bottom_d, soil_height, reinforcement, rod_d } = plan.config,
     parts = plan.parts.toSorted((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)),
     total = parts.reduce((sum, { qty }) => sum + qty, 0),
     rings = parts.some(({ id }) => id.startsWith('test_')),
@@ -123,8 +123,9 @@ Then tell the user what is on each plate, what you changed, and what you could n
 ${
   rings
     ? `The rings should go together by hand and click when turned. **If they do not, the user should print nothing else yet.**
-If they bind, the gap in the joint has to be larger; if they wobble, smaller. It is ${lock_radial_gap} mm in this kit. Never scale
-a piece instead. Change the gap by 0.05 mm at a time at ${DESIGNER} with the Beta switch
+If they are hard to push together, the radial gap has to be larger. It is ${lock_radial_gap} mm in this kit. If only the end of the
+turn is too stiff, or they still wobble after the click, change the lock tightness, now ${lock_squeeze} mm: less is easier,
+more is tighter. Never scale a piece instead. Change one of them by 0.05 mm at a time at ${DESIGNER} with the Beta switch
 off, under "Organic surface & fit", and make a new kit. All pieces have to come from the same kit.`
     : `New pieces only fit pieces with the same pole thickness and the same lock. Use the same plastic, printer and settings as
 last time. If they bind or wobble, do not scale anything. Compare those three first.`
