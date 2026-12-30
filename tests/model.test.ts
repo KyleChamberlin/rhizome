@@ -7,6 +7,7 @@ import {
   cadKey,
   DEFAULT,
   designFile,
+  isSameStack,
   normalize,
   PARTS,
   PRESETS,
@@ -86,6 +87,14 @@ test('a design from before the tightening lock gets the new lock, not its old pl
   const tighter = { ...PRESETS.compact, lock_squeeze: 0.05 };
   assert.deepEqual(readDesign({ schema_version: 1, cad_version: '0.8.0', config: tighter }), tighter);
   assert.equal(lock_squeeze, 0.1);
+});
+test('a design from before the wild roots keeps its leaves, and its pole can still grow', () => {
+  const { wall_pattern, gap_width, branch_width, ...earlier } = PRESETS.large;
+  const file = { schema_version: 1, cad_version: '0.9.0', config: earlier };
+  assert.deepEqual(readDesign(file), PRESETS.large);
+  assert.deepEqual([wall_pattern, gap_width, branch_width], [0, 22, 5]);
+  assert(isSameStack(file));
+  assert(!isSameStack({ ...file, cad_version: '0.8.0' }));
 });
 test('design and native customizer roundtrip', () => {
   assert.deepEqual(readDesign(designFile(PRESETS.compact)), PRESETS.compact);

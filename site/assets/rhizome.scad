@@ -36,8 +36,14 @@ cell_pitch = 25;
 cell_height = 45;
 // Minimum circumferential material between apertures before centerline variation.
 cell_web = 5.5;
-// Unperforated band around rear (+X); quantized to whole cells.
-closed_back_deg = 0; // [0:15:180]
+// Unperforated band around rear (+X). 360 closes the wall all the way round.
+closed_back_deg = 0; // [0:3.6:360]
+// Leaves cut openings in the outline of leaf_shape. Wild roots leave a web of climbing branches with more open space.
+wall_pattern = 0; // [0:Leaves, 1:Wild roots]
+// Wild roots only: typical width of the openings.
+gap_width = 22; // [10:1:35]
+// Wild roots only: typical width of the branches between them.
+branch_width = 5; // [3:0.5:8]
 // Maximum inward surface relief. 0 makes the envelope cylindrical.
 bark_relief = 1.15; // [0:0.1:2]
 organic_seed = 17;
@@ -171,16 +177,38 @@ collar_top_h = max(9,section_inner-guide_ledge_r+2.4);
 body_z0 = collar_bottom-0.35;
 body_z1 = section_length-collar_top_h+0.35;
 body_h = body_z1-body_z0;
-cols = max(5,round(2*PI*R/cell_pitch));
+roots = wall_pattern==1;
+around = 2*PI*R;
+open_arc = around*(360-closed_back_deg)/360;
+// Steepness of the branches: more than 1 prints without supports.
+root_steep = 1.25;
+root_rise = 1;
+root_row = 1.42;
+root_pitch = min(gap_width+branch_width,(body_h-1)/(root_rise+0.45));
+root_w = min(branch_width,0.4*root_pitch);
+leaf_pitch = around/max(5,round(around/cell_pitch));
+column_pitch = roots ? root_pitch : leaf_pitch;
+narrowest = roots ? root_w+min(5,0.4*root_pitch) : cell_web+6;
+wanted_cols = roots ? max(closed_back_deg>0 ? 1 : 4,ceil(open_arc/root_pitch-(closed_back_deg>0 ? 0.15 : 0.4))) : max(1,round(open_arc/leaf_pitch));
+open_cols = min(wanted_cols,floor(open_arc/narrowest));
+shut_deg = open_cols==0 ? 360 : closed_back_deg;
+shut_cols = open_cols==0 ? 8 : shut_deg>0 ? max(2,round((around-open_arc)/column_pitch)) : 0;
+cols = open_cols+shut_cols;
+pitch = open_cols==0 ? around/8 : open_arc/open_cols;
 row_shares = [1,0.76,1,1,1,0.72,0.72,0.76,0.85];
-rows = max(1,round(body_h/(cell_height*row_shares[leaf_shape])));
-plant_leaf = leaf_shape>0;
-nh = plant_leaf ? 12 : cell_horizontal_samples;
-nv = plant_leaf ? 48 : cell_vertical_samples;
+root_top = body_z1-1+0.6*root_w;
+root_foot = body_z0+1-0.4*root_w;
+root_up = root_rise*pitch;
+rows = max(1,roots ? floor((root_top-root_up-body_z0)/(root_row*pitch)+0.12) : round(body_h/(cell_height*row_shares[leaf_shape])));
+root_step = (root_top-root_up-body_z0)/rows;
+plant_leaf = !roots && leaf_shape>0;
+nh = plant_leaf || roots ? 12 : cell_horizontal_samples;
+nv = plant_leaf ? 48 : roots ? 10 : cell_vertical_samples;
 leaf_share = 0.78;
 lobe_end = 0.9;
 perim = 2*(nh+nv);
 ring_n = cols*nh;
+collar_n = roots ? round_facets : ring_n;
 ring_pts = (rows+1)*ring_n;
 side_pts = rows*cols*(nv-1);
 hole_pts = rows*cols*perim;
@@ -229,7 +257,10 @@ assert(!reinforcement || rod_r+2+guide_passage+2+guide_fit_gap<=male_bore,str("R
 assert(round_facets>=48,"Mesh resolution too coarse");
 assert(part!="anchor" && part!="assembly" || (A>=R+2 && A<=pot_bottom_d/2-anchor_fit_gap && path_R>=R+pole_wall_gap && anchor_plate_h>=4 && anchor_height>=max(anchor_plate_h+8,socket_top+5) && anchor_bias>=0 && anchor_bias<=1),"Pot too narrow or anchor too thin/short");
 assert(part!="base" && part!="assembly" || (base_h>=base_min && base_wall>=3 && base_inner>=socket_r),str("Soil too shallow / base wall too thick. Minimum soil height: ",anchor_height+base_min));
-assert(part!="section" && part!="assembly" || (body_h>=10 && section_wall>=2.2 && section_inner>=socket_r && cell_web>=4 && cell_pitch>=15 && cell_height>=24 && nh>=4 && nv>=4 && nh%2==0 && nv%2==0 && bark_relief>=0 && bark_relief<=2 && closed_back_deg>=0 && closed_back_deg<=180),"Section too short, walls/cells invalid, or samples not even");
+assert(part!="section" && part!="assembly" || (body_h>=10 && section_wall>=2.2 && section_inner>=socket_r && cell_web>=4 && cell_pitch>=15 && cell_height>=24 && nh>=4 && nv>=4 && nh%2==0 && nv%2==0 && bark_relief>=0 && bark_relief<=2 && closed_back_deg>=0 && closed_back_deg<=360),"Section too short, walls/cells invalid, or samples not even");
+assert(wall_pattern==0 || wall_pattern==1,"wall_pattern: 0 for leaves, 1 for wild roots");
+assert(gap_width>=10 && gap_width<=35,"gap_width supported range: 10..35 mm");
+assert(branch_width>=3 && branch_width<=8,"branch_width supported range: 3..8 mm");
 assert(leaf_shape>=0 && leaf_shape<=8 && leaf_shape==floor(leaf_shape),"leaf_shape supported range: whole numbers 0..8");
 assert(part!="reservoir" && part!="lid" && part!="assembly" || (reservoir_height>=res_min && reservoir_wall>=3 && trough_w>=3 && reservoir_floor>=2.6 && chimney_bore>=4 && chimney_wall>=1.6 && cone_r>chimney_r && reservoir_headspace>=8),str("Reservoir dimensions invalid. Minimum reservoir height: ",res_min));
 assert(part!="rod_guide" || reinforcement,"Enable reinforcement before exporting a rod guide");
@@ -392,20 +423,23 @@ module base() {
 
 function t_body(z)=clamp((z-body_z0)/body_h);
 function twist(z)=let(t=t_body(z)) min(1,body_h/(R*5.4))*(3.2*sin(360*t)+1.7*sin(720*t));
-function theta(x,z)=(x-0.5)*360/cols+twist(z);
+function column_edge(x)=let(q=floor(x/cols),c=x-q*cols) 360*q+(shut_cols==0 ? (c-0.5)*360/cols : c<shut_cols ? (c/shut_cols-0.5)*shut_deg : shut_deg/2+(c-shut_cols)*(360-shut_deg)/open_cols);
+function theta(x,z)=column_edge(x)+twist(z);
 function relief(a,z)=let(t=t_body(z)) bark_relief*pow(sin(180*t),2)*(0.5+0.29*sin(5*a+480*t+organic_seed)+0.21*sin(9*a-620*t+2*organic_seed));
 function shell_v(q,inner=false)=let(a=q[0],z=q[1]) v3(R-0.18-relief(a,z)-(inner?section_wall:0),a,z);
 function row_z(j)=body_z0+body_h*j/rows;
 function border_uv(k)=k<nh?[k/nh,0]:k<nh+nv?[1,(k-nh)/nv]:k<2*nh+nv?[1-(k-nh-nv)/nh,1]:[0,1-(k-2*nh-nv)/nv];
 function ring_id(j,i)=j*ring_n+wrap(i,ring_n);
-function side_id(j,c,k)=k==0?ring_id(j,c*nh):k==nv?ring_id(j+1,c*nh):ring_pts+(j*cols+wrap(c,cols))*(nv-1)+k-1;
-function border_id(j,c,k)=k<nh?ring_id(j,c*nh+k):k<nh+nv?side_id(j,c+1,k-nh):k<2*nh+nv?ring_id(j+1,(c+1)*nh-(k-nh-nv)):side_id(j,c,nv-(k-2*nh-nv));
+function lean(j)=roots ? j%2*nh/2 : 0;
+function side_id(j,c,k)=k==0?ring_id(j,c*nh+lean(j)):k==nv?ring_id(j+1,c*nh+lean(j)):ring_pts+(j*cols+wrap(c,cols))*(nv-1)+k-1;
+function border_id(j,c,k)=k<nh?ring_id(j,c*nh+lean(j)+k):k<nh+nv?side_id(j,c+1,k-nh):k<2*nh+nv?ring_id(j+1,(c+1)*nh+lean(j)-(k-nh-nv)):side_id(j,c,nv-(k-2*nh-nv));
 function hole_id(j,c,k)=ring_pts+side_pts+(j*cols+c)*perim+k;
 function center_id(j,c)=ring_pts+side_pts+hole_pts+j*cols+c;
-function closed_cell(c)=closed_back_deg>0 && angle_dist(c*360/cols)<closed_back_deg/2;
+function open_col(c)=wrap(c,cols)>=shut_cols;
+function closed_cell(j,c)=roots ? root_cells[j][c]==[] : !open_col(c);
 function classic_leaf_q(j,c,k)=
   let(uv=border_uv(k), phi=atan2(uv[1]-0.5,uv[0]-0.5), t=(1+sin(phi))/2,
-      rh=body_h/rows, pitch=2*PI*R/cols,
+      rh=body_h/rows,
       v=sin(73*j+109*c+organic_seed), w=sin(151*j-67*c+organic_seed),
       h=rh*(0.78+0.035*v),
       full_w=min(pitch-cell_web-1.8,h*0.46)*(0.88+0.10*(1+w)/2),
@@ -431,7 +465,7 @@ function leaf_width(m,t)=lobe_width(m,t)*
   (t<m[1] ? mix(m[0],1,sin(90*t/m[1])) : max(0.06,pow(max(0,cos(90*(t-m[1])/(1-m[1]))),m[2])));
 function leaf_lift(m,s)=m[3]==0 ? -0.05*cos(90*s) : s<0.55 ? mix(m[3],-0.05,sin(90*s/0.55)) : -0.05*cos(90*(s-0.55)/0.45);
 function plant_leaf_q(j,c,k)=
-  let(m=cell_form(j,c), rh=body_h/rows, pitch=2*PI*R/cols, h=rh*leaf_share,
+  let(m=cell_form(j,c), rh=body_h/rows, h=rh*leaf_share,
       v=sin(73*j+109*c+organic_seed), w=sin(151*j-67*c+organic_seed),
       half_w=min(pitch-cell_web-2.2,h*m[8])*(0.88+0.10*(1+w)/2)/2,
       uv=border_uv(k), s=2*uv[0]-1, t=uv[1], level=k<=nh || k>=nh+nv && k<=2*nh+nv,
@@ -441,15 +475,56 @@ function plant_leaf_q(j,c,k)=
   [theta(c+0.5+(sway+x)/pitch,z),z];
 function shut_leaf_q(j,c,k)=
   let(uv=border_uv(k), z=side_z(j,mix(0.25,0.75,uv[1]))) [theta(c+mix(0.25,0.75,uv[0]),z),z];
-function leaf_q(j,c,k)=!plant_leaf ? classic_leaf_q(j,c,k) : closed_cell(c) ? shut_leaf_q(j,c,k) : plant_leaf_q(j,c,k);
-function ring_x(i)=let(m=i%nh, pitch=2*PI*R/cols, reach=min(pitch-cell_web-2.2,body_h/rows*leaf_share*0.66)/pitch*0.33)
+function leaf_q(j,c,k)=roots ? root_q(j,c,k) : closed_cell(j,c) ? shut_leaf_q(j,c,k) : plant_leaf ? plant_leaf_q(j,c,k) : classic_leaf_q(j,c,k);
+function ring_x(i)=let(m=i%nh, reach=min(pitch-cell_web-2.2,body_h/rows*leaf_share*0.66)/pitch*0.33)
   !plant_leaf ? i/nh : m==0 ? i/nh : floor(i/nh)+0.5+(2*m/nh-1)*reach;
 function side_z(j,t)=plant_leaf ? row_z(j)+body_h/rows*(0.5+(t-0.5)*leaf_share) : mix(row_z(j),row_z(j+1),t);
+function hash(a)=let(v=abs(sin(a))*9973) v-floor(v);
+function root_x(m)=column_edge(m/2)*PI/180*R;
+function root_node(j,m,calm)=
+  let(k=wrap(m,2*cols), wild=j>0 && k>2*shut_cols || j>0 && shut_cols==0 ? pitch*calm : 0)
+  [root_x(m)+wild*(0.17*sin(360*hash(127*k+53*organic_seed+19)+62*j)+0.1*sin(360*k/cols+41*j+31*organic_seed)),
+   j==0 ? root_foot : body_z0+root_step*j+(m%2==j%2 ? root_up : 0)+
+     wild*sin(180*j/rows)*(0.22*sin(180*k/cols+97*organic_seed)+0.06*sin(127.1*j+311.7*k+149.4+53.3*organic_seed))];
+function root_net(calm)=[for(j=[0:rows]) [for(m=[0:2*cols+2]) root_node(j,m,calm)]];
+function climbs(low,high,least)=high[1]-low[1]>=max(least,root_steep*abs(high[0]-low[0]));
+function net_climbs(net)=min([for(j=[0:rows],m=[0:2*cols-1]) let(high=m%2==j%2,p=net[j][m],q=net[j][m+1])
+  (j==0 || !open_col(floor(m/2)) || (high ? climbs(q,p,0) : climbs(p,q,0))) && (j==rows || !high || climbs(p,net[j+1][m],0.1*pitch+root_w/2)) ? 1 : 0])==1;
+function calmest_net(calm,i=0)=let(net=root_net(calm*[1,0.85,0.7,0.55,0.4,0.2,0][i])) i==6 || net_climbs(net) ? net : calmest_net(calm,i+1);
+root_web = roots ? calmest_net(min(1,1.35*(1-root_w/pitch))) : [];
+function root_inset(j,m)=root_w/2*(1+0.16*sin(127.1*j+311.7*wrap(m,2*cols)+298.8+53.3*organic_seed));
+function root_corners(j,c)=
+  let(m=2*c+j%2, low=root_web[j], top=root_web[j+1], b=low[m+1], t=top[m+1], left=open_col(c), right=open_col(c+j%2),
+      p=[left ? low[m] : mix(b,t,1/3),b,right ? low[m+2] : mix(b,t,1/3),right ? top[m+2] : mix(b,t,2/3),t,left ? top[m] : mix(b,t,2/3)],
+      room=min((right ? p[2] : b)[0]-(left ? p[0] : b)[0],(right ? p[3] : t)[0]-(left ? p[5] : t)[0]))
+  !left && !right || room<1.25*root_w+min(2.5,0.15*pitch) ? [] :
+  let(n=[for(i=[0:5]) let(d=p[(i+1)%6]-p[i]) [-d[1],d[0]]/norm(d)],
+      inset=[root_inset(j,left ? m : m+1),root_inset(j,m+1),root_inset(j,right ? m+2 : m+1),root_inset(j+1,right ? m+2 : m+1),root_inset(j+1,m+1),root_inset(j+1,left ? m : m+1)])
+  [for(i=[0:5]) let(a=n[(i+5)%6]) p[i]+(a+n[i])*inset[i]/(1+a*n[i])];
+root_cells = roots ? [for(j=[0:rows-1]) [for(c=[0:cols-1]) root_corners(j,c)]] : [];
+root_round = 0.46;
+function root_bend(q,i,t)=let(a=mix(q[i],q[(i+5)%6],root_round),b=mix(q[i],q[(i+1)%6],root_round)) mix(mix(a,q[i],t),mix(q[i],b,t),t);
+function root_edge(q,i,f)=
+  f<root_round && i!=4 ? root_bend(q,i,0.5+f/2/root_round) :
+  f>1-root_round && i!=3 ? root_bend(q,(i+1)%6,0.5-(1-f)/2/root_round) : mix(q[i],q[(i+1)%6],f);
+function root_outline(q,k)=
+  k<nh ? root_edge(q,floor(2*k/nh),2*k/nh%1) : k<nh+nv ? root_edge(q,2,(k-nh)/nv) :
+  k<2*nh+nv ? root_edge(q,3+floor(2*(k-nh-nv)/nh),2*(k-nh-nv)/nh%1) : root_edge(q,5,(k-2*nh-nv)/nv);
+function root_ring(j,i)=let(m=floor(2*i/nh),f=2*i/nh-m)
+  j==0 ? [root_x(m+f),body_z0] : let(p=mix(root_web[j][m],root_web[j][m+1],f)) j==rows ? [p[0],body_z1] : p;
+root_bough = 0.7;
+function root_side(j,c,t)=let(i=c*nh+lean(j),low=root_ring(j,i),top=root_ring(j+1,i),fork=root_web[j+1][2*c+j%2])
+  j<rows-1 ? mix(low,top,t) : t<root_bough ? mix(low,fork,t/root_bough) : mix(fork,top,(t-root_bough)/(1-root_bough));
+function root_border(j,c,k)=let(i=c*nh+lean(j))
+  k<nh ? root_ring(j,i+k) : k<nh+nv ? root_side(j,c+1,(k-nh)/nv) : k<2*nh+nv ? root_ring(j+1,i+nh-(k-nh-nv)) : root_side(j,c,1-(k-2*nh-nv)/nv);
+function root_centre(j,c)=let(i=c*nh+lean(j)+nh/2) mix(root_ring(j,i),root_ring(j+1,i),0.5);
+function on_wall(p)=[p[0]/R*180/PI+twist(p[1]),p[1]];
+function root_q(j,c,k)=let(q=root_cells[j][c]) on_wall(q==[] ? mix(root_border(j,c,k),root_centre(j,c),0.5) : root_outline(q,k));
 function shell_coords()=concat(
- [for(j=[0:rows],i=[0:ring_n-1]) let(z=row_z(j)) [theta(ring_x(i),z),z]],
- [for(j=[0:rows-1],c=[0:cols-1],k=[1:nv-1]) let(z=side_z(j,k/nv)) [theta(c,z),z]],
+ [for(j=[0:rows],i=[0:ring_n-1]) let(z=row_z(j)) roots ? on_wall(root_ring(j,i)) : [theta(ring_x(i),z),z]],
+ [for(j=[0:rows-1],c=[0:cols-1],k=[1:nv-1]) let(z=side_z(j,k/nv)) roots ? on_wall(root_side(j,c,k/nv)) : [theta(c,z),z]],
  [for(j=[0:rows-1],c=[0:cols-1],k=[0:perim-1]) leaf_q(j,c,k)],
- [for(j=[0:rows-1],c=[0:cols-1]) let(z=(row_z(j)+row_z(j+1))/2) [theta(c+0.5,z),z]]);
+ [for(j=[0:rows-1],c=[0:cols-1]) let(z=(row_z(j)+row_z(j+1))/2) roots ? on_wall(root_centre(j,c)) : [theta(c+0.5,z),z]]);
 function strip_faces(j,c,k)=
   let(l=wrap(k+1,perim),a=border_id(j,c,k),b=border_id(j,c,l),d=hole_id(j,c,k),e=hole_id(j,c,l))
   plant_leaf && k<nh/2 ? quad(b,e,d,a) : quad(a,b,e,d);
@@ -460,29 +535,29 @@ module organic_shell() {
    [for(j=[0:rows-1],c=[0:cols-1],k=[0:perim-1])
      let(l=wrap(k+1,perim),d=hole_id(j,c,k),e=hole_id(j,c,l),n=layer_pts)
      each concat(strip_faces(j,c,k),[for(tri=strip_faces(j,c,k)) [tri[0]+n,tri[2]+n,tri[1]+n]],
-        closed_cell(c)?[[d,e,center_id(j,c)],[d+n,center_id(j,c)+n,e+n]]:quad(d,e,e+n,d+n))],
+        closed_cell(j,c)?[[d,e,center_id(j,c)],[d+n,center_id(j,c)+n,e+n]]:quad(d,e,e+n,d+n))],
    [for(i=[0:ring_n-1]) let(a=ring_id(0,i),b=ring_id(0,i+1),n=layer_pts) each quad(a,a+n,b+n,b)],
    [for(i=[0:ring_n-1]) let(a=ring_id(rows,i),b=ring_id(rows,i+1),n=layer_pts) each quad(a,b,b+n,a+n)]);
   mesh(p,f);
 }
 module lower_collar() {
   difference() {
-    bed_cylinder(collar_bottom,ring_n);
+    bed_cylinder(collar_bottom,collar_n);
     socket_cut();
-    profile([[0,socket_top-E],[vault_r,socket_top-E],[section_inner,collar_bottom-0.5],[section_inner,collar_bottom+E],[0,collar_bottom+E]],ring_n);
+    profile([[0,socket_top-E],[vault_r,socket_top-E],[section_inner,collar_bottom-0.5],[section_inner,collar_bottom+E],[0,collar_bottom+E]],collar_n);
   }
 }
 module upper_collar() {
   difference() {
     union() {
-      translate([0,0,section_length-collar_top_h]) cylinder(h=collar_top_h,r=R,$fn=ring_n);
+      translate([0,0,section_length-collar_top_h]) cylinder(h=collar_top_h,r=R,$fn=collar_n);
       male_connector(section_length);
     }
     lower_mark(section_length);
     profile([[0,section_length-collar_top_h-E],[section_inner,section_length-collar_top_h-E],
       [section_inner,section_length-collar_top_h+0.45],[guide_ledge_r,section_length-1.8],
       [guide_ledge_r,section_length-1],[male_bore,section_length-1],
-      [male_bore,section_length+T+E],[0,section_length+T+E]],ring_n);
+      [male_bore,section_length+T+E],[0,section_length+T+E]],collar_n);
   }
 }
 module section() { union() { lower_collar(); organic_shell(); upper_collar(); } }

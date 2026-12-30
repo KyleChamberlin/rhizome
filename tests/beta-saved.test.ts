@@ -55,7 +55,7 @@ test('without a stick there are no stick guides to add', () => {
   );
 });
 test('nothing that decides the fit can change on a printed pole', () => {
-  for (const knob of ['pole', 'floor', 'soil', 'stick', 'pattern', 'back'] as const)
+  for (const knob of ['pole', 'floor', 'soil', 'stick', 'pattern', 'back', 'wall', 'space', 'support'] as const)
     assert.deepEqual(add(start, knob, 80).shape, start);
 });
 

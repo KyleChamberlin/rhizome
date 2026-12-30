@@ -141,12 +141,13 @@ Use one of these before making a new one. They are in `site/beta.html` and `site
 | Next step        | `.big`                 | The one thing to do now                                                                              |
 | Quiet button     | `button`               | Any other action                                                                                     |
 | Switch           | `button[aria-pressed]` | On or off. Green when on. The Beta switch in the header is the one exception                         |
-| Picture choice   | `.plants label`        | One of a few things that look different                                                              |
+| Picture choice   | `.plants label`        | One of a few things that look different. `.patterns label` has the real wall as its picture          |
 | Colour ring      | `.filaments input`     | One of a few colours                                                                                 |
 | Line             | `.line button`         | A topic and its current value. Opens in place, one at a time                                         |
 | Show             | `.show button`         | Puts a thing in the picture away. Never changes the design                                           |
 | Question         | `.ask`                 | Only in the guide. `.free` is only outside it                                                        |
 | Handle and label | `.handle`, `.tag`      | A measurement. Pull it or type it                                                                    |
+| Slider           | `.sliders`             | A choice between less and more that no tape measure can tell. Says in words what it comes to         |
 | Long list        | `.printer select`      | More than about ten choices. Ask for the group first, then show only what is in it                   |
 | Note to mind     | `.warnings`            | Shared by all views; all notes run together in one paragraph. The words are in `words.ts`            |
 | Trouble          | `#problem`             | Something went wrong                                                                                 |

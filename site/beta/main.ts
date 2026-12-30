@@ -29,7 +29,7 @@ import { Confetti } from './confetti.ts';
 import { Garden } from './garden.ts';
 import { HANDLES, type HandleName, Handles, spots } from './handles.ts';
 import { leafPicture, surprisePicture } from './leaves.ts';
-import { MIXED } from './openings.ts';
+import { lattice, MIXED, openShare, WILD_ROOTS, wallPicture } from './openings.ts';
 import { FILAMENTS } from './plastic.ts';
 import { ASSUMED, listed, measured, OTHER, PRINTERS, type Printer, plateOf, sameSize, sizeOf } from './printers.ts';
 import {
@@ -69,13 +69,15 @@ import { cm, footing, PART_NAMES, plainWarnings, plateWarning, standing } from '
 import { Workshop } from './workshop.ts';
 
 const PLACES = ['design', 'print', 'build'] as const;
-const TOPICS = ['plant', 'pot', 'pole', 'stick', 'printer'] as const;
+const TOPICS = ['plant', 'pot', 'pole', 'pattern', 'stick', 'printer'] as const;
 type Place = (typeof PLACES)[number];
 type Topic = (typeof TOPICS)[number];
 type View = Place | Topic;
 const QUESTIONS: readonly View[] = ['plant', 'pot', 'pole', 'printer'];
 const FIXED_IN_THE_GUIDE: readonly HandleName[] = ['pole', 'water'];
-const NOT_WHEN_ADDING: readonly Topic[] = ['pot', 'stick'];
+const NOT_WHEN_ADDING: readonly Topic[] = ['pot', 'pattern', 'stick'];
+const SLIDERS = ['space', 'support', 'closed'] as const;
+const PERCENT_DEG = 3.6;
 const KEEP_EVERY_S = 1;
 const NARROW = 480;
 const SURPRISE = 'surprise';
@@ -228,8 +230,10 @@ function start(stage: Stage, planner: Planner) {
   stage.onResize = resized;
 
   const openings = () => {
-    const { leaf_shape } = shape.config;
+    const { leaf_shape, wall_pattern } = shape.config;
     if (owned) return 'New sections keep the openings of the ones you have.';
+    if (wall_pattern === WILD_ROOTS)
+      return 'The pole has wild roots instead of leaves. You can change that under “Pole pattern”.';
     if (leaf_shape === MIXED) return 'Every opening in the pole gets a different leaf.';
     if (!leaf_shape) return 'The openings in this pole have the classic leaf shape.';
     return 'The openings in the pole get the shape of its leaf.';
@@ -272,6 +276,7 @@ function start(stage: Stage, planner: Planner) {
       plant: surprise ? 'Surprise me' : SPECIES[garden.plant.id].name,
       pot: `${cm(config.pot_bottom_d)}, ${cm(config.soil_height)} deep`,
       pole: `${cm(config.section_count * config.section_length)} tall, ${cm(config.pole_d)} thick`,
+      pattern: `${config.wall_pattern === WILD_ROOTS ? 'Wild roots' : config.leaf_shape === MIXED ? 'Mixed leaves' : 'Leaves'}${config.closed_back_deg ? `, ${Math.round(config.closed_back_deg / PERCENT_DEG)}% closed` : ''}`,
       stick: config.reinforcement ? `${asMeasured(config.rod_d)} cm thick` : 'None',
       printer: !printer ? 'Not chosen yet' : listed(printer) ? `${printer.brand} ${printer.model}` : 'My own size',
     };
@@ -308,7 +313,7 @@ function start(stage: Stage, planner: Planner) {
       $('sum').textContent = `${footing(plan, shape.opening)} ${standing(plan, shape.opening)}`;
     },
     pole() {
-      const { section_count, section_length, closed_back_deg } = shape.config;
+      const { section_count, section_length } = shape.config;
       $('sum').textContent = owned
         ? news()
         : `${section_count} climbing ${section_count === 1 ? 'section' : 'sections'} of ${cm(section_length)}. The tank gives about ${Math.round(plan.dimensions.usable_ml)} ml of water.`;
@@ -316,8 +321,44 @@ function start(stage: Stage, planner: Planner) {
       $('poleLead').textContent = owned
         ? `Each new section adds ${cm(section_length)}, the same as the ones you have.`
         : 'Pull the pole as tall as you like. Your plant will follow.';
-      $('poleChoices').hidden = Boolean(owned);
-      $('back').setAttribute('aria-pressed', String(closed_back_deg > 0));
+    },
+    pattern() {
+      const { config } = shape,
+        roots = config.wall_pattern === WILD_ROOTS,
+        closed = Math.round(config.closed_back_deg / PERCENT_DEG),
+        shut = !lattice(config).openColumns;
+      for (const input of $('patterns').querySelectorAll('input')) {
+        input.checked = Number(input.value) === config.wall_pattern;
+        sure(sure(input.parentElement, 'The tile').querySelector('path'), 'Its picture').setAttribute(
+          'd',
+          wallPicture({ ...config, wall_pattern: Number(input.value) }),
+        );
+      }
+      const now = {
+        space: { value: config.gap_width, text: `about ${cm(config.gap_width)} wide` },
+        support: { value: config.branch_width, text: `branches of about ${cm(config.branch_width)}` },
+        closed: {
+          value: closed,
+          text: shut ? 'Closed all round' : closed ? `${closed}% closed` : 'Open all round',
+        },
+      };
+      for (const name of SLIDERS) {
+        const input = the(name, HTMLInputElement),
+          { value, text } = now[name];
+        input.value = String(value);
+        input.setAttribute('aria-valuetext', text);
+        sure($(`${name}Field`).querySelector('span'), name).textContent = text;
+      }
+      $('spaceField').hidden = !roots;
+      $('supportField').hidden = !roots;
+      const facts = [
+        shut
+          ? 'The wall is closed all the way round, so no root can get in.'
+          : `About ${Math.round(openShare(config) * 100)}% of each climbing section is open.`,
+        roots ? 'Thinner branches use less plastic and carry less. Nobody has tested yet how much.' : openings(),
+        closed && !shut ? 'The closed part is at the back, and the moss behind it stays moist longer.' : '',
+      ];
+      $('sum').textContent = facts.filter(Boolean).join(' ');
     },
     stick() {
       const { reinforcement, rod_d } = shape.config;
@@ -510,6 +551,7 @@ function start(stage: Stage, planner: Planner) {
       $(`${name}Step`).hidden = name !== step;
     }
     $(`${step}Step`).append($('sum'), $('warnings'));
+    if (step === 'pattern') $('closedField').after($('warnings'));
     if (step === 'print') $('problem').before($('printerFields'));
     if (step === 'printer') $('sum').before($('printerFields'));
     handles.show(step, owned ? FIXED_ON_A_PRINTED_POLE : free ? [] : FIXED_IN_THE_GUIDE);
@@ -545,7 +587,8 @@ function start(stage: Stage, planner: Planner) {
     tape.group.visible = measuring;
     stage.steady = measuring;
     garden.pole.seeThrough(step === 'stick');
-    garden.reveal(free && !building ? shown : EVERYTHING);
+    const showing = free && !building ? shown : EVERYTHING;
+    garden.reveal(step === 'pattern' ? { ...showing, plant: false } : showing);
     if (building) return;
     builder.close();
     garden.openPot(step === 'pot' || (free && !shown.soil) ? 1 : 0);
@@ -749,7 +792,24 @@ function start(stage: Stage, planner: Planner) {
     pull('pattern', (shape.config.organic_seed + 137) % 1000);
     garden.nudge('pole', 8);
   });
-  $('back').addEventListener('click', () => pull('back', shape.config.closed_back_deg ? 0 : 120));
+  for (const input of $('patterns').querySelectorAll('input'))
+    input.addEventListener('change', () => {
+      pull('wall', Number(input.value));
+      paint();
+    });
+  const slide = { space: 'space', support: 'support', closed: 'back' } as const;
+  for (const name of SLIDERS) {
+    const input = the(name, HTMLInputElement);
+    input.addEventListener('input', () => {
+      const quiet = $('warnings').hidden;
+      pull(slide[name], input.valueAsNumber * (name === 'closed' ? PERCENT_DEG : 1));
+      paint();
+      if (quiet) $('warnings').scrollIntoView({ block: 'nearest' });
+    });
+    input.addEventListener('change', () => {
+      refit = true;
+    });
+  }
   $('stick').addEventListener('click', () => pull('stick', shape.config.reinforcement ? 0 : shape.config.rod_d));
   const stickInput = the('stickInput', HTMLInputElement);
   stickInput.addEventListener('change', () => {
@@ -996,7 +1056,8 @@ function start(stage: Stage, planner: Planner) {
     }
     if (refit) {
       refit = false;
-      reframe();
+      if (step === 'pattern') frameCamera();
+      else reframe();
     }
     if (!handles.held) edgeWatch = 0;
     garden.update(time, tick);

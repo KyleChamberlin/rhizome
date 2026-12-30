@@ -25,6 +25,10 @@ const sections = {
   mixed: { ...DEFAULT, section_length: 150, leaf_shape: 8 },
   monstera: { ...PRESETS.large, leaf_shape: 1 },
   heart: { ...PRESETS.test, leaf_shape: 6 },
+  roots: { ...DEFAULT, wall_pattern: 1 },
+  'airy-roots': { ...PRESETS.large, wall_pattern: 1, gap_width: 35, branch_width: 3, closed_back_deg: 198 },
+  'small-roots': { ...PRESETS.small, wall_pattern: 1, gap_width: 10, branch_width: 8, organic_seed: 291 },
+  closed: { ...DEFAULT, section_length: 100, closed_back_deg: 360 },
 };
 const parts: { file: string; size: Size; args: string[] }[] = [];
 for (const [name, config] of Object.entries({ ...designs, ...sections })) {

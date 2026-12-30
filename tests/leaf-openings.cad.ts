@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { lattice, plantOpening } from '../site/beta/openings.ts';
+import { wall } from '../site/beta/openings.ts';
 import { type Config, DEFAULT, PRESETS, referencePlan } from '../site/model.ts';
 import { isList, sure } from '../site/typed.ts';
 import { evaluate } from './cad-engine.ts';
@@ -97,24 +97,54 @@ test('every plant gives another opening, and the mix changes with the pattern', 
   assert.notEqual(await mix(1), await mix(2));
 });
 
-test('the live sketch draws the same openings as the CAD file', async () => {
-  for (const pole of Object.values(poles))
-    for (const leaf_shape of SHAPES) {
-      const design = { ...pole, leaf_shape, closed_back_deg: 90 },
-        { columns, rows } = lattice(design);
-      const echo = await evaluate(
-        design,
-        'lid',
-        'for(j=[0:rows-1],c=[0:cols-1]) echo(closed=closed_cell(c),opening=[for(k=[0:perim-1]) let(q=leaf_q(j,c,k)) [(q[0]-twist(q[1]))*cols/360+0.5,q[1]]]);',
-      );
-      const drawn = [...echo.matchAll(/closed = (\w+), opening = (\[.*\])/g)];
-      assert.equal(drawn.length, rows * columns);
-      for (const [i, [, closed, points]] of drawn.entries()) {
-        const { leaf } = plantOpening(design, Math.floor(i / columns), i % columns, closed === 'true', 12, 48);
-        for (const [k, [x, z]] of pointsOf(sure(points)).entries()) {
-          const [leafX, leafZ] = sure(leaf[k]);
-          assert(Math.hypot(x - leafX, z - leafZ) < 0.001, `leaf ${leaf_shape}, opening ${i}, point ${k}`);
+const LEAF_SAMPLES = { across: 12, up: 48 };
+const CLASSIC_SAMPLES = { across: 8, up: 8 };
+const ROOT_SAMPLES = { across: 12, up: 10 };
+const ROOTS = { wall_pattern: 1 };
+const drawnBy = async (design: Config) => {
+  const echo = await evaluate(
+    design,
+    'lid',
+    'for(j=[0:rows-1],c=[0:cols-1]) echo(closed=closed_cell(j,c),opening=[for(k=[0:perim-1]) let(q=leaf_q(j,c,k)) [q[0]-twist(q[1]),q[1]]]);',
+  );
+  return [...echo.matchAll(/closed = (\w+), opening = (\[.*\])/g)].map(([, closed, points]) => ({
+    closed: closed === 'true',
+    points: pointsOf(sure(points)),
+  }));
+};
+for (const closed_back_deg of [0, 18, 90, 234, 324, 360])
+  test(`the live sketch draws the same openings as the CAD file with ${closed_back_deg} degrees closed`, async () => {
+    for (const [name, pole] of Object.entries(poles))
+      for (const cut of [...[0, ...SHAPES].map((leaf_shape) => ({ leaf_shape })), ROOTS]) {
+        const design = { ...pole, ...cut, closed_back_deg },
+          samples = design.wall_pattern ? ROOT_SAMPLES : design.leaf_shape ? LEAF_SAMPLES : CLASSIC_SAMPLES,
+          drawn = await drawnBy(design),
+          sketched = wall(design, samples);
+        assert.equal(drawn.length, sketched.length);
+        for (const [i, { closed, points }] of drawn.entries()) {
+          const { hole, centre } = sure(sketched[i]);
+          assert.equal(Boolean(centre), closed);
+          for (const [k, [x, z]] of points.entries()) {
+            const [holeX, holeZ] = sure(hole[k]);
+            assert(
+              Math.hypot(x - holeX, z - holeZ) < 0.001,
+              `${name} ${JSON.stringify(cut)}, opening ${i}, point ${k}`,
+            );
+          }
         }
       }
-    }
-});
+  });
+for (const [name, pole] of Object.entries(poles))
+  for (const closed_back_deg of [0, 120, 300])
+    test(`${name} pole, wild roots, ${closed_back_deg} degrees closed: the surface has no folds`, async () => {
+      for (const organic_seed of [17, 291]) {
+        const echo = await evaluate(
+          { ...pole, ...ROOTS, closed_back_deg, organic_seed },
+          'lid',
+          'flat=[for(q=shell_coords()) [(q[0]-twist(q[1]))*R*PI/180,q[1]]]; for(j=[0:rows-1],c=[0:cols-2],k=[0:perim-1]) for(f=strip_faces(j,c,k)) if(max([for(i=f) flat[i][0]])-min([for(i=f) flat[i][0]])<PI*R) echo(turn=cross(flat[f[1]]-flat[f[0]],flat[f[2]]-flat[f[0]]));',
+        );
+        const turns = [...echo.matchAll(/turn = (\S+)/g)].map(([, turn]) => Number(turn));
+        assert(turns.length > 300);
+        assert(Math.min(...turns) > 1e-5, `${turns.filter((turn) => turn <= 1e-5).length} folded triangles`);
+      }
+    });

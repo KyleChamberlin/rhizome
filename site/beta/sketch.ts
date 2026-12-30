@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Config, Dimensions, PartId, Plan } from '../model.ts';
 import { sure } from '../typed.ts';
-import { lattice, plantOpening } from './openings.ts';
+import { LEAVES, lattice, type Spot, wall } from './openings.ts';
 
 export type Outline = [radius: number, height: number][];
 
@@ -114,15 +114,16 @@ const foot = (r: number, reach: number, axis: number, rod: number) => {
   return solid(plate, ...[boss, ...posts].map((part) => part.translate(axis, 0, 0)));
 };
 
-const ACROSS = 6;
-const UP = 32;
+const LEAF_SAMPLES = { across: 6, up: 32 };
+const PLAIN_SAMPLES = { across: 8, up: 8 };
 
 const shell = (config: Config) => {
-  const { pole_d, closed_back_deg, organic_seed, bark_relief, leaf_shape } = config,
+  const { pole_d, organic_seed, bark_relief, leaf_shape, wall_pattern } = config,
     r = pole_d / 2,
-    { bottom, tall, columns, rows, pitch, rowTall } = lattice(config),
-    sides = 9,
-    around = leaf_shape ? 2 * (ACROSS + UP) : sides * 4;
+    { bottom, tall } = lattice(config),
+    leafy = leaf_shape > 0 && wall_pattern === LEAVES,
+    samples = leafy ? LEAF_SAMPLES : PLAIN_SAMPLES,
+    around = 2 * (samples.across + samples.up);
   const wave = (degrees: number) => Math.sin(radians(degrees));
   const along = (z: number) => share((z - bottom) / tall);
   const twist = (z: number) =>
@@ -135,8 +136,8 @@ const shell = (config: Config) => {
     normals: number[] = [],
     index: number[] = [];
   const pair = <T>(make: (inner: boolean) => T): [outer: T, inner: T] => [make(false), make(true)];
-  const put = (x: number, z: number, inner: boolean, normal?: [number, number]) => {
-    const a = ((x - 0.5) * 360) / columns + twist(z),
+  const put = ([degrees, z]: Spot, inner: boolean, normal?: [number, number]) => {
+    const a = degrees + twist(z),
       out = r - 0.18 - relief(a, z) - (inner ? 2.8 : 0),
       c = Math.cos(radians(a)),
       s = Math.sin(radians(a));
@@ -145,67 +146,39 @@ const shell = (config: Config) => {
     else normals.push(inner ? -c : c, inner ? -s : s, 0);
     return places.length / 3 - 1;
   };
-  for (let row = 0; row < rows; row++)
-    for (let column = 0; column < columns; column++) {
-      const v = wave(73 * row + 109 * column + organic_seed),
-        w = wave(151 * row - 67 * column + organic_seed),
-        h = rowTall * (0.78 + 0.035 * v),
-        wide = Math.min(pitch - 7.3, h * 0.46) * (0.88 + 0.05 * (1 + w)),
-        backAngle = Math.abs((((column * 360) / columns + 180) % 360) - 180),
-        closed = closed_back_deg > 0 && backAngle < closed_back_deg / 2,
-        { edge, leaf } = leaf_shape ? plantOpening(config, row, column, closed, ACROSS, UP) : { edge: [], leaf: [] };
-      for (let k = 0; k < around && !leaf_shape; k++) {
-        const side = Math.floor(k / sides),
-          t = (k % sides) / sides,
-          corners = [
-            [t, 0],
-            [1, t],
-            [1 - t, 1],
-            [0, 1 - t],
-          ] satisfies [number, number][],
-          [x, y] = sure(corners[side]),
-          phi = Math.atan2(y - 0.5, x - 0.5),
-          up = (1 + Math.sin(phi)) / 2,
-          sway = Math.min(1, h / 50) * (0.55 * wave(360 * up + 90 * v) + 0.4 * v * (2 * up - 1)),
-          half = (wide / 2) * Math.max(0, wave(180 * up)) ** 1.06;
-        edge.push([column + x, bottom + (row + y) * rowTall]);
-        leaf.push([
-          column + 0.5 + (sway + (Math.cos(phi) >= 0 ? 1 : -1) * half) / pitch,
-          bottom + (row + 0.5 + 0) * rowTall + (up - 0.5) * h + 0.55 * v,
-        ]);
+  for (const { edge, hole, centre } of wall(config, samples)) {
+    const rings = pair((inner) => {
+      const placed = (ring: Spot[]) => ring.map((spot) => put(spot, inner));
+      return [placed(edge), placed(hole)] satisfies [number[], number[]];
+    });
+    const middle = hole.map((spot, k): [number, number] => {
+      const [bx, bz] = sure(hole[(k + around - 1) % around]),
+        [cx, cz] = sure(hole[(k + 1) % around]),
+        dx = radians(cx - bx) * r,
+        dz = cz - bz,
+        size = Math.hypot(dx, dz) || 1;
+      return [put(spot, false, [-dz / size, dx / size]), put(spot, true, [-dz / size, dx / size])];
+    });
+    const centres = centre ? pair((inner) => put(centre, inner)) : null;
+    for (let k = 0; k < around; k++) {
+      const n = (k + 1) % around;
+      for (const [inner, [outerRing, innerRing]] of rings.entries()) {
+        const from = sure(outerRing[k]),
+          to = sure(outerRing[n]),
+          innerFrom = sure(innerRing[k]),
+          innerTo = sure(innerRing[n]),
+          quad: [number, number, number, number] =
+            leafy && k < samples.across / 2 ? [to, innerTo, innerFrom, from] : [from, to, innerTo, innerFrom];
+        if (inner) quad.reverse();
+        index.push(quad[0], quad[1], quad[2], quad[0], quad[2], quad[3]);
+        if (centres) index.push(...(inner ? [innerTo, innerFrom, centres[1]] : [innerFrom, innerTo, centres[0]]));
       }
-      const rings = pair((inner) => {
-        const placed = (ring: typeof leaf) => ring.map(([x, z]) => put(x, z, inner));
-        return [placed(edge), placed(leaf)] satisfies [number[], number[]];
-      });
-      const middle = leaf.map(([x, z], k): [number, number] => {
-        const [bx, bz] = sure(leaf[(k + around - 1) % around]),
-          [cx, cz] = sure(leaf[(k + 1) % around]),
-          dx = (cx - bx) * pitch,
-          dz = cz - bz,
-          size = Math.hypot(dx, dz) || 1;
-        return [put(x, z, false, [-dz / size, dx / size]), put(x, z, true, [-dz / size, dx / size])];
-      });
-      const centres = closed ? pair((inner) => put(column + 0.5, bottom + (row + 0.5) * rowTall, inner)) : null;
-      for (let k = 0; k < around; k++) {
-        const n = (k + 1) % around;
-        for (const [inner, [outerRing, innerRing]] of rings.entries()) {
-          const from = sure(outerRing[k]),
-            to = sure(outerRing[n]),
-            innerFrom = sure(innerRing[k]),
-            innerTo = sure(innerRing[n]),
-            quad: [number, number, number, number] =
-              leaf_shape && k < ACROSS / 2 ? [to, innerTo, innerFrom, from] : [from, to, innerTo, innerFrom];
-          if (inner) quad.reverse();
-          index.push(quad[0], quad[1], quad[2], quad[0], quad[2], quad[3]);
-          if (centres) index.push(...(inner ? [innerTo, innerFrom, centres[1]] : [innerFrom, innerTo, centres[0]]));
-        }
-        if (closed) continue;
-        const [a, b] = sure(middle[k]),
-          [c, d] = sure(middle[n]);
-        index.push(a, c, d, a, d, b);
-      }
+      if (centres) continue;
+      const [a, b] = sure(middle[k]),
+        [c, d] = sure(middle[n]);
+      index.push(a, c, d, a, d, b);
     }
+  }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(places, 3));
   geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
@@ -292,7 +265,17 @@ const SHAPES: Record<PartId, (config: Config, dimensions: Dimensions) => THREE.B
 const NEEDS: Record<PartId, (config: Config, dimensions: Dimensions) => number[]> = {
   anchor: (c, d) => [c.pole_d, d.anchor_d, d.anchor_x, c.reinforcement ? c.rod_d : 0],
   base: (c, d) => [c.pole_d, d.base_h],
-  section: (c) => [c.pole_d, c.section_length, c.closed_back_deg, c.organic_seed, c.bark_relief, c.leaf_shape],
+  section: (c) => [
+    c.pole_d,
+    c.section_length,
+    c.closed_back_deg,
+    c.wall_pattern,
+    c.gap_width,
+    c.branch_width,
+    c.organic_seed,
+    c.bark_relief,
+    c.leaf_shape,
+  ],
   reservoir: (c) => [c.pole_d, c.reservoir_height],
   lid: (c) => [c.pole_d],
   test_male: (c) => [c.pole_d],

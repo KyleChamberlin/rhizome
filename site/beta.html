@@ -143,18 +143,63 @@
             <div id="poleStep">
               <h1 class="ask">Let it <em>climb</em></h1>
               <p class="lead" id="poleLead"></p>
-              <div class="free" id="poleChoices">
-                <div class="choices">
-                  <button type="button" id="shuffle">Shuffle the leaf pattern</button>
-                  <button type="button" id="back" aria-pressed="false">Closed back, stays moist longer</button>
-                </div>
-              </div>
               <div
                 class="filaments free"
                 id="filaments"
                 role="radiogroup"
                 aria-label="Plastic colour, for the look only"
               ></div>
+            </div>
+          </div>
+          <div id="patternTopic" class="topic">
+            <h2 class="line free">
+              <button type="button" id="patternLine" aria-expanded="false" aria-controls="patternStep">
+                <b>Pole pattern</b> <span id="patternValue"></span>
+              </button>
+            </h2>
+            <div id="patternStep">
+              <div class="patterns" id="patterns" role="radiogroup" aria-label="Pole pattern">
+                <label
+                  ><input type="radio" name="wall" value="0" checked>
+                  <svg viewBox="0 0 90 60" aria-hidden="true"><path /></svg>
+                  Leaves of your plant</label
+                >
+                <label
+                  ><input type="radio" name="wall" value="1">
+                  <svg viewBox="0 0 90 60" aria-hidden="true"><path /></svg>
+                  Wild roots</label
+                >
+              </div>
+              <div class="sliders">
+                <label id="spaceField"
+                  ><b>Empty space</b> <span></span><input
+                    type="range"
+                    id="space"
+                    min="10"
+                    max="35"
+                    aria-label="Empty space"
+                  ></label
+                >
+                <label id="supportField"
+                  ><b>Support</b> <span></span><input
+                    type="range"
+                    id="support"
+                    min="3"
+                    max="8"
+                    aria-label="Support"
+                  ></label
+                >
+                <label id="closedField"
+                  ><b>Closed part of the wall</b> <span></span><input
+                    type="range"
+                    id="closed"
+                    min="0"
+                    max="100"
+                    aria-label="Closed part of the wall"
+                  ></label
+                >
+              </div>
+              <div class="choices"><button type="button" id="shuffle">Shuffle the pattern</button></div>
             </div>
           </div>
           <div id="stickTopic" class="topic">

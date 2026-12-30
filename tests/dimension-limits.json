@@ -179,14 +179,14 @@
     "refused": -1
   },
   {
-    "limit": "largest closed back",
+    "limit": "wall closed all the way round",
     "part": "section",
     "design": {
       "section_length": 60
     },
     "vary": "closed_back_deg",
-    "accepted": 180,
-    "refused": 181
+    "accepted": 360,
+    "refused": 360.1
   },
   {
     "limit": "lowest reservoir on an 80 mm pole",
@@ -234,5 +234,45 @@
     "vary": "anchor_bias",
     "accepted": 1,
     "refused": 2
+  },
+  {
+    "limit": "last wall pattern",
+    "part": "lid",
+    "design": {},
+    "vary": "wall_pattern",
+    "accepted": 1,
+    "refused": 2
+  },
+  {
+    "limit": "smallest opening between branches",
+    "part": "lid",
+    "design": {},
+    "vary": "gap_width",
+    "accepted": 10,
+    "refused": 9.9
+  },
+  {
+    "limit": "largest opening between branches",
+    "part": "lid",
+    "design": {},
+    "vary": "gap_width",
+    "accepted": 35,
+    "refused": 35.1
+  },
+  {
+    "limit": "thinnest branch",
+    "part": "lid",
+    "design": {},
+    "vary": "branch_width",
+    "accepted": 3,
+    "refused": 2.9
+  },
+  {
+    "limit": "thickest branch",
+    "part": "lid",
+    "design": {},
+    "vary": "branch_width",
+    "accepted": 8,
+    "refused": 8.1
   }
 ]

@@ -34,6 +34,9 @@
         "reinforcement": true,
         "rod_d": 25.4,
         "closed_back_deg": 0,
+        "wall_pattern": 0,
+        "gap_width": 22,
+        "branch_width": 5,
         "organic_seed": 17,
         "leaf_shape": 0,
         "lock_radial_gap": 0.35,
@@ -145,6 +148,9 @@
         "reinforcement": false,
         "rod_d": 25.4,
         "closed_back_deg": 0,
+        "wall_pattern": 0,
+        "gap_width": 22,
+        "branch_width": 5,
         "organic_seed": 17,
         "leaf_shape": 0,
         "lock_radial_gap": 0.35,
@@ -250,6 +256,9 @@
         "reinforcement": true,
         "rod_d": 25.4,
         "closed_back_deg": 135,
+        "wall_pattern": 0,
+        "gap_width": 22,
+        "branch_width": 5,
         "organic_seed": 17,
         "leaf_shape": 0,
         "lock_radial_gap": 0.35,
@@ -364,6 +373,9 @@
         "reinforcement": true,
         "rod_d": 25.4,
         "closed_back_deg": 0,
+        "wall_pattern": 0,
+        "gap_width": 22,
+        "branch_width": 5,
         "organic_seed": 17,
         "leaf_shape": 0,
         "lock_radial_gap": 0.35,
@@ -475,6 +487,9 @@
         "reinforcement": true,
         "rod_d": 25.4,
         "closed_back_deg": 0,
+        "wall_pattern": 0,
+        "gap_width": 22,
+        "branch_width": 5,
         "organic_seed": 17,
         "leaf_shape": 0,
         "lock_radial_gap": 0.35,
@@ -586,6 +601,9 @@
         "reinforcement": true,
         "rod_d": 25.4,
         "closed_back_deg": 0,
+        "wall_pattern": 0,
+        "gap_width": 22,
+        "branch_width": 5,
         "organic_seed": 17,
         "leaf_shape": 0,
         "lock_radial_gap": 0.35,
@@ -697,6 +715,9 @@
         "reinforcement": true,
         "rod_d": 25.4,
         "closed_back_deg": 0,
+        "wall_pattern": 0,
+        "gap_width": 22,
+        "branch_width": 5,
         "organic_seed": 17,
         "leaf_shape": 0,
         "lock_radial_gap": 0.35,
@@ -808,6 +829,9 @@
         "reinforcement": true,
         "rod_d": 25.4,
         "closed_back_deg": 0,
+        "wall_pattern": 0,
+        "gap_width": 22,
+        "branch_width": 5,
         "organic_seed": 17,
         "leaf_shape": 0,
         "lock_radial_gap": 0.35,
@@ -922,6 +946,9 @@
         "reinforcement": true,
         "rod_d": 25.4,
         "closed_back_deg": 0,
+        "wall_pattern": 0,
+        "gap_width": 22,
+        "branch_width": 5,
         "organic_seed": 17,
         "leaf_shape": 0,
         "lock_radial_gap": 0.35,
@@ -1033,6 +1060,9 @@
         "reinforcement": true,
         "rod_d": 25.4,
         "closed_back_deg": 0,
+        "wall_pattern": 0,
+        "gap_width": 22,
+        "branch_width": 5,
         "organic_seed": 17,
         "leaf_shape": 0,
         "lock_radial_gap": 0.35,
@@ -1147,6 +1177,9 @@
         "reinforcement": true,
         "rod_d": 25.4,
         "closed_back_deg": 0,
+        "wall_pattern": 0,
+        "gap_width": 22,
+        "branch_width": 5,
         "organic_seed": 17,
         "leaf_shape": 0,
         "lock_radial_gap": 0.35,
@@ -1258,6 +1291,9 @@
         "reinforcement": true,
         "rod_d": 25.4,
         "closed_back_deg": 0,
+        "wall_pattern": 0,
+        "gap_width": 22,
+        "branch_width": 5,
         "organic_seed": 17,
         "leaf_shape": 0,
         "lock_radial_gap": 0.35,
@@ -1267,7 +1303,7 @@
         "bed_y": 220,
         "bed_z": 250
       },
-      "errors": ["Section count, organic seed, leaf shape and pole position must be integers."],
+      "errors": ["Section count, organic seed, leaf shape, wall pattern and pole position must be integers."],
       "warnings": ["Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."],
       "dimensions": {
         "anchor_d": 177,
@@ -1369,6 +1405,9 @@
         "reinforcement": false,
         "rod_d": 25.4,
         "closed_back_deg": 0,
+        "wall_pattern": 0,
+        "gap_width": 22,
+        "branch_width": 5,
         "organic_seed": 17,
         "leaf_shape": 0,
         "lock_radial_gap": 0.35,
@@ -1478,6 +1517,9 @@
         "reinforcement": true,
         "rod_d": 10,
         "closed_back_deg": 0,
+        "wall_pattern": 0,
+        "gap_width": 22,
+        "branch_width": 5,
         "organic_seed": 17,
         "leaf_shape": 0,
         "lock_radial_gap": 0.35,
@@ -1591,6 +1633,9 @@
         "reinforcement": true,
         "rod_d": 25.4,
         "closed_back_deg": 0,
+        "wall_pattern": 0,
+        "gap_width": 22,
+        "branch_width": 5,
         "organic_seed": 17,
         "leaf_shape": 0,
         "lock_radial_gap": 0.35,
@@ -1704,6 +1749,9 @@
         "reinforcement": false,
         "rod_d": 10,
         "closed_back_deg": 0,
+        "wall_pattern": 0,
+        "gap_width": 22,
+        "branch_width": 5,
         "organic_seed": 17,
         "leaf_shape": 0,
         "lock_radial_gap": 0.35,
@@ -1811,6 +1859,9 @@
         "reinforcement": true,
         "rod_d": 25.4,
         "closed_back_deg": 0,
+        "wall_pattern": 0,
+        "gap_width": 22,
+        "branch_width": 5,
         "organic_seed": 17,
         "leaf_shape": 0,
         "lock_radial_gap": 0.35,
@@ -1820,11 +1871,368 @@
         "bed_y": 220,
         "bed_z": 250
       },
-      "errors": ["Section count, organic seed, leaf shape and pole position must be integers."],
+      "errors": ["Section count, organic seed, leaf shape, wall pattern and pole position must be integers."],
       "warnings": ["Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."],
       "dimensions": {
         "anchor_d": 177,
         "anchor_x": 26.25,
+        "base_h": 96,
+        "connector_engagement": 18,
+        "guide_rest": 4.85,
+        "total_h": 587.4,
+        "capacity_ml": 243.15035170088282,
+        "usable_ml": 216.72955748419267,
+        "min_soil_h": 56,
+        "min_section_h": 39.4,
+        "min_reservoir_h": 40
+      },
+      "parts": [
+        {
+          "id": "anchor",
+          "qty": 1,
+          "size": [177, 177, 24],
+          "fits": true
+        },
+        {
+          "id": "base",
+          "qty": 1,
+          "size": [65, 65, 114],
+          "fits": true
+        },
+        {
+          "id": "section",
+          "qty": 2,
+          "size": [65, 65, 198],
+          "fits": true
+        },
+        {
+          "id": "reservoir",
+          "qty": 1,
+          "size": [65, 65, 123],
+          "fits": true
+        },
+        {
+          "id": "lid",
+          "qty": 1,
+          "size": [67.5, 65, 6.8],
+          "fits": true
+        },
+        {
+          "id": "rod_guide",
+          "qty": 2,
+          "size": [48.1, 48.1, 6],
+          "fits": true
+        },
+        {
+          "id": "test_male",
+          "qty": 1,
+          "size": [65, 65, 21],
+          "fits": true
+        },
+        {
+          "id": "test_female",
+          "qty": 1,
+          "size": [65, 65, 21],
+          "fits": true
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "pot_bottom_d": 180,
+      "pot_path_min_d": 0,
+      "anchor_d_override": 0,
+      "soil_height": 120,
+      "pole_d": 65,
+      "section_length": 180,
+      "section_count": 2,
+      "reservoir_height": 105,
+      "reinforcement": true,
+      "rod_d": 25.4,
+      "closed_back_deg": 324,
+      "organic_seed": 17,
+      "lock_radial_gap": 0.35,
+      "lock_squeeze": 0.1,
+      "bark_relief": 1.15,
+      "bed_x": 220,
+      "bed_y": 220,
+      "bed_z": 250,
+      "wall_pattern": 1,
+      "gap_width": 30,
+      "branch_width": 3
+    },
+    "expected": {
+      "config": {
+        "pot_bottom_d": 180,
+        "pot_path_min_d": 0,
+        "anchor_d_override": 0,
+        "anchor_bias": 1,
+        "soil_height": 120,
+        "pole_d": 65,
+        "section_length": 180,
+        "section_count": 2,
+        "reservoir_height": 105,
+        "reinforcement": true,
+        "rod_d": 25.4,
+        "closed_back_deg": 324,
+        "wall_pattern": 1,
+        "gap_width": 30,
+        "branch_width": 3,
+        "organic_seed": 17,
+        "leaf_shape": 0,
+        "lock_radial_gap": 0.35,
+        "lock_squeeze": 0.1,
+        "bark_relief": 1.15,
+        "bed_x": 220,
+        "bed_y": 220,
+        "bed_z": 250
+      },
+      "errors": [],
+      "warnings": ["Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion."],
+      "dimensions": {
+        "anchor_d": 177,
+        "anchor_x": 52.5,
+        "base_h": 96,
+        "connector_engagement": 18,
+        "guide_rest": 4.85,
+        "total_h": 587.4,
+        "capacity_ml": 243.15035170088282,
+        "usable_ml": 216.72955748419267,
+        "min_soil_h": 56,
+        "min_section_h": 39.4,
+        "min_reservoir_h": 40
+      },
+      "parts": [
+        {
+          "id": "anchor",
+          "qty": 1,
+          "size": [177, 177, 24],
+          "fits": true
+        },
+        {
+          "id": "base",
+          "qty": 1,
+          "size": [65, 65, 114],
+          "fits": true
+        },
+        {
+          "id": "section",
+          "qty": 2,
+          "size": [65, 65, 198],
+          "fits": true
+        },
+        {
+          "id": "reservoir",
+          "qty": 1,
+          "size": [65, 65, 123],
+          "fits": true
+        },
+        {
+          "id": "lid",
+          "qty": 1,
+          "size": [67.5, 65, 6.8],
+          "fits": true
+        },
+        {
+          "id": "rod_guide",
+          "qty": 2,
+          "size": [48.1, 48.1, 6],
+          "fits": true
+        },
+        {
+          "id": "test_male",
+          "qty": 1,
+          "size": [65, 65, 21],
+          "fits": true
+        },
+        {
+          "id": "test_female",
+          "qty": 1,
+          "size": [65, 65, 21],
+          "fits": true
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "pot_bottom_d": 180,
+      "pot_path_min_d": 0,
+      "anchor_d_override": 0,
+      "soil_height": 120,
+      "pole_d": 65,
+      "section_length": 180,
+      "section_count": 2,
+      "reservoir_height": 105,
+      "reinforcement": true,
+      "rod_d": 25.4,
+      "closed_back_deg": 324.1,
+      "organic_seed": 17,
+      "lock_radial_gap": 0.35,
+      "lock_squeeze": 0.1,
+      "bark_relief": 1.15,
+      "bed_x": 220,
+      "bed_y": 220,
+      "bed_z": 250,
+      "wall_pattern": 1,
+      "gap_width": 30,
+      "branch_width": 3
+    },
+    "expected": {
+      "config": {
+        "pot_bottom_d": 180,
+        "pot_path_min_d": 0,
+        "anchor_d_override": 0,
+        "anchor_bias": 1,
+        "soil_height": 120,
+        "pole_d": 65,
+        "section_length": 180,
+        "section_count": 2,
+        "reservoir_height": 105,
+        "reinforcement": true,
+        "rod_d": 25.4,
+        "closed_back_deg": 324.1,
+        "wall_pattern": 1,
+        "gap_width": 30,
+        "branch_width": 3,
+        "organic_seed": 17,
+        "leaf_shape": 0,
+        "lock_radial_gap": 0.35,
+        "lock_squeeze": 0.1,
+        "bark_relief": 1.15,
+        "bed_x": 220,
+        "bed_y": 220,
+        "bed_z": 250
+      },
+      "errors": [],
+      "warnings": [
+        "Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion.",
+        "Less than 10% of the circumference is open, so a plant can hardly root into this pole."
+      ],
+      "dimensions": {
+        "anchor_d": 177,
+        "anchor_x": 52.5,
+        "base_h": 96,
+        "connector_engagement": 18,
+        "guide_rest": 4.85,
+        "total_h": 587.4,
+        "capacity_ml": 243.15035170088282,
+        "usable_ml": 216.72955748419267,
+        "min_soil_h": 56,
+        "min_section_h": 39.4,
+        "min_reservoir_h": 40
+      },
+      "parts": [
+        {
+          "id": "anchor",
+          "qty": 1,
+          "size": [177, 177, 24],
+          "fits": true
+        },
+        {
+          "id": "base",
+          "qty": 1,
+          "size": [65, 65, 114],
+          "fits": true
+        },
+        {
+          "id": "section",
+          "qty": 2,
+          "size": [65, 65, 198],
+          "fits": true
+        },
+        {
+          "id": "reservoir",
+          "qty": 1,
+          "size": [65, 65, 123],
+          "fits": true
+        },
+        {
+          "id": "lid",
+          "qty": 1,
+          "size": [67.5, 65, 6.8],
+          "fits": true
+        },
+        {
+          "id": "rod_guide",
+          "qty": 2,
+          "size": [48.1, 48.1, 6],
+          "fits": true
+        },
+        {
+          "id": "test_male",
+          "qty": 1,
+          "size": [65, 65, 21],
+          "fits": true
+        },
+        {
+          "id": "test_female",
+          "qty": 1,
+          "size": [65, 65, 21],
+          "fits": true
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "pot_bottom_d": 180,
+      "pot_path_min_d": 0,
+      "anchor_d_override": 0,
+      "soil_height": 120,
+      "pole_d": 65,
+      "section_length": 180,
+      "section_count": 2,
+      "reservoir_height": 105,
+      "reinforcement": true,
+      "rod_d": 25.4,
+      "closed_back_deg": 360,
+      "organic_seed": 17,
+      "lock_radial_gap": 0.35,
+      "lock_squeeze": 0.1,
+      "bark_relief": 1.15,
+      "bed_x": 220,
+      "bed_y": 220,
+      "bed_z": 250,
+      "wall_pattern": 1,
+      "gap_width": 30,
+      "branch_width": 3
+    },
+    "expected": {
+      "config": {
+        "pot_bottom_d": 180,
+        "pot_path_min_d": 0,
+        "anchor_d_override": 0,
+        "anchor_bias": 1,
+        "soil_height": 120,
+        "pole_d": 65,
+        "section_length": 180,
+        "section_count": 2,
+        "reservoir_height": 105,
+        "reinforcement": true,
+        "rod_d": 25.4,
+        "closed_back_deg": 360,
+        "wall_pattern": 1,
+        "gap_width": 30,
+        "branch_width": 3,
+        "organic_seed": 17,
+        "leaf_shape": 0,
+        "lock_radial_gap": 0.35,
+        "lock_squeeze": 0.1,
+        "bark_relief": 1.15,
+        "bed_x": 220,
+        "bed_y": 220,
+        "bed_z": 250
+      },
+      "errors": [],
+      "warnings": [
+        "Verify the pot opening and buried path: bottom diameter alone does not guarantee insertion.",
+        "Less than 10% of the circumference is open, so a plant can hardly root into this pole."
+      ],
+      "dimensions": {
+        "anchor_d": 177,
+        "anchor_x": 52.5,
         "base_h": 96,
         "connector_engagement": 18,
         "guide_rest": 4.85,

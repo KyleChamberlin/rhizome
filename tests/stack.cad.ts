@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DEFAULT, PRESETS } from '../site/model.ts';
-import { sure } from '../site/typed.ts';
 import { blocked, clear, overlaps } from './cad-engine.ts';
 
 const turnedOver = (height: string, part: string) => `translate([0,0,${height}]) rotate([180,0,0]) ${part}();`;
@@ -69,9 +68,13 @@ for (const [name, design] of Object.entries({
 
 test('a closed back stays at the back all the way up', async () => {
   const design = { ...PRESETS.large, closed_back_deg: 90 };
+  const behind = [-40, -20, 0, 20, 40],
+    before = [150, 165, 180, 195, 210];
   const window = (turn: number) =>
     `section(); rotate([0,0,${turn}]) translate([R-6,-0.5,body_z0+body_h/rows/2-0.5]) cube([8,1,1]);`;
-  const [back, front] = await overlaps(design, [window(0), window(180)]);
-  assert(sure(back) > 0, 'solid behind');
-  assert.equal(front, 0, 'open in front');
+  for (const wall_pattern of [0, 1]) {
+    const probed = await overlaps({ ...design, wall_pattern }, [...behind, ...before].map(window));
+    assert(Math.min(...probed.slice(0, behind.length)) > 0, 'solid behind');
+    assert.equal(Math.min(...probed.slice(behind.length)), 0, 'open in front');
+  }
 });

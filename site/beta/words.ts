@@ -48,6 +48,10 @@ const WARNINGS: [pattern: RegExp, words: string][] = [
   [/^Tall wet/, 'A pole this tall gets heavy when wet, and nobody has tested one yet.'],
   [/^Little XY margin/, 'One part nearly fills the plate of your printer.'],
   [/^Poles under/, 'A pole this thin is only for test prints. It is not made to hold a plant.'],
+  [
+    /^Less than 10%/,
+    'Less than a tenth of the way round is open, so it is hard to root into this pole. Open it a little more, unless you want it like this.',
+  ],
   [/^The openings/, 'The openings are too small for roots, so this one is only for test prints.'],
 ];
 export const plainWarnings = ({ warnings }: Plan) =>

@@ -18,6 +18,9 @@ pub struct Config {
     pub reinforcement: bool,
     pub rod_d: f64,
     pub closed_back_deg: f64,
+    pub wall_pattern: f64,
+    pub gap_width: f64,
+    pub branch_width: f64,
     pub organic_seed: f64,
     pub leaf_shape: f64,
     pub lock_radial_gap: f64,
@@ -42,6 +45,9 @@ impl Default for Config {
             reinforcement: true,
             rod_d: 25.4,
             closed_back_deg: 0.,
+            wall_pattern: 0.,
+            gap_width: 22.,
+            branch_width: 5.,
             organic_seed: 17.,
             leaf_shape: 0.,
             lock_radial_gap: 0.35,
@@ -96,6 +102,7 @@ fn label(id: &str) -> &str {
     }
 }
 
+const MOSTLY_CLOSED_DEG: f64 = 324.;
 const ROUNDING_MM: f64 = 1e-6;
 fn reachable(limit: f64) -> f64 {
     ((limit + ROUNDING_MM) * 10.).ceil() / 10.
@@ -115,7 +122,10 @@ pub fn plan(c: Config) -> Plan {
         ("section_count", c.section_count, 1., 12.),
         ("reservoir_height", c.reservoir_height, 40., 250.),
         ("rod_d", c.rod_d, 5., 50.),
-        ("closed_back_deg", c.closed_back_deg, 0., 180.),
+        ("closed_back_deg", c.closed_back_deg, 0., 360.),
+        ("wall_pattern", c.wall_pattern, 0., 1.),
+        ("gap_width", c.gap_width, 10., 35.),
+        ("branch_width", c.branch_width, 3., 8.),
         ("organic_seed", c.organic_seed, 0., 999999.),
         ("leaf_shape", c.leaf_shape, 0., 8.),
         ("lock_radial_gap", c.lock_radial_gap, 0.15, 0.8),
@@ -130,11 +140,17 @@ pub fn plan(c: Config) -> Plan {
             errors.push(format!("{key}: enter {min}–{max}."));
         }
     }
-    if [c.section_count, c.organic_seed, c.leaf_shape, c.anchor_bias]
-        .iter()
-        .any(|x| x.fract() != 0.)
+    if [
+        c.section_count,
+        c.organic_seed,
+        c.leaf_shape,
+        c.wall_pattern,
+        c.anchor_bias,
+    ]
+    .iter()
+    .any(|x| x.fract() != 0.)
     {
-        errors.push("Section count, organic seed, leaf shape and pole position must be integers.".into());
+        errors.push("Section count, organic seed, leaf shape, wall pattern and pole position must be integers.".into());
     }
     let r = c.pole_d / 2.;
     let a = if c.anchor_d_override > 0. {
@@ -231,6 +247,9 @@ pub fn plan(c: Config) -> Plan {
     }
     if c.section_length < rooting_min {
         warnings.push("The openings in a section this short are too small for roots. Use it for test prints.".into());
+    }
+    if c.closed_back_deg > MOSTLY_CLOSED_DEG {
+        warnings.push("Less than 10% of the circumference is open, so a plant can hardly root into this pole.".into());
     }
     let dimensions = Dimensions {
         anchor_d: 2. * a,

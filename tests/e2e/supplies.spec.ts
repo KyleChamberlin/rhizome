@@ -4,7 +4,6 @@ test.describe('What to buy besides the printed pieces', () => {
   test('the list opens from the classic page with the pot that was measured', async ({ designer, page, context }) => {
     await designer.open();
     await designer.measure({ 'Floor diameter': 240 });
-    await page.getByText('Organic surface & fit').click();
     await page.getByLabel('Opening shape').selectOption({ label: 'Blue star fern' });
     const [list] = await Promise.all([
       context.waitForEvent('page'),

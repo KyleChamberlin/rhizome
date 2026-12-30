@@ -80,6 +80,18 @@ export class Garden {
         turn: -0.32,
         tilt: 0.24,
       };
+    if (step === 'pattern') {
+      const { config } = sure(this.plan, 'The plan'),
+        low = config.soil_height / 10,
+        section = Math.min(config.section_length / 10, this.climb);
+      return {
+        target: new THREE.Vector3(0, low + section * 0.5, this.axis),
+        width: (config.pole_d / 10) * 2.4,
+        height: section * 1.25,
+        turn: config.closed_back_deg ? 0.25 + 1.8 * (1 - config.closed_back_deg / 360) : 0.3,
+        tilt: 0.1,
+      };
+    }
     const bare = !pot.shown.pot && !pot.shown.soil,
       labels = narrow && step === 'pole' ? ROOM_FOR_LABELS : 24,
       foot = sure(this.plan, 'The plan').dimensions.anchor_d / 10;

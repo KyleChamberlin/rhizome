@@ -375,6 +375,7 @@ select {
   margin: 14px 0 16px;
 }
 .plants label,
+.patterns label,
 .places label {
   position: relative;
   display: grid;
@@ -392,20 +393,24 @@ select {
   transition: background var(--quick);
 }
 .plants label:hover,
+.patterns label:hover,
 .places label:hover {
   background: var(--wash-strong);
 }
 .plants label:has(:checked),
+.patterns label:has(:checked),
 .places label:has(:checked) {
   background: var(--sprout);
   box-shadow: var(--ring);
 }
 .plants label:has(:focus-visible),
+.patterns label:has(:focus-visible),
 .places label:has(:focus-visible) {
   outline: 3px solid var(--clay);
   outline-offset: 2px;
 }
 .plants input,
+.patterns input,
 .places input {
   position: absolute;
   opacity: 0;
@@ -445,6 +450,58 @@ select {
 .places circle + circle {
   fill: var(--leaf);
   stroke: none;
+}
+.patterns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0 16px;
+}
+.patterns label {
+  padding: 8px;
+  font-size: var(--size-small);
+}
+.patterns svg {
+  width: 100%;
+  border-radius: var(--round-field);
+  background: var(--leaf);
+}
+.patterns path {
+  fill: var(--paper);
+}
+.sliders label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 8px;
+  margin-bottom: 12px;
+  font-size: var(--size-small);
+}
+.sliders span {
+  color: var(--soft);
+}
+input[type="range"] {
+  appearance: none;
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  cursor: grab;
+  background: linear-gradient(var(--edge), var(--edge)) center / 100% 6px no-repeat;
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--ink);
+  border-radius: var(--round-pill);
+  background: var(--tape);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--ink);
+  border-radius: var(--round-pill);
+  background: var(--tape);
 }
 .filaments {
   display: flex;

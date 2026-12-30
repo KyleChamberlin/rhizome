@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 import { entriesOf, isFields, keysOf } from './typed.ts';
 
-export const CAD_VERSION = '0.9.0';
-const READABLE = ['0.2.0', '0.3.0', '0.4.0', '0.5.0', '0.6.0', '0.7.0', '0.8.0', CAD_VERSION];
-const SAME_STACK = [CAD_VERSION];
+export const CAD_VERSION = '0.10.0';
+const READABLE = ['0.2.0', '0.3.0', '0.4.0', '0.5.0', '0.6.0', '0.7.0', '0.8.0', '0.9.0', CAD_VERSION];
+const SAME_STACK = ['0.9.0', CAD_VERSION];
 export const CONNECTOR = 'twist-lock-3';
 export interface Config {
   pot_bottom_d: number;
@@ -18,6 +18,9 @@ export interface Config {
   reinforcement: boolean;
   rod_d: number;
   closed_back_deg: number;
+  wall_pattern: number;
+  gap_width: number;
+  branch_width: number;
   organic_seed: number;
   leaf_shape: number;
   lock_radial_gap: number;
@@ -73,6 +76,9 @@ export const DEFAULT: Readonly<Config> = Object.freeze({
   reinforcement: true,
   rod_d: 25.4,
   closed_back_deg: 0,
+  wall_pattern: 0,
+  gap_width: 22,
+  branch_width: 5,
   organic_seed: 17,
   leaf_shape: 0,
   lock_radial_gap: 0.35,
@@ -177,6 +183,7 @@ export function scadArgs(c: unknown, part: string) {
   const safe = normalize(c);
   return [...CAD_KEYS.flatMap((k) => ['-D', `${k}=${safe[k]}`]), '-D', `part="${part}"`];
 }
+const MOSTLY_CLOSED_DEG = 324;
 const ROUNDING_MM = 1e-6;
 const reachable = (limit: number) => Math.ceil((limit + ROUNDING_MM) * 10) / 10;
 export function referencePlan(raw: unknown): Plan {
@@ -194,7 +201,10 @@ export function referencePlan(raw: unknown): Plan {
     section_count: [1, 12],
     reservoir_height: [40, 250],
     rod_d: [5, 50],
-    closed_back_deg: [0, 180],
+    closed_back_deg: [0, 360],
+    wall_pattern: [0, 1],
+    gap_width: [10, 35],
+    branch_width: [3, 8],
     organic_seed: [0, 999999],
     leaf_shape: [0, 8],
     lock_radial_gap: [0.15, 0.8],
@@ -206,8 +216,8 @@ export function referencePlan(raw: unknown): Plan {
   };
   for (const [k, [min, max]] of entriesOf(bounds))
     if (c[k] < min || c[k] > max) errors.push(`${k}: enter ${min}–${max}.`);
-  if (![c.section_count, c.organic_seed, c.leaf_shape, c.anchor_bias].every(Number.isInteger))
-    errors.push('Section count, organic seed, leaf shape and pole position must be integers.');
+  if (![c.section_count, c.organic_seed, c.leaf_shape, c.wall_pattern, c.anchor_bias].every(Number.isInteger))
+    errors.push('Section count, organic seed, leaf shape, wall pattern and pole position must be integers.');
   const r = c.pole_d / 2,
     a = c.anchor_d_override > 0 ? c.anchor_d_override / 2 : c.pot_bottom_d / 2 - 1.5;
   const pathR = Math.min(c.pot_path_min_d || c.pot_bottom_d, c.pot_bottom_d) / 2;
@@ -273,6 +283,8 @@ export function referencePlan(raw: unknown): Plan {
     );
   if (c.section_length < rootingMin)
     warnings.push('The openings in a section this short are too small for roots. Use it for test prints.');
+  if (c.closed_back_deg > MOSTLY_CLOSED_DEG)
+    warnings.push('Less than 10% of the circumference is open, so a plant can hardly root into this pole.');
   return {
     config: c,
     errors,

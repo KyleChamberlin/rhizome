@@ -65,7 +65,10 @@ export const KNOBS = knobs({
   place: plain('anchor_bias', [0, 1]),
   pole: plain('pole_d', [30, 120]),
   water: plain('reservoir_height', [40, 250]),
-  back: plain('closed_back_deg', [0, 180], 15),
+  back: plain('closed_back_deg', [0, 360], 3.6),
+  wall: plain('wall_pattern', [0, 1]),
+  space: plain('gap_width', [10, 35]),
+  support: plain('branch_width', [3, 8]),
   pattern: plain('organic_seed', [0, 999]),
   stick: {
     span: [0, 50],

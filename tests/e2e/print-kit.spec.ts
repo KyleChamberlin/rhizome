@@ -90,6 +90,21 @@ test.describe('Getting a print kit for a new pot', () => {
     expect((await designer.downloadPart('Rooting section')).size[2]).toBeCloseTo(118, 1);
   });
 
+  test('wild roots with most of the back closed can be generated', async ({ designer, page }) => {
+    await page.getByLabel('Wall pattern').selectOption('Wild roots');
+    await page.getByLabel('Empty space').fill('30');
+    await page.getByLabel('Support').fill('6');
+    await page.getByLabel('Closed part of the wall').fill('330');
+    await expect(page.locator('#checks')).toContainText('Less than 10% of the circumference is open');
+    await designer.generate();
+    expect((await designer.downloadKit()).design.config).toMatchObject({
+      wall_pattern: 1,
+      gap_width: 30,
+      branch_width: 6,
+      closed_back_deg: 330,
+    });
+  });
+
   test('adding a section as the plant grows reuses the files already made', async ({ designer }) => {
     await designer.generate();
     await designer.measure({ Sections: 4 });
@@ -105,7 +120,6 @@ test.describe('Getting a print kit for a new pot', () => {
 
   test('the openings can take the shape of a plant leaf', async ({ designer, page }) => {
     await designer.open();
-    await page.getByText('Organic surface & fit').click();
     await page.getByLabel('Opening shape').selectOption('Blue star fern');
     await designer.generate();
     expect((await designer.downloadKit()).design.config.leaf_shape).toBe(2);

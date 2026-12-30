@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 
+import { openShare, WILD_ROOTS } from './beta/openings.ts';
 import { $, the } from './dom.ts';
 import { closeInvitation, invitationClosed, prefersBeta, switchTo, takeDesign, takeNote } from './experience.ts';
 import { download, getAsset, kitDocuments } from './files.ts';
@@ -138,7 +139,12 @@ function render() {
     valid = Boolean(plan && !plan.errors.length),
     ready = complete();
   the('shopping', HTMLAnchorElement).href = shoppingLink(c);
-  $('backValue').textContent = `${c.closed_back_deg}°`;
+  const roots = c.wall_pattern === WILD_ROOTS;
+  $('backValue').textContent = `${round((c.closed_back_deg / 360) * 100)}% · ${c.closed_back_deg}°`;
+  $('spaceValue').textContent = `about ${c.gap_width} mm`;
+  $('supportValue').textContent = `about ${c.branch_width} mm`;
+  for (const name of ['gap_width', 'branch_width']) sure(control(name), name).disabled = !roots;
+  $('openValue').textContent = valid ? `About ${round(openShare(c) * 100)}% of each section is open.` : '';
   sure(control('rod_d'), 'rod_d').disabled = !c.reinforcement;
   $('sectionPrint').textContent = d
     ? `Print height ${round(c.section_length + 18)} mm · 18 mm slides into the next part`

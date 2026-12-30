@@ -294,6 +294,67 @@ test.describe('openings shaped like the plant', () => {
     await beta.goTo('Print');
     await expect(page.getByRole('button', { name: 'Download kit' })).toBeHidden();
   });
+  test('someone picks wild roots, and the files have them while the plant keeps its potting mix', async ({
+    beta,
+    page,
+  }) => {
+    await beta.open('Plant');
+    await page.locator('#plants').getByText('Golden pothos').click();
+    await beta.goTo('Pattern');
+    await expect(page.getByRole('radio', { name: 'Leaves of your plant' })).toBeChecked();
+    await expect(page.getByRole('slider', { name: 'Empty space' })).toBeHidden();
+    await page.locator('#patterns').getByText('Wild roots').click();
+    await expect(page.locator('#patternValue')).toHaveText('Wild roots');
+    const open = async () =>
+      Number(sure((await page.locator('#sum').textContent())?.match(/About (\d+)% of each climbing section/)?.[1]));
+    const before = await open();
+    await page.getByRole('slider', { name: 'Empty space' }).fill('30');
+    await expect.poll(open).toBeGreaterThan(before);
+    const airy = await open();
+    await page.getByRole('slider', { name: 'Support' }).fill('8');
+    await expect.poll(open).toBeLessThan(airy);
+    await beta.goTo('Print');
+    await beta.print();
+    expect((await beta.downloadKit()).design.config).toMatchObject({
+      wall_pattern: 1,
+      gap_width: 30,
+      branch_width: 8,
+      leaf_shape: 5,
+    });
+    await beta.goTo('Build');
+    await page.getByText('All steps').click();
+    await page.locator('#howSteps').getByRole('button', { name: 'Add the mix and your plant' }).click();
+    await expect(page.locator('#howText')).toContainText('Golden pothos likes');
+  });
+  test('the wall closes bit by bit, and a nearly closed pole gets a warning but can be printed', async ({
+    beta,
+    page,
+  }) => {
+    await beta.open('Pattern');
+    const closed = page.getByRole('slider', { name: 'Closed part of the wall' });
+    await expect(closed).toHaveAttribute('aria-valuetext', 'Open all round');
+    await closed.fill('35');
+    await expect(closed).toHaveAttribute('aria-valuetext', '35% closed');
+    await expect(page.locator('#warnings')).not.toContainText('hard to root');
+    await closed.fill('90');
+    await expect(page.locator('#warnings')).not.toContainText('hard to root');
+    await closed.fill('91');
+    await expect(page.locator('#warnings')).toContainText('hard to root');
+    await expect(page.locator('#warnings')).toBeInViewport({ ratio: 0.9 });
+    await closed.fill('100');
+    await expect(closed).toHaveAttribute('aria-valuetext', 'Closed all round');
+    await beta.goTo('Print');
+    await beta.print();
+    expect((await beta.downloadKit()).design.config.closed_back_deg).toBe(360);
+  });
+  test('every shuffle grows other roots', async ({ beta, page }) => {
+    await beta.open('Pattern');
+    await page.locator('#patterns').getByText('Wild roots').click();
+    const drawn = () => page.locator('#patterns label', { hasText: 'Wild roots' }).locator('path').getAttribute('d');
+    const before = await drawn();
+    await page.getByRole('button', { name: 'Shuffle the pattern' }).click();
+    await expect.poll(drawn).not.toBe(before);
+  });
   test('without a choice every opening gets a surprise leaf', async ({ beta, page }) => {
     await beta.open('Plant');
     await expect(page.locator('#sum')).toContainText('a different leaf');
@@ -979,10 +1040,11 @@ test.describe('on a phone, with less motion', () => {
   test.use({ viewport: { width: 390, height: 780 }, contextOptions: { reducedMotion: 'reduce' } });
   test('every step fits the screen and the kit can be printed', async ({ beta, page }) => {
     await beta.open();
-    for (const step of ['Design', 'Plant', 'Pot', 'Pole', 'Stick', 'Printer', 'Build', 'Print']) {
+    for (const step of ['Design', 'Plant', 'Pot', 'Pole', 'Pattern', 'Stick', 'Printer', 'Build', 'Print']) {
       await beta.goTo(step);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-      for (const grip of await page.getByRole('slider').all()) await expect(grip).toBeInViewport({ ratio: 0.9 });
+      for (const grip of await page.locator('#handles').getByRole('slider').all())
+        await expect(grip).toBeInViewport({ ratio: 0.9 });
     }
     await beta.print();
     await page.getByRole('button', { name: 'Put it together' }).click();

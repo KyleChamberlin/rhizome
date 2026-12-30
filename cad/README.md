@@ -110,16 +110,21 @@ with `organic_seed`. The cell grid twists gently along height and the skin has s
 pointed upper tips avoid a wide horizontal bridge at the top of each opening. The mesh uses a shared indexed topology
 rather than hundreds of expensive cutting booleans. The default has 8 columns by 3 rows (24 openings) with approximate
 15–18 mm maximum widths and ~38–41 mm heights. The body is slightly recessed relative to the collars for a clean solid
-union; the collars are intentionally continuous structural rings. Optional `closed_back_deg` closes complete cells
-around the rear (+X), e.g. 135 degrees; actual closed angle is quantized to cell spacing. Every joint locks facing the
-same way, so closed backs line up from section to section and point at the pot edge. Changing `organic_seed` creates
-visual variation while retaining joint dimensions.
+union; the collars are intentionally continuous structural rings. Optional `closed_back_deg` closes the wall around the
+rear (+X) by exactly that angle, up to 360. The openings share out what is left; where less than one fits, the wall
+closes completely. Every joint locks facing the same way, so closed backs line up from section to section and point at
+the pot edge. Changing `organic_seed` creates visual variation while retaining joint dimensions.
 
 `leaf_shape` picks the outline of the openings: the classic leaf (0), one of seven plants (1 to 7) or a mix of them (8),
 where `organic_seed` decides which leaf goes where. Plant leaves print tip up like a pointed arch and hang tip down in
 use. No ceiling is flatter than 45 degrees, and at the thinnest level at least as much of the wall is left as in the
 classic default pole. Both are checked in the CAD outline, not on a print. The shape does not touch the joints: sections
 with different leaves fit each other.
+
+`wall_pattern=1` replaces the leaves with wild roots: a web of branches that split and join on the way up. `gap_width`
+sets the typical width of the openings and `branch_width` that of the branches; `organic_seed` decides how the forks
+wander. Every edge is steeper than 45 degrees in the CAD outline. About half of a standard section is open, against a
+quarter with leaves. Thin branches are weaker; none have been printed or loaded.
 
 ### Optional continuous reinforcement
 
@@ -187,7 +192,9 @@ childproof.
 | `section_wall` / `base_wall`       |   2.8 / 3.8 | Nominal shell and buried tube wall                             |
 | `cell_pitch` / `cell_height`       |     25 / 45 | Aperture cell targets; actual counts fitted to body            |
 | `cell_web`                         |         5.5 | Nominal web before cell variation                              |
-| `closed_back_deg`                  |           0 | Closed rear arc (whole cells)                                  |
+| `closed_back_deg`                  |           0 | Closed rear arc, 0 to 360                                      |
+| `wall_pattern`                     |           0 | 0 leaves, 1 wild roots                                         |
+| `gap_width` / `branch_width`       |      22 / 5 | Wild roots: typical width of openings and branches             |
 | `bark_relief` / `organic_seed`     |   1.15 / 17 | Subtle radial relief and reproducible organic variation        |
 | `connector_engagement`             |          18 | Pilot length, hidden inside the next part                      |
 | `lock_turn`                        |          35 | Degrees from insertion to lock                                 |
