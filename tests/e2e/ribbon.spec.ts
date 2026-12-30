@@ -10,6 +10,8 @@ test('a ribbon on the classic page leads to the template and leaves every button
   await ribbon(page).click({ trial: true });
   await page.getByRole('switch', { name: 'Beta' }).click({ trial: true });
   await page.getByRole('button', { name: 'Not now' }).click({ trial: true });
+  const atItsEnd = () => document.elementFromPoint(innerWidth - 20, 120)?.closest('a')?.textContent;
+  expect(await page.evaluate(atItsEnd)).toContain('Made with');
 });
 
 test('a ribbon in the beta leads to the template and leaves every button free', async ({ designer, page }) => {

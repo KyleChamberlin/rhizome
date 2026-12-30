@@ -782,6 +782,7 @@ footer {
   border-bottom: 1px solid var(--border);
 }
 .ribbon {
+  z-index: 1;
   position: absolute;
   top: 0;
   right: 0;
