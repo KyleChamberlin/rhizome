@@ -102,7 +102,7 @@ R = pole_d/2;
 A = anchor_d_override>0 ? anchor_d_override/2 : pot_bottom_d/2-anchor_fit_gap;
 path_R = (pot_path_min_d>0 ? min(pot_path_min_d,pot_bottom_d) : pot_bottom_d)/2;
 anchor_x = anchor_bias*max(0,min(A-R-2,path_R-R-pole_wall_gap));
-connector_version = "twist-lock-2";
+connector_version = "twist-lock-3";
 T = connector_engagement;
 pilot_r = R-connector_land;
 male_bore = pilot_r-pilot_wall;
@@ -121,7 +121,15 @@ cam_slope = cam_draw/lock_turn;
 front_a = 180;
 detents = [64,180,296];
 detent_r = 1.6;
-detent_axis = socket_r+detent_click-detent_r;
+detent_fit = 0.1;
+// Degrees before the end of the turn at which the bumps drop. Later than this, the lugs already pull too hard.
+detent_drop = 2.05;
+detent_run = detent_drop*PI/180*socket_r;
+detent_foot = half_chord(detent_r);
+detent_slack = half_chord(detent_r+detent_fit)-detent_foot;
+// Width of the steep back: 45 degrees, or down to 35 degrees where the pole is thick.
+detent_back = min(max(detent_run-detent_slack,detent_click),detent_click/tan(35));
+detent_edge = detent_foot+max(detent_slack,detent_run-detent_back);
 detent_z0 = T-6;
 detent_z1 = T-1.5;
 tongue_root = 1.5;
@@ -266,12 +274,20 @@ module channel(centre,half) {
     [for(a=arc_steps(entry-reach,entry+reach)) [a,channel_section(lug_depth)]],
     [[entry+reach+flank,channel_section(-0.4)]]));
 }
-module ridge(r,z0,z1) {
-  translate([detent_axis,0,z0]) {
-    cylinder(h=1.01,r1=r-1,r2=r,$fn=32);
-    translate([0,0,1]) cylinder(h=z1-z0-2,r=r,$fn=32);
-    translate([0,0,z1-z0-1.01]) cylinder(h=1.01,r1=r,r2=r-1,$fn=32);
-  }
+function half_chord(r)=sqrt(max(0,r*r-pow(detent_r-detent_click,2)));
+module detent(foot,back,gap,z0,z1) {
+  r=detent_r+gap;
+  top=detent_click+gap;
+  slope=back/top;
+  rim=acos((detent_r-detent_click-0.6)/r);
+  shape=concat([[-1,-foot-slope],[top,back-foot]],[for(i=[0:12]) [detent_click-detent_r+r*cos(rim*i/12),r*sin(rim*i/12)]],[[-1,r]]);
+  module slab(z,inward) { translate([socket_r-inward,0,z]) linear_extrude(0.01) polygon(shape); }
+  hull() { slab(z0,1); slab(z0+1,0); slab(z1-1.01,0); slab(z1-0.01,1); }
+}
+module bump() { detent(detent_foot,detent_back,0,detent_z0,detent_z1); }
+module pocket(gap) {
+  foot=detent_edge+half_chord(detent_r+gap)-half_chord(detent_r+detent_fit);
+  detent(foot,(detent_click+gap)/tan(70),gap,-2,detent_z1+0.6);
 }
 module mark(z0,z1) {
   translate([R,0,z0]) rotate([0,0,45]) translate([-mark_depth*sqrt(2)/2,-mark_depth*sqrt(2)/2,0]) cube([2,2,z1-z0]);
@@ -281,7 +297,7 @@ module male_connector(z) {
     union() {
       profile([[0,-0.25],[pilot_r+0.6,-0.25],[pilot_r+0.6,0],[pilot_r,0.6],[pilot_r,T-1.5],[pilot_r-1,T],[0,T]]);
       for(l=lugs) lug(l[0],l[1]);
-      for(a=detents) rotate([0,0,a]) ridge(detent_r,detent_z0,detent_z1);
+      for(a=detents) rotate([0,0,a]) bump();
     }
     for(a=detents,side=[-1,1]) rotate([0,0,a+side*(tongue_half+arc_deg(tongue_slot/2,pilot_r))])
       translate([male_bore-2,0,tongue_root+tongue_slot/2]) {
@@ -295,8 +311,8 @@ module socket_cut() {
   rotate([0,0,facet_offset]) profile([[0,-E],[socket_r+0.8+E,-E],[socket_r,0.8],[socket_r,socket_top],[0,socket_top]]);
   for(l=lugs) { track(l[0],l[1]); channel(l[0],l[1]); }
   for(a=detents) {
-    rotate([0,0,a]) ridge(detent_r+0.1,-2,detent_z1+0.6);
-    rotate([0,0,a-lock_turn]) ridge(detent_r+0.25,-2,detent_z1+0.6);
+    rotate([0,0,a]) pocket(detent_fit);
+    rotate([0,0,a-lock_turn]) pocket(0.25);
   }
   rotate([0,0,front_a]) mark(-E,6);
   rotate([0,0,front_a-lock_turn]) mark(-E,3);

@@ -12,7 +12,7 @@ A pole is a flat anchor on the pot floor, a closed base up to the soil line, roo
 grows, and a water reservoir with a lid. Two small fit coupons come with every kit. Print them first.
 
 The hardware is a prototype. The files have been checked digitally. Only test pieces of the lock have been printed: they
-fit snugly and hold by hand. Nobody has loaded or watered a pole yet. See
+fit snugly, click and hold by hand. Nobody has loaded or watered a pole yet. See
 [what has not been checked](docs/REQUIREMENTS.md#what-has-not-been-checked).
 
 ## Run it

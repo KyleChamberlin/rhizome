@@ -22,7 +22,7 @@ const poleOf = (pole_d: number, change: Partial<Config> = {}) => ({
 const FAMILIES = [30, 40, 45, 50, 65, 80, 120];
 const LOOSEST = 0.8;
 const JUST_CLEAR = -0.02;
-const WITHOUT_BUMPS = 'detent_click=-0.05;';
+const WITHOUT_BUMPS = 'detent_click=-0.1;';
 const FITS: [pole_d: number, gap: number][] = [
   ...FAMILIES.map((pole_d): [number, number] => [pole_d, 0.35]),
   [30, LOOSEST],
@@ -51,6 +51,19 @@ for (const [pole_d, lock_radial_gap] of FITS) {
       aside(0.99 * lock_radial_gap).map((shift) => joint(0, TURN / 2, shift)),
     );
     assert(Math.min(...pushed) > sure(click) / 2 && sure(click) > 1, `${click} centred, ${pushed} pushed aside`);
+  });
+
+  test(`${title}: the springs stay bent until just before the end, then drop`, async () => {
+    const drop = Math.max(2.05, (0.634 / (pole_d / 2 - 5.2 + lock_radial_gap)) * (180 / Math.PI));
+    const front = 'translate([-R-5,-4.5,14]) cube([R,9,6]);';
+    const bentBy = (bend: number, turn: number) => `${joint(0, turn, [-bend, 0])} ${front}`;
+    const [bent, dropping, rested] = await overlaps(touching, [
+      bentBy(0.45, drop + 0.4),
+      bentBy(0.35, drop - 1),
+      bentBy(0.02, 0),
+    ]);
+    blocked([sure(bent)], 'still bent');
+    clear([sure(dropping), sure(rested)], 'the springs have dropped');
   });
 
   test(`${title}: has no play once it has clicked`, async () => {

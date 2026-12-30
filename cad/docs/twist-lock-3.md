@@ -1,11 +1,12 @@
-# Connector specification: twist-lock-2
+# Connector specification: twist-lock-3
 
-The joint between anchor, base, sections and reservoir since CAD 0.8.0. `cad/rhizome.scad` is the source; this page
+The joint between anchor, base, sections and reservoir since CAD 0.9.0. `cad/rhizome.scad` is the source; this page
 explains it. Lengths are in mm.
 
 **What has been tried in print:** Kyle printed test pieces at 45 mm in PETG. Three springs, 3 thick, clicked and held
-well by hand. With lugs that tighten at the end and the tighter locked grooves it fits snugly and stays together, but
-the click is hard to feel or hear. Other diameters are not known to have been printed. Nothing has been loaded.
+well by hand. With lugs that tighten at the end it fits snugly and stays together. With the steep bumps of this version
+it also clicks well. A bump with a back of 60 degrees, which drops 1.4 degrees before the end, was too tight and did not
+seat. Other diameters are not known to have been printed. Nothing has been loaded.
 
 ![Track side, lug side and both locked together, cut open](connector.png)
 
@@ -14,10 +15,12 @@ The part with the pilot is the upper one: every piece stands with its narrow end
 ## Compatibility
 
 A part fits only parts with the same connector version, pole diameter and lock settings. Anchor, base, sections,
-reservoir and rings from before CAD 0.8.0 have `twist-lock-1` and do not belong with these: a new narrow end has two
-more bumps than an old socket has grooves. Lid and rod guide have no lock; those of CAD 0.7.0 still fit. The version is
-in `print-manifest.json`, in the names of single downloads and in the OpenSCAD console. Any change to the values under
-"Fixed shape", "Angles" or "Working parts" needs a new version name.
+reservoir and rings from before CAD 0.9.0 do not belong with these. Those with `twist-lock-1` do not fit: a new narrow
+end has two more bumps than their sockets have grooves. Those with `twist-lock-2`, CAD 0.8.0, differ only in the bumps
+and grooves. On paper their narrow ends rest freely in new sockets, while new narrow ends on thin poles stay bent by
+less than 0.1 in old sockets. Nobody has printed that mix. Lid and rod guide have no lock; those since CAD 0.7.0 still
+fit. The version is in `print-manifest.json`, in the names of single downloads and in the OpenSCAD console. Any change
+to the values under "Fixed shape", "Angles" or "Working parts" needs a new version name.
 
 ## Fixed shape
 
@@ -59,7 +62,14 @@ ends of the tracks. The key lug is 8° wider on each side than a normal channel.
 - **Click:** three springs between the lugs, as thick as the pilot wall, 9 wide and cut free down to 1.5 from the
   shoulder. Each carries a bump that bends 0.5 inward between two grooves. That is more than `lock_radial_gap`, and
   there are three of them, so a part that is pushed aside cannot slip past. The bumps keep the lugs from turning back.
-- **Fit of the grooves:** 0.25 around the bump on the way in, 0.1 when locked.
+- **Snap:** the front of a bump is round and rides up gently. Its back is steep, so the spring drops into the groove
+  over the last 2 degrees of the turn. It must not drop later: by then the lugs pull so hard that the turn can stop
+  short. So on poles over 45 the back gets less steep, down to 35 degrees at 57, and from there the groove gets wider
+  instead. On thin poles the bump drops a little earlier.
+- **Undoing:** the steep back has to be climbed again. Calculated with a friction of 0.3, the springs resist with about
+  2.3 N m at 45 and 2.4 at 65, two to three times as much as round bumps.
+- **Fit of the grooves:** 0.25 around the bump on the way in, 0.1 when locked. On poles over 57 the locked groove leaves
+  more behind the bump: 0.3 at 65, 1.3 at 120. The lugs still press there.
 - **Springs in numbers:** calculated, not measured: about 46 N per mm at the bump and 1.7% strain in the plastic while
   turning. At rest they carry nothing. With slits that end higher, the same thickness would be twice as stiff and strain
   half as much again, across the layers.

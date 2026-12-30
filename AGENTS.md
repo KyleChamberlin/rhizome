@@ -62,13 +62,13 @@ user can use a tape measure and has never 3D printed
 - Do not weaken a connector, shorten a part to fit a printer, or relax a check to make a design pass. Explain the
   problem to the user instead.
 - Heights are counted shoulder to shoulder; a printed part is 18 mm taller than the height it adds.
-- Parts join with the connector in `cad/docs/twist-lock-2.md`. Changing its lugs, angles, fixed sizes or gap rules
+- Parts join with the connector in `cad/docs/twist-lock-3.md`. Changing its lugs, angles, fixed sizes or gap rules
   breaks compatibility with parts already printed. It needs a new connector and CAD version, new stock files
   (`mise run cad:export`), new fixtures and an ADR.
 - The dimension rules exist in `core/src/lib.rs`, `site/model.ts` and the CAD file. Change all three together, with
   `tests/planner-fixtures.json` and `tests/dimension-limits.json`.
-- Only test pieces of the lock have been tried in print, at 45 mm: they fit snugly and hold by hand, with a faint click.
-  Do not write that a pole is strong, watertight or prints without supports.
+- Only test pieces of the lock have been tried in print, at 45 mm: they fit snugly, click and hold by hand. Do not write
+  that a pole is strong, watertight or prints without supports.
 - Keep the hardware licence and notice with the CAD files, and never copy another vendor's model.
 
 ## Decisions and background

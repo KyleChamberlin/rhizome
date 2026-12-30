@@ -5,6 +5,7 @@ Date: 2026-12-24
 ## Status
 
 Accepted. Amends [ADR 43](0043-join-parts-with-a-keyed-twist-lock.md).
+[ADR 68](0068-let-the-springs-drop-with-a-snap.md) changes the shape of the bumps.
 
 ## Context
 

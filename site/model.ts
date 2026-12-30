@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 import { entriesOf, isFields, keysOf } from './typed.ts';
 
-export const CAD_VERSION = '0.8.0';
-const READABLE = ['0.2.0', '0.3.0', '0.4.0', '0.5.0', '0.6.0', '0.7.0', CAD_VERSION];
+export const CAD_VERSION = '0.9.0';
+const READABLE = ['0.2.0', '0.3.0', '0.4.0', '0.5.0', '0.6.0', '0.7.0', '0.8.0', CAD_VERSION];
 const SAME_STACK = [CAD_VERSION];
-export const CONNECTOR = 'twist-lock-2';
+export const CONNECTOR = 'twist-lock-3';
 export interface Config {
   pot_bottom_d: number;
   pot_path_min_d: number;

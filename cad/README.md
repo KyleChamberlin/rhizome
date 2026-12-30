@@ -1,17 +1,17 @@
 # RHIZOME
 
-## Parametric, pot-independent moss pole system · v0.8.0
+## Parametric, pot-independent moss pole system · v0.9.0
 
 An original modular FDM-printable support for Monstera, Philodendron and other aerial-rooting climbers. Parts join with
 a keyed twist lock: push, turn 35 degrees clockwise, click. The buried anchor stands off centre, the shell has
 leaf-shaped openings, and a removable reservoir waters the moss through wicks. No external CAD libraries are required.
-**Prototype release: checked digitally. Of the lock, test pieces at 45 mm have been printed: they fit snugly and hold by
-hand. Nothing has been load-tested.**
+**Prototype release: checked digitally. Of the lock, test pieces at 45 mm have been printed: they fit snugly, click and
+hold by hand. Nothing has been load-tested.**
 
-**Version 0.8.0 has a new lock, `twist-lock-2`.** Print anchor, base, sections, reservoir and fit coupons from older
-versions again; do not mix them with new ones. Lid and rod guide of version 0.7.0 still fit. Every piece stands with its
-narrow end down, so water runs from each piece into the next and the leaf-shaped openings hang tip down. Parts fit only
-their own pole diameter.
+**Version 0.9.0 has a new lock, `twist-lock-3`, with a louder click.** Print anchor, base, sections, reservoir and fit
+coupons from older versions again; do not mix them with new ones. Lid and rod guide since version 0.7.0 still fit. Every
+piece stands with its narrow end down, so water runs from each piece into the next and the leaf-shaped openings hang tip
+down. Parts fit only their own pole diameter.
 
 ![Assembled default model](docs/assembly.png)
 
@@ -65,12 +65,12 @@ print the fit coupons again at the real pole diameter before a full kit.
 | Rod guide    | Hub with four wings, resting at the bottom of each section; transfers side loads to a continuous rod, leaves paths for water and moss                      | 48.1 mm diameter; 6 mm high                                                                              |
 | Fit coupons  | Actual mating connector geometry, for material/printer calibration                                                                                         | 65 x 65 x 21 mm each                                                                                     |
 
-The joint is a **keyed twist lock, `twist-lock-2`**: an 18 mm pilot, three lugs at 120 degrees and a 35 degree clockwise
+The joint is a **keyed twist lock, `twist-lock-3`**: an 18 mm pilot, three lugs at 120 degrees and a 35 degree clockwise
 turn. One lug is wider, so parts go together one way round only, and every locked part faces the same way. The long
 pilot and the broad shoulder are meant to carry bending; the lugs hold the parts together, tighten over the last part of
-the turn and take away the play. Bumps on three springs click into grooves and keep the lugs from turning back. The male
-bore is 48.6 mm at the default diameter. Dimensions and limits are in
-[the connector specification](docs/twist-lock-2.md).
+the turn and take away the play. Bumps on three springs drop into grooves with a click and keep the lugs from turning
+back. The male bore is 48.6 mm at the default diameter. Dimensions and limits are in
+[the connector specification](docs/twist-lock-3.md).
 
 Marks on the front show the position: the upper part's mark over the short mark below is the way in, and over the long
 mark it is locked. To open the joint, turn the upper part back past the click and lift.
