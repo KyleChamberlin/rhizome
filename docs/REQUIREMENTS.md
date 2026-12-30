@@ -26,7 +26,8 @@ print.
   has been applied, so there is no safe height or load.
 - **Water.** No tank has been filled. That joints stay dry on the outside is a calculation, and how fast a wick waters
   the moss is unknown. In the standard tank it has to lift water 90 mm.
-- **Plants.** Roots, moss and algae have not met this design.
+- **Plants.** Roots, moss and algae have not met this design. How much stones on the foot steady the pole, and how water
+  moves through clay pebbles in the buried tube, has not been measured.
 - **Pots.** No foot has been put into a real pot. Only the beta asks for the width of the opening.
 - **Devices.** No real phone, no slow computer, and Safari only through its engine, WebKit.
 

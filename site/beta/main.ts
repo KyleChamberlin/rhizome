@@ -20,6 +20,7 @@ import {
 } from '../model.ts';
 import { LAYOUT, ringPlates } from '../print-guide.ts';
 import { loadRustPlanner } from '../rust-adapter.ts';
+import { shoppingLink } from '../supplies.ts';
 import { keysOf, sure } from '../typed.ts';
 import { layoutFile, layOut as layPieces, wholeKit } from '../whole-kit.ts';
 import { archive } from '../zip-adapter.ts';
@@ -422,6 +423,10 @@ function start(stage: Stage, planner: Planner) {
       : owned && step !== 'print'
         ? 'New pieces are exact, the rest is a sketch'
         : 'Exact shape, from your files';
+    for (const id of ['readyShopping', 'buildShopping']) {
+      the(id, HTMLAnchorElement).href = shoppingLink(shape.config);
+      sure($(id).parentElement, id).hidden = Boolean(owned);
+    }
     $('adding').hidden = !owned;
     $('addingTo').textContent = owned?.name ?? '';
     const poles = savedPoles().length;

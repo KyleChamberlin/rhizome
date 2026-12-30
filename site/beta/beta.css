@@ -90,7 +90,7 @@ header {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: max(16px, env(safe-area-inset-top)) 22px 0;
+  padding: max(16px, env(safe-area-inset-top)) 150px 0 22px;
   pointer-events: none;
 }
 header > * {
@@ -145,6 +145,41 @@ header > * {
   width: 15px;
   border-radius: 50%;
   background: var(--field);
+}
+.ribbon {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 148px;
+  height: 148px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ribbon a {
+  position: absolute;
+  top: 40px;
+  right: -50px;
+  width: 220px;
+  padding: 3px 0;
+  text-align: center;
+  font-size: var(--size-label);
+  line-height: 1.35;
+  color: var(--paper);
+  background: var(--ink);
+  box-shadow: var(--low);
+  text-decoration: none;
+  transform: rotate(45deg);
+  pointer-events: auto;
+}
+.ribbon a:hover {
+  text-decoration: underline;
+}
+.ribbon a:focus-visible {
+  outline-color: currentcolor;
+  outline-offset: -4px;
+}
+.ribbon b {
+  display: block;
 }
 #card {
   position: fixed;
@@ -882,6 +917,9 @@ summary {
   }
 }
 @media (max-width: 820px) {
+  .ribbon {
+    display: none;
+  }
   header {
     padding-inline: 12px;
   }

@@ -221,7 +221,10 @@ disc override or use a larger bed if needed.
   pieces if needed. Outer bottom edges are bevelled against elephant foot; trim the socket mouth if it still bulges.
 - Print the fit coupons before a long print. Increase radial clearance in 0.05–0.10 mm steps if the parts bind. If the
   joint wobbles, decrease cautiously; test with the same filament, machine and orientation.
-- Put loose moss in the buried base too, so the moss above does not sink into it. This has not been tried.
+- Lay stones of 2 to 4 cm on the anchor before filling the pot. Their weight steadies the pole. Leave the 8 mm holes
+  open.
+- Fill the buried base with rinsed clay pebbles (LECA) of 8 to 16 mm, or with loose moss, so the moss above does not
+  sink into it. Beside a rod, pebbles need 16 mm of room to the wall. This has not been tried.
 - Fill sections with damp long-fiber sphagnum moss, not tightly compressed. Guide aerial roots through apertures or
   against the moss; soft plant ties can hold stems temporarily. Do not force growing roots through a narrow hole. Once
   roots colonize the pole, disassembly can damage them. Add new sections at the top, moving the reservoir up with

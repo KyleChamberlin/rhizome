@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import type { Plate } from './plates.ts';
 import { type KitFacts, LAYOUT, ORDER, ringPlates, STANDS, settings, some } from './print-guide.ts';
+import { supplies } from './supplies.ts';
 
 export const BRIEF = 'AGENTS.md';
 const DESIGNER = 'https://kylechamberlin.github.io/rhizome/';
@@ -15,7 +16,7 @@ const plateText = ({ name, items }: Plate, i: number, names: KitFacts['names']) 
   ].join('\n');
 
 export function agentBrief({ plan, plates, area, names, printer, hasLayout, notes }: KitFacts) {
-  const { pole_d, bed_z, lock_radial_gap, lock_squeeze, pot_bottom_d, soil_height, reinforcement, rod_d } = plan.config,
+  const { pole_d, bed_z, lock_radial_gap, lock_squeeze, pot_bottom_d, soil_height } = plan.config,
     parts = plan.parts.toSorted((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)),
     total = parts.reduce((sum, { qty }) => sum + qty, 0),
     rings = parts.some(({ id }) => id.startsWith('test_')),
@@ -58,7 +59,13 @@ ${some(parts.length, 'file')}.${notes.map((note) => ` ${note}`).join('')}
 
 ${table.join('\n')}
 
-Made for a pot with a floor of ${mm(pot_bottom_d)} mm and ${mm(soil_height)} mm of soil. Not printed, but needed: moss${reinforcement ? `, and a straight stick ${mm(rod_d)} mm thick` : ''}.
+Made for a pot with a floor of ${mm(pot_bottom_d)} mm and ${mm(soil_height)} mm of soil.
+
+Not printed, but needed:
+
+${supplies(plan)
+  .map(({ name, amount }) => `- ${name}${amount ? `: ${amount.charAt(0).toLowerCase()}${amount.slice(1)}` : ''}`)
+  .join('\n')}
 
 The same list is in \`print-manifest.json\`, for programs. \`Start here.html\` explains it to the user, with pictures.
 It describes the printer below. If theirs is different, tell them to follow you for the plates.

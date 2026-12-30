@@ -5,9 +5,9 @@ import { sure } from '../site/typed.ts';
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const identity = read('site/beta/identity.css');
-const styles = read('site/beta/beta.css') + read('site/beta/fit.css');
+const styles = read('site/beta/beta.css') + read('site/beta/help.css');
 const guide = read('docs/IDENTITY.md');
-const pages = ['site/beta.html', 'site/fit.html'].map(read);
+const pages = ['site/beta.html', 'site/fit.html', 'site/supplies.html'].map(read);
 const scene = readdirSync(new URL('../site/beta/', import.meta.url)).filter((name) => name.endsWith('.ts'));
 const tokens = new Map(
   [...identity.matchAll(/^ {2}--([\w-]+): ([^;]+);/gm)].map(([, name, value]): [string, string] => [

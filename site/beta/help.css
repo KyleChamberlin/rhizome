@@ -103,6 +103,24 @@ article {
 .change b {
   display: block;
 }
+main a {
+  color: inherit;
+}
+.pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+select {
+  max-width: 100%;
+  padding: 8px 12px;
+  color: inherit;
+  font: inherit;
+  border: 1px solid var(--edge);
+  border-radius: var(--round-field);
+  background: var(--field);
+}
 figure {
   margin: 0;
 }

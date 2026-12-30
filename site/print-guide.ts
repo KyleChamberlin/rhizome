@@ -2,6 +2,7 @@
 import { howTo } from './how-to.ts';
 import type { Part, PartId, Plan } from './model.ts';
 import { type Area, HOW_TO_PRINT, type Plate } from './plates.ts';
+import { supplies } from './supplies.ts';
 import { keysOf, sure } from './typed.ts';
 
 export const GUIDE = 'Start here.html';
@@ -149,6 +150,12 @@ ${plates ? `<h2>What goes on each plate</h2>\n<div class="plates">${plates.map((
 </ul>
 <h2>The pieces</h2>
 <ul class="pieces">${rows.join('')}</ul>
+<h2>What else you need</h2>
+<ul>
+${supplies(plan)
+  .map(({ name, amount, use }) => `<li><b>${safe(name)}.</b> ${amount ? `${safe(amount)}. ` : ''}${safe(use)}</li>`)
+  .join('\n')}
+</ul>
 <h2>Put it together</h2>
 <p>The page where you made this kit shows every step in motion, under “Build”.</p>
 <ol>

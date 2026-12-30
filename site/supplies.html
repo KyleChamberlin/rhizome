@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#8fd0c4">
+    <meta name="description" content="Potting mix, moss, clay pebbles and everything else a moss pole needs.">
+    <title>RHIZOME / Shopping list</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M18 32V11m0 10C7 21 4 14 4 6c8 0 14 5 14 15Zm0-4C18 9 24 4 32 4c0 8-6 13-14 13Z' fill='none' stroke='%232f7a3f' stroke-width='3'/%3E%3C/svg%3E"
+    >
+    <link rel="stylesheet" href="./beta/identity.css">
+    <link rel="stylesheet" href="./beta/help.css">
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./"
+        ><svg viewBox="0 0 36 36" aria-hidden="true">
+          <path
+            d="M18 32V11m0 10C7 21 4 14 4 6c8 0 14 5 14 15Zm0-4C18 9 24 4 32 4c0 8-6 13-14 13Z"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg><span>Rhizome</span></a
+      >
+    </header>
+    <main>
+      <h1>What you <em>need</em></h1>
+      <p class="lead" id="design"></p>
+
+      <section aria-labelledby="mixing">
+        <h2 id="mixing">The potting mix</h2>
+        <p class="pick"><label for="plant">Your plant</label> <select id="plant"></select></p>
+        <p id="mix"></p>
+        <p>
+          Plain potting soil packs together and stays wet, and roots that climb trees need air. Measure the parts with
+          the same cup and mix them well.
+        </p>
+        <p class="lead">This follows <span id="source"></span>.</p>
+      </section>
+
+      <section aria-labelledby="buying">
+        <h2 id="buying">Shopping list</h2>
+        <p id="shop"></p>
+        <div class="answers" id="things"></div>
+      </section>
+
+      <p class="note">
+        Amounts are worked out from your measurements and rounded up. The links search the shop for you. We have not
+        tried the products they find.
+      </p>
+    </main>
+    <script type="module" src="./beta/supplies.ts"></script>
+  </body>
+</html>

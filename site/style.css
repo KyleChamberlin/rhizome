@@ -781,3 +781,62 @@ footer {
   color: var(--warn);
   border-bottom: 1px solid var(--border);
 }
+.ribbon {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 148px;
+  height: 148px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ribbon a {
+  position: absolute;
+  top: 40px;
+  right: -50px;
+  width: 220px;
+  padding: 3px 0;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #17301f;
+  background: var(--green);
+  text-decoration: none;
+  transform: rotate(45deg);
+  pointer-events: auto;
+}
+.ribbon a:hover {
+  text-decoration: underline;
+}
+.ribbon a:focus-visible {
+  outline-color: currentcolor;
+  outline-offset: -4px;
+}
+.ribbon b {
+  display: block;
+}
+@media (min-width: 821px) {
+  .top,
+  .invitation {
+    padding-right: 150px;
+  }
+  .invitation .close {
+    right: 90px;
+  }
+}
+@media (max-width: 820px) {
+  .ribbon {
+    position: static;
+    width: auto;
+    height: auto;
+  }
+  .ribbon a {
+    position: static;
+    display: block;
+    width: auto;
+    transform: none;
+  }
+  .ribbon b {
+    display: inline;
+  }
+}

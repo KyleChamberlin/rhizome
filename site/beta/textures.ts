@@ -100,6 +100,21 @@ export const moss = () =>
     { repeat: [2, 2] },
   );
 
+export const pebbles = () =>
+  texture(
+    canvas(512, 512, (ctx, w, h) => {
+      ctx.fillStyle = '#3d2419';
+      ctx.fillRect(0, 0, w, h);
+      const shades = ['#a8674a', '#96573c', '#b77a5b', '#8a4e36', '#c08a6b'];
+      speckles(ctx, w, h, 190, 17, (c, x, y, r) => {
+        const radius = 46 + r() * 24;
+        dot(c, x, y + 3, radius + 3, '#3d2419');
+        dot(c, x, y, radius, sure(shades[Math.floor(r() * 5)]));
+        dot(c, x - radius * 0.3, y - radius * 0.3, radius * 0.35, '#ffffff1c');
+      });
+    }),
+  );
+
 export const fadeOut = () =>
   texture(
     canvas(256, 256, (ctx) => {

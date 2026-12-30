@@ -59,6 +59,8 @@ user can use a tape measure and has never 3D printed
 - `cad/rhizome.scad` is the only definition of the geometry. Never edit or scale an STL.
 - Never hand out stock files for a changed design, or a partial kit after a failure.
 - No backend, accounts, keys, telemetry or requests to other hosts.
+- Links to a shop are only on `site/supplies.html`, never in the kit: Amazon forbids them offline
+  ([ADR 69](docs/adr/0069-say-what-to-fill-the-pot-with-and-where-to-buy-it.md)). Advice about plants names its source.
 - Do not weaken a connector, shorten a part to fit a printer, or relax a check to make a design pass. Explain the
   problem to the user instead.
 - Heights are counted shoulder to shoulder; a printed part is 18 mm taller than the height it adds.

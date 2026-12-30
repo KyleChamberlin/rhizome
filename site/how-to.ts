@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { liking, pebblesFit, stonesFit } from './growing.ts';
 import type { Config, PartId, Plan } from './model.ts';
 
 export type StepId =
@@ -8,6 +9,7 @@ export type StepId =
   | 'foot'
   | 'tube'
   | 'stick'
+  | 'stones'
   | 'filling'
   | 'soil'
   | 'section'
@@ -30,6 +32,8 @@ const cm = (mm: number) => (mm / 10).toFixed(1);
 export const asMeasured = (mm: number) => String(Number((mm / 10).toFixed(2)));
 export const stickLength = ({ soil_height, section_count, section_length }: Config) =>
   soil_height + section_count * section_length - 6;
+export const wickLength = ({ reservoir_height, pole_d }: Config) =>
+  Math.ceil((reservoir_height * 2 + pole_d * 0.3) / 10);
 
 const newSections = ({ parts }: Plan) => parts.find(({ id }) => id === 'section')?.qty ?? 0;
 export const standingSections = (plan: Plan) =>
@@ -60,13 +64,23 @@ const WORDS: Record<StepId, (plan: Plan) => [title: string, text: string]> = {
     'Put in the stick',
     `Cut a straight stick of ${asMeasured(config.rod_d)} cm thick so that it is ${cm(stickLength(config))} cm long. Varnish it if it is bare wood, because it stays damp. Push it down through the tube until it stands between the four posts of the foot.`,
   ],
-  filling: () => [
-    'Put moss in the tube',
-    'Soak sphagnum moss in water and squeeze it, so that it is damp but no longer drips. Push it into the tube loosely, up to 2 cm below the rim. It carries the moss above it.',
+  stones: () => [
+    'Weigh down the foot',
+    'Lay heavy stones on the foot, all around the tube. The more weight lies on it, the steadier the pole stands. Rinse them first, and take stones of 2 to 4 cm, so that they do not block the small holes. One layer is enough, because the roots need the rest of the room. Lava rock or other coarse pieces help too, but weigh less.',
   ],
+  filling: ({ config }) =>
+    pebblesFit(config)
+      ? [
+          'Fill the tube with clay pebbles',
+          `Take clay pebbles, also called LECA, of 8 to 16 mm. Rinse them until the water stays clear, and let them soak. ${config.reinforcement ? 'Pour' : 'First put a small handful of moss in the tube, so that no pebble falls through. Then pour'} them in, up to 2 cm below the rim. They let water through and carry the moss above them. Damp moss, pushed in loosely, works too.`,
+        ]
+      : [
+          'Put moss in the tube',
+          'There is too little room beside the stick for clay pebbles, so use sphagnum moss. Soak it in water and squeeze it, so that it is damp but no longer drips. Push it into the tube loosely, up to 2 cm below the rim. It carries the moss above it.',
+        ],
   soil: ({ config }) => [
-    'Add the soil and your plant',
-    `Fill the pot with soil to 1 cm below the rim of the tube. Keep the inside of the rim clean, because the next piece clicks in there. Set your plant close to the pole, ${config.anchor_bias ? 'on the side of the middle of the pot' : 'in front of the marks'}.`,
+    'Add the mix and your plant',
+    `Use a chunky mix that lets air reach the roots, not plain potting soil. ${liking(config.leaf_shape)}, measured with the same cup. Fill the pot with it to 1 cm below the rim of the tube. Keep the inside of the rim clean, because the next piece clicks in there. Set your plant close to the pole, ${config.anchor_bias ? 'on the side of the middle of the pot' : 'in front of the marks'}.`,
   ],
   section: ({ config, parts }) => [
     parts.some(({ id }) => id === 'anchor') ? 'Click in the first section' : 'Click in the new section',
@@ -74,7 +88,7 @@ const WORDS: Record<StepId, (plan: Plan) => [title: string, text: string]> = {
   ],
   moss: () => [
     'Fill it with damp moss',
-    'Push the moss in from above, up to 2 cm below the rim. Not too tight, so that water and roots can get through. Keep the inside of the rim clean.',
+    'Soak sphagnum moss in water and squeeze it, so that it is damp but no longer drips. Push it in from above, up to 2 cm below the rim. Not too tight, so that water and roots can get through. Keep the inside of the rim clean.',
   ],
   guide: () => [
     'Drop in the stick guide',
@@ -89,7 +103,7 @@ const WORDS: Record<StepId, (plan: Plan) => [title: string, text: string]> = {
   },
   wick: ({ config }) => [
     'Hang the wick in the tank',
-    `Take about ${Math.ceil((config.reservoir_height * 2 + config.pole_d * 0.3) / 10)} cm of braided nylon or polyester cord, 3 to 4 mm thick. Wash it, and leave it wet. Push one end down through the chimney in the middle of the tank until it hangs out below. The other end lies on the bottom of the tank.`,
+    `Take about ${wickLength(config)} cm of braided nylon or polyester cord, 3 to 4 mm thick. Wash it, and leave it wet. Push one end down through the chimney in the middle of the tank until it hangs out below. The other end lies on the bottom of the tank.`,
   ],
   glass: () => [
     'Try it over a glass',
@@ -119,7 +133,16 @@ export function howTo(plan: Plan): Step[] {
     more = newSections(plan);
   const when = (needed: boolean, ...ids: StepId[]) => (needed ? ids : []);
   const ids: StepId[] = [
-    ...when(has('anchor'), 'rings', 'foot', 'tube', ...when(reinforcement, 'stick'), 'filling', 'soil'),
+    ...when(
+      has('anchor'),
+      'rings',
+      'foot',
+      'tube',
+      ...when(reinforcement, 'stick'),
+      ...when(stonesFit(plan), 'stones'),
+      'filling',
+      'soil',
+    ),
     ...when(!has('anchor'), 'off', ...when(more > 0 && reinforcement, 'longer')),
     ...when(more > 0, 'section', ...when(reinforcement, 'guide'), 'moss', ...when(more > 1, 'again')),
     'wick',

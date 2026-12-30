@@ -24,6 +24,7 @@ import {
   referencePlan,
   stockMatch,
 } from './model.ts';
+import { shoppingLink } from './supplies.ts';
 import { messageOf, sure } from './typed.ts';
 import type { Mode, Viewer } from './viewer.ts';
 import type { WholeKit } from './whole-kit.ts';
@@ -136,6 +137,7 @@ function render() {
     d = plan?.dimensions,
     valid = Boolean(plan && !plan.errors.length),
     ready = complete();
+  the('shopping', HTMLAnchorElement).href = shoppingLink(c);
   $('backValue').textContent = `${c.closed_back_deg}°`;
   sure(control('rod_d'), 'rod_d').disabled = !c.reinforcement;
   $('sectionPrint').textContent = d

@@ -8,6 +8,7 @@ const NOTHING = {
   tube: 0,
   stick: 0,
   reach: 0,
+  stones: 0,
   filling: 0,
   soil: 0,
   plant: 0,
@@ -34,6 +35,7 @@ const STANDING = {
   foot: 1,
   tube: 1,
   stick: 1,
+  stones: 1,
   filling: 1,
   soil: 1,
   plant: 1,
@@ -71,6 +73,7 @@ export const ACTS: Record<StepId, (state: BuildState, config: Config) => Act[]> 
   foot: () => [{ time: 1200, to: { foot: 1 } }],
   tube: () => [{ time: 1500, to: { tube: 1 } }],
   stick: () => [{ time: 1500, to: { stick: 1 } }],
+  stones: () => [{ time: 2200, to: { stones: 1 } }],
   filling: () => [{ time: 2200, to: { filling: 1 } }],
   soil: () => [
     { time: 2400, to: { soil: 1 } },

@@ -16,6 +16,7 @@ test('a whole pole is built from the test rings up to the plant', () => {
     'foot',
     'tube',
     'stick',
+    'stones',
     'filling',
     'soil',
     'section',
@@ -100,6 +101,7 @@ test('every step has a scene, and in the end everything stands', () => {
     for (const key of [
       'foot',
       'tube',
+      'stones',
       'filling',
       'soil',
       'plant',

@@ -4,7 +4,8 @@ Date: 2026-12-22
 
 ## Status
 
-Accepted
+Accepted. [ADR 69](0069-say-what-to-fill-the-pot-with-and-where-to-buy-it.md) changes what goes into the tube and the
+pot.
 
 ## Context
 

@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: MIT
 import * as THREE from 'three';
+import { pebblesFit } from '../growing.ts';
 import { stickLength } from '../how-to.ts';
 import type { PartId, Plan } from '../model.ts';
 import { placeParts } from '../placement.ts';
 import { FILAMENTS, type Plastic, plastic, printAll } from './plastic.ts';
 import { Sketchbook } from './sketch.ts';
-import { moss } from './textures.ts';
+import { moss, pebbles } from './textures.ts';
 import { cord, pool } from './watering.ts';
 
 export const LOCK_TURN = (35 * Math.PI) / 180;
@@ -35,6 +36,7 @@ export class Pole {
   solid: Plastic;
   clear: Plastic;
   mossy: THREE.MeshStandardMaterial;
+  pebbly: THREE.MeshStandardMaterial;
   water: THREE.MeshPhysicalMaterial;
   wooden: THREE.MeshStandardMaterial;
   cotton: THREE.MeshStandardMaterial;
@@ -50,6 +52,8 @@ export class Pole {
     this.clear = plastic('#cfeef2', { clear: true });
     const green = moss();
     this.mossy = new THREE.MeshStandardMaterial({ map: green, bumpMap: green, bumpScale: 5, roughness: 1 });
+    const round = pebbles();
+    this.pebbly = new THREE.MeshStandardMaterial({ map: round, bumpMap: round, bumpScale: 4, roughness: 0.95 });
     this.water = new THREE.MeshPhysicalMaterial({
       color: '#4fc3dd',
       transparent: true,
@@ -139,6 +143,7 @@ export class Pole {
       wick,
       stick: null,
     };
+    if (pebblesFit(config)) extras.filling.material = this.pebbly;
     if (config.reinforcement) {
       const tall = stickLength(config),
         stick = new THREE.Mesh(new THREE.CylinderGeometry(config.rod_d / 2, config.rod_d / 2, tall, 24), this.wooden);

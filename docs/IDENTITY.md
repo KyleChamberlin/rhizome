@@ -159,7 +159,9 @@ Use one of these before making a new one. They are in `site/beta.html` and `site
 | Waiting          | `progress`             | Something that takes more than a second                                                              |
 | More             | `details`              | What most growers never need                                                                         |
 | Sketch or exact  | `#badge`               | Says whether the picture is a sketch or the real files                                               |
+| Ribbon           | `.ribbon`              | Says what the app is made with. Not on a phone, where the scene needs the room                       |
 | Dialog           | `#shelf`               | A side trip that keeps the place in the app                                                          |
 | Help page        | `site/fit.html`        | More than fits on the card, read beside the printer. Opens in its own tab, so the app stays as it is |
+| Shopping list    | `site/supplies.html`   | What to get besides the pieces. The only page with links to a shop                                   |
 
 The card is at most 46% of the screen high on a phone and scrolls. What the grower must see goes first.

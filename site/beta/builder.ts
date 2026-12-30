@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import * as THREE from 'three';
+import { pebblesFit } from '../growing.ts';
 import { howTo, type Step, type StepId, stickLength } from '../how-to.ts';
 import type { PartId, Plan } from '../model.ts';
 import { entriesOf, sure } from '../typed.ts';
@@ -17,11 +18,14 @@ const LANDS = 0.62;
 const GLASS = 9;
 const CUTTING = 9;
 const CRUMBS = 46;
+const ROCKS = 90;
+const ROCK_GAP = 2.7;
+const PLATE_TOP = 0.4;
 const RING = 21;
 const PLATE = 3;
 const ENGAGED = 1.8;
 const TURNING: (keyof BuildState)[] = ['rings', 'tube', 'sections', 'tank'];
-const LAYING: (keyof BuildState)[] = ['foot', 'stick', 'guides', 'lid'];
+const LAYING: (keyof BuildState)[] = ['foot', 'stick', 'stones', 'guides', 'lid'];
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const random = (i: number) => Math.abs(Math.sin(i * 127.1 + 3.7) * 43758.5453) % 1;
@@ -97,7 +101,8 @@ export class Builder {
   tieBands: Made | undefined;
   stream: Made<Pole['water']>;
   crumbs: THREE.InstancedMesh<THREE.IcosahedronGeometry, THREE.MeshStandardMaterial>;
-  stuff: Record<'moss' | 'soil' | 'water', THREE.MeshStandardMaterial>;
+  rocks: THREE.InstancedMesh<THREE.IcosahedronGeometry, THREE.MeshStandardMaterial>;
+  stuff: Record<'moss' | 'pebbles' | 'soil' | 'water', THREE.MeshStandardMaterial>;
   constructor(garden: Garden, sound: Sound) {
     this.garden = garden;
     this.stage = garden.stage;
@@ -144,8 +149,21 @@ export class Builder {
     this.stream = mesh(pole.water, false);
     this.crumbs = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.42, 1), pole.mossy, CRUMBS);
     this.crumbs.frustumCulled = false;
-    this.stuff = { moss: pole.mossy, soil: pot.earthInside, water: pole.water };
-    this.group.add(this.bench, this.ties, this.stream, this.crumbs);
+    this.rocks = new THREE.InstancedMesh(
+      new THREE.IcosahedronGeometry(1, 2),
+      new THREE.MeshStandardMaterial({ color: '#a39c8f', roughness: 0.8 }),
+      ROCKS,
+    );
+    this.rocks.castShadow = true;
+    this.rocks.receiveShadow = true;
+    this.rocks.frustumCulled = false;
+    this.stuff = {
+      moss: pole.mossy,
+      pebbles: new THREE.MeshStandardMaterial({ color: '#a8674a', roughness: 0.95 }),
+      soil: pot.earthInside,
+      water: pole.water,
+    };
+    this.group.add(this.bench, this.ties, this.stream, this.crumbs, this.rocks);
     this.group.visible = false;
   }
   open(plan: Plan) {
@@ -318,6 +336,8 @@ export class Builder {
       extras.stick.scale.y = tall / full;
       extras.stick.position.z = 3 + tall / 2 + (1 - smooth(state.stick)) * tall * 0.9;
     }
+    this.rocks.visible = state.stones > 0 && state.cut > 0;
+    if (this.rocks.visible && this.changed('stones', state.stones)) this.layStones(state.stones, plan);
     if (this.changed('soil', state.soil)) pot.setSoil(state.soil);
     if (this.changed('cut', state.cut)) pot.cut(state.cut);
     const stood = startOf(plan).climb === 0 && startOf(plan).sections * config.section_length * CAD_SCALE,
@@ -335,6 +355,29 @@ export class Builder {
     }
     if (this.trial.visible) this.drawTrial(state);
     this.pour(state, missing);
+  }
+  layStones(share: number, { config, dimensions }: Plan) {
+    const matrix = new THREE.Matrix4(),
+      { axis } = this.garden,
+      reach = (dimensions.anchor_d / 2) * CAD_SCALE - 1,
+      around = (config.pole_d / 2) * CAD_SCALE + 1.6,
+      wanted = Math.min(ROCKS, Math.ceil((reach / ROCK_GAP) ** 2 * 3.6));
+    for (let i = 0; i < ROCKS; i++) {
+      const turn = i * 2.39996,
+        out = Math.sqrt((i + 0.5) / wanted) * reach,
+        x = Math.sin(turn) * out,
+        z = Math.cos(turn) * out,
+        lies = i < wanted && Math.hypot(x, z - axis) > around,
+        fallen = clamp((share - random(i) * 0.7) / 0.3),
+        size = lies && fallen > 0 ? 1 + random(i + 200) * 0.5 : 0,
+        flat = size * (0.6 + random(i + 260) * 0.25);
+      matrix
+        .makeRotationY(random(i + 320) * 6.283)
+        .scale(new THREE.Vector3(size, flat, size * (0.75 + random(i + 380) * 0.25)))
+        .setPosition(x, PLATE_TOP + flat * 0.9 + (1 - fallen * fallen) * 14, z);
+      this.rocks.setMatrixAt(i, matrix);
+    }
+    this.rocks.instanceMatrix.needsUpdate = true;
   }
   stuffTo(mesh: THREE.Mesh<THREE.CylinderGeometry>, share: number, from: number) {
     const { height } = mesh.geometry.parameters;
@@ -384,7 +427,14 @@ export class Builder {
         far: inside,
       };
     else if (part(state.filling))
-      what = { kind: 'moss', share: state.filling, from: soil + 11, to: soil * state.filling, near: 0, far: inside };
+      what = {
+        kind: pebblesFit(config) ? 'pebbles' : 'moss',
+        share: state.filling,
+        from: soil + 11,
+        to: soil * state.filling,
+        near: 0,
+        far: inside,
+      };
     else if (part(state.soil))
       what = {
         kind: 'soil',
@@ -478,6 +528,7 @@ export class Builder {
       foot: () => look(0, pot.height * 0.5, 0, wide * 1.35, pot.height * 2 + 4, -0.32, 0.5),
       tube: () => look(0, pot.height * 0.62, 0, wide * 1.35, pot.height * 2 + 6, -0.32, 0.3),
       stick: () => look(0, stickLength(config) / 20 + 2, 0, wide * 1.4, stickLength(config) / 10 + 14, -0.32, 0.16),
+      stones: () => look(0, pot.height * 0.3, 0, wide * 1.2, pot.height * 1.6 + 4, -0.32, 0.62),
       filling: () => look(0, soil + 1, axis, small * 7, 22, -0.3, 0.78),
       soil: () => look(0, pot.height * 0.7, 0, wide * 1.4, pot.height * 2 + 9, -0.3, 0.42),
       section: () => look(0, first - long * 0.4, axis, small * 7, long * 2 + 8, -0.25, 0.16),

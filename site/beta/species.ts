@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import type { MixId } from '../growing.ts';
 import { keysOf } from '../typed.ts';
 import { randomFrom } from './random.ts';
 
@@ -21,6 +22,7 @@ export interface Species {
   name: string;
   latin: string;
   story: string;
+  mix: MixId;
   colors: Colors;
   vein: string;
   ages: [young: LeafLook, grown: LeafLook, old: LeafLook];
@@ -53,6 +55,7 @@ export const SPECIES = species({
     name: 'Monstera',
     latin: 'Monstera deliciosa',
     story: 'Young leaves are whole. The higher it climbs, the bigger and more split they get.',
+    mix: 'chunky',
     colors: ['#4a9a41', '#23692f', '#0f4423'],
     vein: '#9fd078',
     ages: [
@@ -70,6 +73,7 @@ export const SPECIES = species({
     name: 'Blue star fern',
     latin: 'Phlebodium aureum',
     story: 'A golden, furry rhizome creeps up the pole and sends out blue-green fronds.',
+    mix: 'ferny',
     colors: ['#8cc0b4', '#5b9a97', '#3a7378'],
     vein: '#c4e0cf',
     ages: [
@@ -89,6 +93,7 @@ export const SPECIES = species({
     name: 'Dragon tail',
     latin: 'Rhaphidophora decursiva',
     story: 'It starts with plain narrow leaves and ends with long ones, cut like a feather.',
+    mix: 'barky',
     colors: ['#5aa64a', '#2c7a37', '#14502a'],
     vein: '#a9d987',
     ages: [
@@ -106,6 +111,7 @@ export const SPECIES = species({
     name: 'Silver monstera',
     latin: 'Monstera siltepecana',
     story: 'Silver leaves with dark veins. Higher up they turn greener and get holes.',
+    mix: 'chunky',
     colors: ['#c3d6cb', '#9dbbad', '#6f9685'],
     vein: '#2f5f4a',
     pattern: 'halo',
@@ -124,6 +130,7 @@ export const SPECIES = species({
     name: 'Golden pothos',
     latin: 'Epipremnum aureum',
     story: 'The little hearts from the windowsill turn into giant golden ones once they climb.',
+    mix: 'gritty',
     colors: ['#7cbf45', '#4c9a35', '#2c7430'],
     vein: '#cfe88a',
     pattern: 'gold',
@@ -142,6 +149,7 @@ export const SPECIES = species({
     name: 'Elephant ear philodendron',
     latin: 'Philodendron giganteum',
     story: 'Huge glossy hearts. Give it a tall pole and the top leaves get enormous.',
+    mix: 'chunky',
     colors: ['#6cc04c', '#3a9440', '#1d6a33'],
     vein: '#d3efa6',
     ages: [
@@ -159,6 +167,7 @@ export const SPECIES = species({
     name: 'Verrucosum',
     latin: 'Philodendron verrucosum',
     story: 'Dark velvet hearts with glowing veins, on fuzzy red stalks. Peek underneath: wine red.',
+    mix: 'airy',
     colors: ['#2f6b38', '#143f26', '#08261a'],
     vein: '#cdeb9a',
     pattern: 'halo',

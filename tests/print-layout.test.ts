@@ -11,6 +11,7 @@ import { type Config, DEFAULT, type Plan, PRESETS, referencePlan, type Size } fr
 import { ORCA_PROFILES } from '../site/orca-profiles.ts';
 import { HOW_TO_PRINT } from '../site/plates.ts';
 import { GUIDE, LAYOUT } from '../site/print-guide.ts';
+import { supplies } from '../site/supplies.ts';
 import { isFields, keysOf, sure } from '../site/typed.ts';
 import { layOut, wholeKit } from '../site/whole-kit.ts';
 
@@ -181,7 +182,7 @@ test('an agent can rebuild the layout from its brief alone', () => {
     assert(row.includes(`| ${qty} | ${size.map((value) => Number(value.toFixed(1))).join(' × ')} |`), id);
   }
   assert.match(brief, /laid out for the Elegoo Neptune 4 Plus/);
-  assert.match(brief, /a straight stick 25\.4 mm thick/);
+  assert.match(brief, /Straight stick: 2\.54 cm thick/);
 });
 test('the brief only speaks of files that are in the kit', () => {
   const owned = { ...standard.config, section_count: 1 };
@@ -234,6 +235,12 @@ test('a kit with one new tank speaks of one piece and of no test rings', () => {
   assert(!/coupons|test rings/i.test(manifestOf(files) + guide));
   assert(!guide.includes('next plate'));
   assert.match(manifestOf(kit), /coupons first/);
+});
+test('the kit lists what to get besides the pieces, but links to no shop', () => {
+  for (const text of [kit[GUIDE], kit[BRIEF]]) {
+    for (const { name } of supplies(standard)) assert(text.includes(name), name);
+    assert(!/amazon/i.test(text));
+  }
 });
 test('a kit that is only for test prints says so in the guide and the brief', () => {
   const { guide, brief } = textsOf(planOn(PRESETS.test, listedSize('Elegoo', 'Neptune 4 Plus')), neptune);

@@ -686,7 +686,7 @@ test.describe('getting it onto the printer', () => {
     await page.setContent(strFromU8(sure(files['Start here.html'])));
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Print your moss pole');
     await expect(page.getByRole('img', { name: /^Plate/ })).toHaveCount(3);
-    const section = page.getByRole('listitem').filter({ hasText: 'Climbing section' }).last();
+    const section = page.getByRole('listitem').filter({ has: page.getByRole('img', { name: /^Climbing section/ }) });
     await expect(section).toContainText('Print 2');
     await expect(section).toContainText('Wide end down');
     const picture = section.getByRole('img');
@@ -904,7 +904,7 @@ test.describe('putting it together', () => {
       await next(page).click();
     }
     expect(seen).toContain('Hang the wick in the tank');
-    expect(seen.indexOf('Fill it with damp moss')).toBeGreaterThan(seen.indexOf('Add the soil and your plant'));
+    expect(seen.indexOf('Fill it with damp moss')).toBeGreaterThan(seen.indexOf('Add the mix and your plant'));
     await expect(title(page)).toHaveText('Let it climb');
     await page.getByRole('button', { name: 'Play it again' }).click();
     await page.getByRole('button', { name: 'Back', exact: true }).click();
@@ -913,6 +913,19 @@ test.describe('putting it together', () => {
     await page.getByRole('button', { name: 'Try it over a glass' }).click();
     await expect(title(page)).toHaveText('Try it over a glass');
     await expect(page.locator('#howText')).toContainText('after an hour');
+  });
+  test('the shopping list from Build is for this plant and this pot', async ({ beta, page, context }) => {
+    await beta.open('Plant');
+    await page.locator('#plants').getByText('Golden pothos').click();
+    await beta.goTo('Pot');
+    await beta.measure('Soil depth', 14);
+    await beta.goTo('Build');
+    const [list] = await Promise.all([
+      context.waitForEvent('page'),
+      page.getByRole('link', { name: 'What to buy' }).click(),
+    ]);
+    await expect(list.locator('#design')).toContainText('14.0 cm deep');
+    await expect(list.locator('#mix')).toContainText('Golden pothos likes');
   });
   test('going back from the first step leads to printing', async ({ beta, page }) => {
     await beta.open('Design');
