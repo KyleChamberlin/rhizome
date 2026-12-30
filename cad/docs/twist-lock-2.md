@@ -4,8 +4,8 @@ The joint between anchor, base, sections and reservoir since CAD 0.8.0. `cad/rhi
 explains it. Lengths are in mm.
 
 **What has been tried in print:** Kyle printed test pieces at 45 mm in PETG. Three springs, 3 thick, clicked and held
-well by hand. Lugs that tighten at the end, the tighter locked grooves and other diameters have not been printed.
-Nothing has been loaded.
+well by hand. With lugs that tighten at the end and the tighter locked grooves it fits snugly and stays together, but
+the click is hard to feel or hear. Other diameters are not known to have been printed. Nothing has been loaded.
 
 ![Track side, lug side and both locked together, cut open](connector.png)
 

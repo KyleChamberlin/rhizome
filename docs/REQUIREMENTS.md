@@ -19,9 +19,11 @@ print.
 - **Printing.** Parts were sliced with supports off, for one printer. Whether they come out well is unknown.
 - **Fit and strength.** Kyle printed test pieces of the lock at 45 mm on 23 December 2026. One bump did not hold. Three
   springs, 1.8 mm thick, clicked but felt flimsy; 3 mm thick they were good, with a touch of play left. The lock since
-  CAD 0.8.0 has those springs, and lugs that tighten at the end. That tightening has not been printed, nor has any other
-  diameter. The narrow end is cut by six slits now; what that costs in strength is unknown. No load has been applied, so
-  there is no safe height or load.
+  CAD 0.8.0 has those springs, and lugs that tighten at the end. By 30 December he had printed that too: it fits snugly,
+  holds together and needs no mechanical change. It still lacks a click that can be felt or heard when it lines up. A
+  louder one is welcome only if the fit stays as it is. No other diameter is known to have been printed. The narrow end
+  is cut by six slits now; what that costs in strength is unknown. No load has been applied, so there is no safe height
+  or load.
 - **Water.** No tank has been filled. That joints stay dry on the outside is a calculation, and how fast a wick waters
   the moss is unknown. In the standard tank it has to lift water 90 mm.
 - **Plants.** Roots, moss and algae have not met this design.

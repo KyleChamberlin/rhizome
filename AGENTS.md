@@ -67,8 +67,8 @@ user can use a tape measure and has never 3D printed
   (`mise run cad:export`), new fixtures and an ADR.
 - The dimension rules exist in `core/src/lib.rs`, `site/model.ts` and the CAD file. Change all three together, with
   `tests/planner-fixtures.json` and `tests/dimension-limits.json`.
-- Only test pieces of the lock have been tried in print, at 45 mm: they click and hold by hand. Do not write that a pole
-  is strong, watertight or prints without supports.
+- Only test pieces of the lock have been tried in print, at 45 mm: they fit snugly and hold by hand, with a faint click.
+  Do not write that a pole is strong, watertight or prints without supports.
 - Keep the hardware licence and notice with the CAD files, and never copy another vendor's model.
 
 ## Decisions and background
