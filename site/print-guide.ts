@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
+
 import { howTo } from './how-to.ts';
 import type { Part, PartId, Plan } from './model.ts';
+import { PLASTIC, WHICH_PLASTIC } from './plastic.ts';
 import { type Area, HOW_TO_PRINT, type Plate } from './plates.ts';
 import { supplies } from './supplies.ts';
 import { keysOf, sure } from './typed.ts';
@@ -101,7 +103,7 @@ export function printGuide({
   const withLayout = `<ol>
 <li>Open OrcaSlicer. If you have never used it with your <b>${safe(printer)}</b>, add that printer first.</li>
 <li>Open <b>${LAYOUT}</b> from this folder. If Orca asks, open it as a project.</li>
-<li>You see ${some(count, 'plate')} with every piece in place. Check that Orca shows your printer and choose the plastic you have.</li>
+<li>You see ${some(count, 'plate')} with every piece in place. Check that Orca shows your printer. The layout is set to PETG, so choose your own plastic if it is another one.</li>
 <li>${firstPlates(plates)}</li>
 </ol>
 <p>The layout file holds the pieces, the plates and how strong each piece should be. It is not sliced, so nothing prints before you say so.</p>`;
@@ -145,7 +147,8 @@ ${plates ? `<h2>What goes on each plate</h2>\n<div class="plates">${plates.map((
 <ul>
 <li>The files already stand the right way up. Do not tip, scale or mirror them.</li>
 <li>Leave supports off. The pieces are shaped to print without them.</li>
-<li>Use PETG, which copes well with water, and the same plastic for every piece${rings ? ', the test rings too' : ''}.</li>
+<li>${PLASTIC} ${WHICH_PLASTIC}</li>
+<li>Use the same plastic for every piece${rings ? ', the test rings too' : ''}.</li>
 <li>Use a 0.4 mm nozzle and layers of 0.2 mm.</li>
 </ul>
 <h2>The pieces</h2>

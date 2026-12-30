@@ -242,6 +242,13 @@ test('the kit lists what to get besides the pieces, but links to no shop', () =>
     assert(!/amazon/i.test(text));
   }
 });
+test('the kit advises against PLA and says what the other plastics ask for', () => {
+  for (const text of [kit[GUIDE], kit[BRIEF]].map((each) => String(each).replace(/\s+/g, ' '))) {
+    assert.match(text, /PETG, ASA or ABS, not PLA/);
+    assert.match(text, /PLA is brittle and goes soft in heat/);
+    assert.match(text, /ASA and ABS need a closed printer and a well-aired room/);
+  }
+});
 test('a kit that is only for test prints says so in the guide and the brief', () => {
   const { guide, brief } = textsOf(planOn(PRESETS.test, listedSize('Elegoo', 'Neptune 4 Plus')), neptune);
   for (const text of [guide, brief]) assert.match(text, /only for test prints/);

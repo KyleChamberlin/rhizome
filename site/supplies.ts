@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
+
 import { BASE_WALL, MEDIA, mixFor, pebblesFit, stonesFit } from './growing.ts';
 import { asMeasured, stickLength, wickLength } from './how-to.ts';
 import { type Config, DEFAULT, normalize, type PartId, type Plan, referencePlan } from './model.ts';
+import { PLASTIC, WHICH_PLASTIC } from './plastic.ts';
 
 export const AMAZON_TAG: string = '';
 export const amazon = (search: string, tag = AMAZON_TAG) =>
@@ -98,9 +100,9 @@ export function supplies(plan: Plan): Supply[] {
       search: 'soft plant ties',
     },
     {
-      name: 'PETG plastic for the printer',
+      name: 'Plastic for the printer',
       amount: '',
-      use: 'It copes well with water. Use the same for every piece.',
+      use: `${PLASTIC} ${WHICH_PLASTIC} Use the same for every piece.`,
       search: 'PETG filament 1.75mm',
     },
   ];

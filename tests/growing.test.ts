@@ -71,8 +71,12 @@ test('someone who adds to a pole buys nothing for the pot', () => {
     more = { ...rest, parts: parts.filter(({ id }) => id === 'section') };
   assert.deepEqual(
     supplies(more).map(({ name }) => name),
-    ['Sphagnum moss', 'Straight stick', 'Cord for the wick', 'Soft plant ties', 'PETG plastic for the printer'],
+    ['Sphagnum moss', 'Straight stick', 'Cord for the wick', 'Soft plant ties', 'Plastic for the printer'],
   );
+});
+test('the shopping list names the plastics that suit a pole and warns against PLA', () => {
+  const { use } = sure(supplies(plan()).find(({ name }) => name === 'Plastic for the printer'));
+  assert.match(use, /PETG, ASA or ABS, not PLA/);
 });
 test('a link carries the partner tag, and then the page has to say so', () => {
   assert.equal(amazon('orchid bark', ''), 'https://www.amazon.com/s?k=orchid+bark');

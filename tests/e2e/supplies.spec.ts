@@ -16,6 +16,17 @@ test.describe('What to buy besides the printed pieces', () => {
     await expect(list.locator('#mix')).toContainText('acid-loving');
   });
 
+  for (const where of ['./', './beta.html'])
+    test(`someone about to print at ${where} reads which plastic to use`, async ({ page }) => {
+      await page.goto(where);
+      if (where !== './') {
+        await expect(page.locator('body')).toHaveClass('awake', { timeout: 30_000 });
+        await page.getByRole('button', { name: 'Skip to all settings' }).click();
+        await page.getByRole('button', { name: 'Print', exact: true }).click();
+      }
+      await expect(page.getByText('PETG, ASA or ABS, not PLA')).toBeVisible();
+    });
+
   test('another plant gets another mix', async ({ page }) => {
     await page.goto('./supplies.html');
     await expect(page.locator('#mix')).toContainText('Most climbers like');

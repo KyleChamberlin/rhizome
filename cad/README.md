@@ -208,9 +208,9 @@ disc override or use a larger bed if needed.
 
 ## Printing recommendations (starting points, not a tested profile)
 
-- Material: PETG for a moist environment; ASA may be useful for warm/outdoor use if your printer can handle it. PLA can
-  be useful for fit coupons but creep, heat and sustained loads make it a less desirable choice for a permanent wet
-  support. Use compatible material for all mating pieces.
+- Material: PETG, ASA or ABS, not PLA. PLA is brittle and goes soft from about 60 °C. PETG is the easiest of the three
+  and the only one the lock has been tried in. ASA and ABS need an enclosed printer and good ventilation. ASA copes best
+  with sun. Print the coupons and all mating pieces in the same material: the fit differs from one plastic to the next.
 - 0.4 or 0.6 mm nozzle, 0.20–0.24 mm layers, calibrated line width. Anchor/base and joint walls: 5–6 perimeters and
   35–50% infill; locally increase infill or perimeters around the boss and neck if your slicer supports modifiers. Avoid
   brittle, poorly bonded prints. Perforated sections: 4–5 perimeters. Reservoir: 5+ perimeters, at least 6 bottom layers

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import { PLASTIC, WHICH_PLASTIC } from './plastic.ts';
 import type { Plate } from './plates.ts';
 import { type KitFacts, LAYOUT, ORDER, ringPlates, STANDS, settings, some } from './print-guide.ts';
 import { supplies } from './supplies.ts';
@@ -80,7 +81,9 @@ Find out before you start, and ask only what you cannot see for yourself:
 
 1. Which program do they use to prepare prints?
 2. Which printer? ${printer ? `This kit was laid out for the ${printer}` : 'This kit was laid out for a printer of unknown make'}, with room for ${room}.
-3. Which plastic? PETG is recommended, because the pole stays wet. All pieces need the same plastic.
+3. Which plastic? ${PLASTIC}
+   ${WHICH_PLASTIC}
+   All pieces need the same plastic. If they only have PLA, tell them this before you go on.
 
 ## How to lay it out
 
