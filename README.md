@@ -1,5 +1,7 @@
 # RHIZOME Designer
 
+[![Made with 3dprint-project-template](https://img.shields.io/badge/made_with-3dprint--project--template-2f7a3f)](https://github.com/KyleChamberlin/3dprint-project-template)
+
 Measure a plant pot, get the files to 3D print a modular moss pole that fits it. Everything runs in the browser; there
 is no server and no account. **[Open the app](https://kylechamberlin.github.io/rhizome/).**
 
